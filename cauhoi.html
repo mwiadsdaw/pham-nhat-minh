@@ -151,6 +151,8 @@
       border-color: #b91c1c !important;
       color: #7f1d1d !important;
       box-shadow: inset -3px -3px 0px #fca5a5, inset 3px 3px 0px #ffffff, 0 5px 0px #450a0a !important;
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* Khung thẻ Pixel */
@@ -264,9 +266,6 @@
           <span class="hidden sm:inline">Nhạc: Tắt</span>
         </button>
       </div>
-
-      <!-- Thanh máu: 5 Trái Tim Pixel -->
-      <div class="pixel-card px-3 py-1.5 flex items-center gap-1" id="heartsContainer"></div>
     </div>
 
     <!-- LỚP ĐỒ HỌA NỀN PIXEL ART -->
@@ -388,8 +387,8 @@
           </h2>
           <ul class="text-xs md:text-sm text-slate-800 space-y-3 leading-relaxed font-medium">
             <li class="flex items-start gap-2">
-              <span>❤️</span>
-              <span>Bạn khởi đầu với <strong>5 Trái Tim</strong> tương ứng với 5 lượt thử thách.</span>
+              <span>🔄</span>
+              <span><strong>Thử lại vô hạn:</strong> Nếu chọn sai bạn có thể thoải mái chọn lại cho đến khi tìm được đáp án đúng!</span>
             </li>
             <li class="flex items-start gap-2">
               <span>❓</span>
@@ -398,10 +397,6 @@
             <li class="flex items-start gap-2">
               <span>🎁</span>
               <span>Mỗi câu trả lời <strong>ĐÚNG</strong> sẽ mở khóa <strong>1 Rương Báu Truyền Thống</strong> kèm vật phẩm ngẫu nhiên.</span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span>⚡</span>
-              <span>Trả lời sai sẽ bị trừ 1 tim. Hết tim trò chơi sẽ kết thúc!</span>
             </li>
           </ul>
         </div>
@@ -492,12 +487,8 @@
           
           <div class="flex justify-center gap-4 mb-4">
             <div class="bg-amber-100 border-2 border-amber-800 rounded-lg px-4 py-2">
-              <div class="text-xs text-amber-900 font-bold">ĐIỂM SỐ</div>
+              <div class="text-xs text-amber-900 font-bold">HOÀN THÀNH</div>
               <div id="finalScore" class="text-lg font-extrabold text-red-600 font-pixel-en mt-1">6/6</div>
-            </div>
-            <div class="bg-red-50 border-2 border-red-800 rounded-lg px-4 py-2">
-              <div class="text-xs text-red-900 font-bold">TIM CÒN LẠI</div>
-              <div id="heartsRemainingText" class="text-lg font-extrabold text-red-600 font-pixel-en mt-1">5/5</div>
             </div>
           </div>
 
@@ -606,7 +597,6 @@
     // TRẠNG THÁI GAME
     let currentQuestionIndex = 0;
     let score = 0;
-    let lives = 5;
     let answerSelected = false;
     let collectedRewards = [];
     let pendingReward = null;
@@ -620,9 +610,8 @@
       oscillator: { type: "triangle" },
       envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.4 }
     }).toDestination();
-    bgmSynth.volume.value = -16; // Âm lượng vừa phải để không át tiếng hiệu ứng
+    bgmSynth.volume.value = -16;
 
-    // Giai điệu chiptune phiêu lưu lặp lại
     const melodyNotes = [
       "C4", "E4", "G4", "E4", "A4", "G4", "E4", "C4",
       "D4", "F4", "A4", "F4", "G4", "B4", "D5", "B4"
@@ -682,38 +671,16 @@
       }
     }
 
-    // Hiệu ứng âm thanh MỞ RƯƠNG BÁU (Tiếng mở khóa + Fanfare lấp lánh)
+    // Hiệu ứng âm thanh MỞ RƯƠNG BÁU
     function playChestOpenSound() {
       Tone.start();
       const now = Tone.now();
-      // Tiếng chốt khóa bật mở
       sfxSynth.triggerAttackRelease("G4", "32n", now);
       sfxSynth.triggerAttackRelease("C5", "32n", now + 0.05);
-      // Chuỗi hợp âm Fanfare nhận báu vật kiểu Zelda/Mario
       sfxSynth.triggerAttackRelease("E5", "16n", now + 0.14);
       sfxSynth.triggerAttackRelease("G5", "16n", now + 0.22);
       sfxSynth.triggerAttackRelease("C6", "16n", now + 0.30);
       sfxSynth.triggerAttackRelease(["E5", "G5", "C6", "E6"], "4n", now + 0.40);
-    }
-
-    // KHỞI TẠO BAN ĐẦU
-    window.onload = function() {
-      renderHearts();
-    };
-
-    // HIỂN THỊ TRÁI TIM
-    function renderHearts() {
-      const container = document.getElementById('heartsContainer');
-      container.innerHTML = '';
-      for (let i = 0; i < 5; i++) {
-        const isFilled = i < lives;
-        container.innerHTML += `
-          <svg class="w-6 h-6 md:w-7 md:h-7 transition-transform duration-300 ${isFilled ? 'scale-100' : 'scale-75 opacity-40'}" viewBox="0 0 16 16">
-            <path fill="${isFilled ? '#EF4444' : '#64748B'}" d="M2 3 h4 v2 h-4 z M10 3 h4 v2 h-4 z M0 5 h8 v2 h-8 z M8 5 h8 v2 h-8 z M0 7 h16 v4 h-16 z M2 11 h12 v2 h-12 z M4 13 h8 v2 h-8 z M6 15 h4 v1 h-4 z" />
-            <path fill="${isFilled ? '#FCA5A5' : '#94A3B8'}" d="M3 4 h1 v1 h-1 z" />
-          </svg>
-        `;
-      }
     }
 
     // ĐIỀU HƯỚNG MÀN HÌNH
@@ -731,14 +698,12 @@
 
     // BẮT ĐẦU / CHƠI LẠI
     function startGame() {
-      ensureMusicStarted(); // Tự động bật nhạc nền khi bấm Bắt đầu
+      ensureMusicStarted();
       currentQuestionIndex = 0;
       score = 0;
-      lives = 5;
       answerSelected = false;
       collectedRewards = [];
       pendingReward = null;
-      renderHearts();
 
       document.getElementById('startScreen').classList.add('hidden');
       document.getElementById('instructionsScreen').classList.add('hidden');
@@ -770,68 +735,63 @@
         btn.className = 'option-btn p-3.5 md:p-4 text-xs md:text-sm leading-relaxed animate-enter';
         btn.style.animationDelay = `${index * 0.06}s`;
         btn.innerText = opt;
-        btn.onclick = () => selectOption(index);
+        btn.onclick = () => selectOption(index, btn);
         optionsGrid.appendChild(btn);
       });
     }
 
-    // XỬ LÝ CHỌN ĐÁP ÁN
-    function selectOption(selectedIndex) {
-      if (answerSelected) return;
-      answerSelected = true;
+    // XỬ LÝ CHỌN ĐÁP ÁN (Cho phép chọn lại nếu chọn sai)
+    function selectOption(selectedIndex, clickedBtn) {
+      if (answerSelected) return; // Đã trả lời đúng rồi thì khóa chọn tiếp
 
       const q = quizData[currentQuestionIndex];
       const isCorrect = selectedIndex === q.correct;
-      const buttons = document.getElementById('optionsGrid').children;
 
       playAnswerSound(isCorrect);
-
-      if (isCorrect) {
-        score++;
-        buttons[selectedIndex].classList.add('option-btn-correct');
-        pendingReward = rewardPool[currentQuestionIndex % rewardPool.length];
-        // Pháo giấy nhỏ chúc mừng
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 } });
-        }
-      } else {
-        lives--;
-        renderHearts();
-        buttons[selectedIndex].classList.add('option-btn-wrong');
-        buttons[q.correct].classList.add('option-btn-correct');
-        // Rung màn hình khi trả lời sai
-        const screen = document.getElementById('gameScreen');
-        screen.classList.remove('shake-effect');
-        void screen.offsetWidth;
-        screen.classList.add('shake-effect');
-      }
 
       const feedbackBanner = document.getElementById('feedbackBanner');
       const feedbackText = document.getElementById('feedbackText');
       const explanationText = document.getElementById('explanationText');
       const actionBtn = document.getElementById('actionBtn');
 
-      feedbackBanner.classList.remove('hidden');
-
       if (isCorrect) {
+        answerSelected = true;
+        score++;
+        clickedBtn.classList.add('option-btn-correct');
+        pendingReward = rewardPool[currentQuestionIndex % rewardPool.length];
+        
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 } });
+        }
+
+        feedbackBanner.classList.remove('hidden');
         feedbackText.innerText = "🎉 CHÍNH XÁC! BẠN NHẬN ĐƯỢC 1 RƯƠNG BÁU";
         feedbackText.className = "text-emerald-700 font-black mb-1 text-sm md:text-base";
+        explanationText.innerText = q.explanation;
         actionBtn.innerText = "🎁 MỞ RƯƠNG BÁU NGAY";
         actionBtn.style.background = "linear-gradient(180deg, #f59e0b 0%, #d97706 100%)";
       } else {
-        feedbackText.innerText = "❌ CHƯA CHÍNH XÁC RỒI!";
-        feedbackText.className = "text-red-600 font-black mb-1 text-sm md:text-base";
-        actionBtn.innerText = "TIẾP TỤC ➔";
-        actionBtn.style.background = "linear-gradient(180deg, #f97316 0%, #ea580c 100%)";
-      }
+        // Nếu sai: Đổi màu nút sai, vô hiệu hóa nút đó và cho phép người dùng bấm tiếp các nút khác
+        clickedBtn.classList.add('option-btn-wrong');
+        clickedBtn.disabled = true;
 
-      explanationText.innerText = q.explanation;
+        const screen = document.getElementById('gameScreen');
+        screen.classList.remove('shake-effect');
+        void screen.offsetWidth;
+        screen.classList.add('shake-effect');
+
+        feedbackBanner.classList.remove('hidden');
+        feedbackText.innerText = "❌ CHƯA CHÍNH XÁC! HÃY CHỌN LẠI";
+        feedbackText.className = "text-red-600 font-black mb-1 text-sm md:text-base";
+        explanationText.innerText = "Đừng lo lắng! Hãy thử chọn lại một đáp án khác nhé.";
+        actionBtn.classList.add('hidden'); // Ẩn nút tiếp tục để người chơi bấm trực tiếp vào ô câu trả lời khác
+      }
     }
 
     // MỞ RƯƠNG HOẶC SANG CÂU TIẾP THEO
     function handleActionAfterAnswer() {
       if (pendingReward) {
-        playChestOpenSound(); // Phát âm thanh mở rương!
+        playChestOpenSound();
         document.getElementById('rewardName').innerText = `${pendingReward.icon} ${pendingReward.name}`;
         document.getElementById('rewardDesc').innerText = pendingReward.desc;
         document.getElementById('rewardModal').classList.remove('hidden');
@@ -856,11 +816,6 @@
 
     // CHUYỂN CÂU HỎI
     function nextQuestion() {
-      if (lives <= 0) {
-        showResultScreen();
-        return;
-      }
-
       currentQuestionIndex++;
       if (currentQuestionIndex < quizData.length) {
         loadQuestion();
@@ -878,23 +833,15 @@
       const resultTitle = document.getElementById('resultTitle');
       const resultSubtitle = document.getElementById('resultSubtitle');
       const finalScore = document.getElementById('finalScore');
-      const heartsRemainingText = document.getElementById('heartsRemainingText');
       const inventoryList = document.getElementById('inventoryList');
 
       finalScore.innerText = `${score}/6`;
-      heartsRemainingText.innerText = `${lives}/5`;
 
-      if (lives > 0 && score >= 4) {
-        resultTitle.innerText = "VICTORY!";
-        resultTitle.className = "text-2xl md:text-3xl font-extrabold mb-1 text-emerald-500 font-pixel-en vi-title-shadow";
-        resultSubtitle.innerText = "Chúc mừng bạn đã xuất sắc chinh phục thử thách truyền thống THPT Sóc Sơn!";
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 100, spread: 90, origin: { y: 0.6 } });
-        }
-      } else {
-        resultTitle.innerText = "GAME OVER!";
-        resultTitle.className = "text-2xl md:text-3xl font-extrabold mb-1 text-red-500 font-pixel-en vi-title-shadow";
-        resultSubtitle.innerText = "Hãy thử lại lần nữa để khám phá trọn vẹn lịch sử nhà trường nhé!";
+      resultTitle.innerText = "VICTORY!";
+      resultTitle.className = "text-2xl md:text-3xl font-extrabold mb-1 text-emerald-500 font-pixel-en vi-title-shadow";
+      resultSubtitle.innerText = "Chúc mừng bạn đã hoàn thành xuất sắc thử thách truyền thống THPT Sóc Sơn!";
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 100, spread: 90, origin: { y: 0.6 } });
       }
 
       inventoryList.innerHTML = '';
