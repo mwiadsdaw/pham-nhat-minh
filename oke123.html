@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a12">
+<meta name="description" content="LEVEL UP – hành trình 180 ngày">
+<title>LEVEL UP – 180 DAYS</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--c1:#4f7cff;--c2:#9b5cff;--c3:#22e1ff;--g:rgba(255,255,255,.06)}
+body{background:radial-gradient(1200px 600px at 15% -10%,#1b1458,transparent 60%),#05060f;color:#e8ecff;font:15px system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,var(--c1),var(--c2));font-weight:600;transition:.2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 24px #6a5cff55}button:disabled{opacity:.5}
+button.g{background:var(--g);border:1px solid #fff2}
+input,select,textarea{background:#0d1030;border:1px solid #fff2;border-radius:10px;padding:10px;width:100%;margin:6px 0}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--c3)}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+#intro{position:fixed;inset:0;z-index:50;background:#03040e;display:grid;place-items:center;text-align:center}
+#fx{position:absolute;inset:0;width:100%;height:100%}
+#msg{position:relative;font-size:clamp(28px,6vw,72px);font-weight:900;padding:0 20px;filter:drop-shadow(0 0 18px #6a7cff)}
+#msg.pop{animation:pop 2.4s both}
+@keyframes pop{0%{transform:scale(.2);opacity:0;filter:blur(20px);letter-spacing:.6em}30%{transform:scale(1.08);opacity:1;filter:blur(0);letter-spacing:.06em}40%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.3);filter:blur(10px)}}
+#msg.title{font-size:clamp(48px,14vw,170px);line-height:.95;background:linear-gradient(90deg,#fff,var(--c3),var(--c2),#fff);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tin 1.6s both,sh 4s linear infinite}
+#msg small{display:block;font-size:.35em;letter-spacing:.5em;margin-top:.3em}
+@keyframes tin{from{transform:scale(.4) translateZ(0);opacity:0;filter:blur(18px);letter-spacing:.5em}}
+@keyframes sh{to{background-position:250% 0}}
+#sub{position:absolute;bottom:26%;width:100%;letter-spacing:.3em;opacity:0;transition:opacity 1.5s}#sub.on{opacity:1}
+#start{position:absolute;bottom:12%;padding:16px 32px;animation:up .8s both}
+#skip,#snd{position:absolute;top:14px}#skip{right:14px}#snd{left:14px}
+#auth{min-height:100vh;display:grid;place-items:center;padding:16px}#auth .card{max-width:420px;width:100%}
+#app{display:flex;min-height:100vh}
+nav{width:200px;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px;background:var(--g);backdrop-filter:blur(14px)}
+nav .logo{font-size:20px;background:linear-gradient(90deg,var(--c3),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+nav button.on{background:linear-gradient(135deg,var(--c1),var(--c2))}nav small{margin-top:auto;opacity:.7}
+main{flex:1;padding:24px;max-width:960px}
+.card{background:var(--g);border:1px solid #fff2;border-radius:18px;padding:18px;margin-bottom:16px;backdrop-filter:blur(12px);animation:up .5s both}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.t{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#ffffff08;margin:6px 0}.t span{flex:1}.t button{padding:6px 10px}
+.t.done span{opacity:.45;text-decoration:line-through}
+.bar{height:8px;border-radius:9px;background:#fff1;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c3));transition:width .6s}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.d{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--g);cursor:pointer;font-size:12px;transition:.2s}.d:hover{transform:scale(1.1)}
+.d.completed{background:linear-gradient(135deg,var(--c1),var(--c3))}.d.partial{background:var(--c2)}.d.rest{background:#2c3350}.d.missed{background:#40202a}.d.today{outline:2px solid #fff}.d.sel{box-shadow:0 0 14px var(--c3)}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}.mg img,.mg video,#pv img,#pv video{width:100%;border-radius:12px;max-height:220px;object-fit:cover}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#151a40;border:1px solid #fff3;padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:99;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+.p{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--c3);pointer-events:none;z-index:99;animation:bp .8s forwards}@keyframes bp{to{transform:translate(var(--x),var(--y));opacity:0}}
+@media(max-width:760px){#app{flex-direction:column}nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:auto;height:auto;flex-direction:row;justify-content:space-around;z-index:5;padding:8px}nav .logo,nav small{display:none}nav button{padding:8px 6px;font-size:10px}main{padding:16px 14px 90px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* iOS-inspired refinement */
+:root{--c1:#6685ff;--c2:#9b76ff;--c3:#75dcff;--g:rgba(255,255,255,.075)}
+body{background:radial-gradient(900px 520px at 5% -12%,rgba(94,83,220,.28),transparent 65%),radial-gradient(700px 460px at 100% 5%,rgba(52,137,255,.13),transparent 68%),#080a12;color:#f5f6fc;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.015em}
+button{border-radius:15px;padding:11px 16px;box-shadow:0 5px 18px rgba(75,91,220,.16)}
+button:active{transform:scale(.97)}
+button.g{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.09);box-shadow:none}
+input,select,textarea{background:rgba(20,24,43,.88);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:13px 14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#8297ff;box-shadow:0 0 0 3px rgba(112,133,255,.15)}
+nav{background:rgba(20,22,34,.72);border-right:1px solid rgba(255,255,255,.07);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+nav .logo{font-size:23px;font-weight:850;letter-spacing:-.06em}
+main{max-width:1100px;padding:30px clamp(16px,4vw,48px)}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.095);border-radius:24px;padding:22px;box-shadow:0 12px 35px rgba(0,0,0,.13);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+h1{font-size:clamp(27px,4vw,40px);letter-spacing:-.055em}h2{font-size:22px;letter-spacing:-.04em;margin-bottom:12px}h3{font-size:17px;letter-spacing:-.025em;margin-bottom:10px}
+.t{border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.045);border-radius:16px;padding:11px 12px}
+.bar{height:9px;background:rgba(255,255,255,.09);border-radius:20px}.bar i{border-radius:20px}
+.d{border:1px solid rgba(255,255,255,.055);border-radius:14px;background:rgba(255,255,255,.055)}
+.d.completed{background:linear-gradient(145deg,#6685ff,#54c9ed)}
+.d.partial{background:linear-gradient(145deg,#9b76ff,#7358d8)}
+.mg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+#toast{bottom:calc(90px + env(safe-area-inset-bottom));border-radius:18px;backdrop-filter:blur(20px)}
+@media(max-width:760px){
+ body{padding-bottom:env(safe-area-inset-bottom)}
+ #app{min-height:100dvh}
+ nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;height:66px;border:1px solid rgba(255,255,255,.12);border-radius:23px;padding:7px 8px;gap:3px;justify-content:space-around;box-shadow:0 12px 35px rgba(0,0,0,.4)}
+ nav button{flex:1;min-width:0;border-radius:16px;padding:9px 3px;font-size:9px;letter-spacing:-.02em}
+ nav button.on{box-shadow:0 4px 15px rgba(110,125,255,.25)}
+ main{padding:22px 14px calc(105px + env(safe-area-inset-bottom))}
+ .card{border-radius:22px;padding:18px}
+}
+
+</style>
+</head>
+<body>
+<div id="app" hidden><nav id="nav"></nav><main id="view"></main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyB100rlybpLzv5ax2otgGPzDJc1l5pASyo",authDomain:"minh-s-website.firebaseapp.com",projectId:"minh-s-website",storageBucket:"minh-s-website.appspot.com",messagingSenderId:"453574408938",appId:"1:453574408938:web:f5b017647a17deacfc3593"};
+const fbApp=initializeApp(cfg);
+const auth=getAuth(fbApp);
+const db=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const storage=getStorage(fbApp);
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date()),isD=v=>/^\d{4}-\d\d-\d\d$/.test(v||'');
+const S={user:null,tasks:[],days:{},media:[],cfg:{},tab:'fitness',date:addD(today(),1),sel:null};
+let un=[],upd=()=>{},authKnown=false;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)};
+// Bắt lỗi thao tác bất đồng bộ và hiển thị thông báo thay vì làm ứng dụng dừng im lặng.
+function run(job){
+  return Promise.resolve().then(job).catch(error=>{
+    console.error(error);
+    toast('Lỗi: '+(error?.code||error?.message||'Không xác định'));
+  });
+}
+
+const sync=s=>{const e=$('#sync');if(e)e.textContent=!navigator.onLine?'○ Offline – sẽ tự đồng bộ lại':s=='wait'?'◌ Đang đồng bộ…':'● Đã đồng bộ'};
+const col=n=>F.collection(db,'users',S.user.uid,n),dref=(n,id)=>F.doc(db,'users',S.user.uid,n,id),cfgRef=()=>dref('meta','cfg');
+const burst=e=>{for(let i=0;i<16;i++){const p=document.createElement('i');p.className='p';const a=i/16*6.28,d=40+Math.random()*50;p.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;document.body.append(p);setTimeout(()=>p.remove(),900)}};
+// ---- Khởi động không cần màn hình đăng nhập
+function gate(){
+  if(!authKnown)return;
+  $('#app').hidden=!S.user;
+  if(S.user&&!S.started){S.started=1;go('home')}
+}
+onAuthStateChanged(auth,u=>{
+  un.forEach(f=>f());un=[];
+  S.user=u;S.started=0;authKnown=true;
+  if(u){listen();gate()}
+  else signInAnonymously(auth).catch(e=>toast('Không thể khởi động Firebase: '+(e.code||e.message)));
+});
+function listen(){const m=s=>sync(s.metadata.hasPendingWrites?'wait':'ok'),er=e=>toast('Lỗi đồng bộ: '+e.code),o={includeMetadataChanges:true};
+ const L=(n,fn)=>F.onSnapshot(col(n),o,s=>{fn(s);m(s);upd()},er);
+ un=[L('tasks',s=>S.tasks=s.docs.map(d=>({id:d.id,...d.data()}))),
+  L('days',s=>{S.days={};s.docs.forEach(d=>S.days[d.id]=d.data().status)}),
+  L('media',s=>S.media=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds??1e12)-(a.createdAt?.seconds??1e12))),
+  F.onSnapshot(cfgRef(),s=>{S.cfg=s.data()||{};upd()},er)]}
+addEventListener('online',()=>sync('ok'));addEventListener('offline',()=>sync('off'));
+// ---- Navigation
+const NAV=[['home','HOME'],['tomorrow','TOMORROW'],['cal','CALENDAR'],['media','MEDIA VAULT'],['set','SETTINGS']];
+$('#nav').innerHTML='<b class="logo">LEVEL UP</b>'+NAV.map(([k,l])=>`<button class="g" data-k="${k}">${l}</button>`).join('')+'<small id="sync"></small>';
+$('#nav').onclick=e=>{const k=e.target.dataset?.k;if(k)go(k)};
+function go(k){upd=()=>{};$('#view').innerHTML='';V[k]();upd();document.querySelectorAll('#nav [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==k));sync('ok')}
+// ---- Stats
+function stats(){const st=S.cfg.start,t=today();let done=0,part=0,rest=0,run=0,best=0,n=0;
+ if(st){n=Math.floor((new Date(t)-new Date(st))/864e5)+1;for(let i=0;i<180;i++){const d=addD(st,i),s=S.days[d];if(s=='completed')done++;if(s=='partial')part++;if(s=='rest')rest++;
+  if(d<=t){if(s=='completed'||s=='partial'){run++;best=Math.max(best,run)}else if(s!='rest'&&d<t)run=0}}}
+ return{done,part,rest,streak:run,best,n,rate:n>0?Math.round((done+part*.5)/Math.min(n,180)*100):0}}
+const ti=t=>`<div class="t ${t.done?'done':''}"><input type="checkbox" data-a="tg" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.title)} <small>${esc(t.time||'')} ${'!'.repeat(+t.prio||0)}</small></span><button class="g" data-a="ed" data-id="${t.id}">✎</button><button class="g" data-a="mv" data-id="${t.id}">→</button><button class="g" data-a="del" data-id="${t.id}">✕</button></div>`;
+const byT=(a,b)=>(a.time||'99').localeCompare(b.time||'99')||b.prio-a.prio;
+const list=d=>S.tasks.filter(t=>t.date==d).sort(byT);
+// ---- Views
+const V={
+home(){$('#view').innerHTML=`<div class="card"><h1 id="hi"></h1><p id="dt"></p></div><div class="card"><h2 id="dn"></h2><div class="bar"><i id="pb"></i></div><p id="st"></p></div><div class="card"><h3>Nhiệm vụ hôm nay</h3><div id="a"></div></div><div class="card"><h3>Ngày mai</h3><div id="b"></div></div>`;
+ upd=()=>{const h=new Date().getHours(),s=stats();$('#hi').textContent=(h<12?'Chào buổi sáng':h<18?'Chào buổi chiều':'Chào buổi tối')+', '+(S.cfg.name||'Bạn');
+ $('#dt').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('#dn').textContent=!S.cfg.start?'Hãy chọn ngày bắt đầu trong CALENDAR':s.n<1?'Hành trình chưa bắt đầu':s.n>180?'Đã hoàn tất 180 ngày!':`Ngày ${s.n} / 180`;
+ $('#pb').style.width=Math.min(100,s.done/1.8)+'%';$('#st').textContent=`Hoàn thành ${s.done} · Một phần ${s.part} · Nghỉ ${s.rest} · Chuỗi ${s.streak} (tốt nhất ${s.best}) · Tỷ lệ ${s.rate}%`;
+ const a=list(today()),b=list(addD(today(),1));$('#a').innerHTML=a.map(ti).join('')||'<p>Chưa có nhiệm vụ hôm nay.</p>';$('#b').innerHTML=b.map(ti).join('')||'<p>Chưa lập kế hoạch ngày mai.</p>'}},
+tomorrow(){$('#view').innerHTML=`<div class="card"><h2>PLAN TOMORROW</h2><input type="date" id="pd" value="${S.date}"><form id="tf"><input id="tt" placeholder="Tiêu đề" required><div class="row"><select id="tc"><option>FITNESS<option>STUDY<option>PERSONAL</select><input type="time" id="tm"><select id="tp"><option value="2">Ưu tiên cao<option value="1" selected>Vừa<option value="0">Thấp</select></div><textarea id="td" placeholder="Mô tả"></textarea><button>Thêm nhiệm vụ</button></form></div><div class="card"><div class="bar"><i id="pb"></i></div><p id="pt"></p><button class="g" data-a="cp">Sao chép kế hoạch sang ngày…</button></div><div id="tl"></div>`;
+ $('#pd').onchange=e=>{if(isD(e.target.value)){S.date=e.target.value;upd()}};
+ $('#tf').onsubmit=e=>{e.preventDefault();run(async()=>{await F.addDoc(col('tasks'),{title:$('#tt').value.trim(),desc:$('#td').value.trim(),cat:$('#tc').value,time:$('#tm').value,prio:+$('#tp').value,date:S.date,done:false,createdAt:F.serverTimestamp()});e.target.reset()})};
+ upd=()=>{const l=list(S.date),d=l.filter(t=>t.done).length;$('#pb').style.width=(l.length?d/l.length*100:0)+'%';$('#pt').textContent=`${d}/${l.length} hoàn thành`;
+ $('#tl').innerHTML=['FITNESS','STUDY','PERSONAL'].map(c=>{const x=l.filter(t=>t.cat==c);return x.length?`<div class="card"><h3>${c}</h3>${x.map(ti).join('')}</div>`:''}).join('')}},
+cal(){$('#view').innerHTML=`<div class="card"><h2>180 DAYS</h2><label>Ngày bắt đầu</label><input type="date" id="sd" value="${S.cfg.start||''}"></div><div class="card"><div class="cal" id="cg"></div></div><div class="card" id="cd"></div>`;
+ $('#sd').onchange=e=>isD(e.target.value)&&run(()=>F.setDoc(cfgRef(),{start:e.target.value},{merge:true}));
+ upd=()=>{const st=S.cfg.start,t=today();if(st&&document.activeElement!==$('#sd'))$('#sd').value=st;
+ $('#cg').innerHTML=st?Array.from({length:180},(_,i)=>{const d=addD(st,i),s=S.days[d]||(d<t?'missed':'future');return`<div class="d ${s} ${d==t?'today':''} ${d==S.sel?'sel':''}" data-a="sel" data-id="${d}">${i+1}</div>`}).join(''):'<p>Chọn ngày bắt đầu để tạo lịch 180 ngày.</p>';
+ const d=S.sel,l=d?S.tasks.filter(x=>x.date==d):[];$('#cd').innerHTML=d?`<h3>${d} — ${S.days[d]||'chưa ghi nhận'}</h3><p>${l.filter(x=>x.done).length}/${l.length} nhiệm vụ xong</p><div class="row"><button data-a="ds" data-id="completed">Hoàn thành</button><button data-a="ds" data-id="partial">Một phần</button><button class="g" data-a="ds" data-id="rest">Ngày nghỉ</button><button class="g" data-a="ds" data-id="clear">Bỏ ghi nhận</button></div>`:'<p>Nhấn vào một ngày để xem chi tiết.</p>'}},
+media(){const k=S.tab;$('#view').innerHTML=`<div class="card row"><button class="${k=='fitness'?'':'g'}" data-a="tab" data-id="fitness">FITNESS MEDIA</button><button class="${k=='study'?'':'g'}" data-a="tab" data-id="study">STUDY MEDIA</button></div><div class="card"><input type="file" id="mf" accept="image/*,video/*,application/pdf"><div id="pv"></div><input id="mt" placeholder="Tiêu đề"><select id="ms" ${k=='study'?'':'hidden'}>${['Toán','Ngữ văn','Tiếng Anh','Vật lý','Hóa học','Sinh học','Lịch sử','Địa lý','Tin học','Khác'].map(s=>`<option>${s}`).join('')}</select><textarea id="mn" placeholder="Ghi chú"></textarea><div class="row"><button id="mu">Tải lên</button><button id="mc" class="g" hidden>Hủy</button></div><div class="bar"><i id="mp"></i></div><small id="mx"></small></div><input id="mq" placeholder="Tìm kiếm"><div class="mg" id="ml"></div>`;
+ let task,url;$('#mq').oninput=()=>upd();
+ $('#mf').onchange=e=>{const f=e.target.files[0];url&&URL.revokeObjectURL(url);if(!f){$('#pv').innerHTML='';return}url=URL.createObjectURL(f);$('#pv').innerHTML=f.type.startsWith('image/')?`<img src="${url}">`:f.type.startsWith('video/')?`<video controls src="${url}"></video>`:`<p>📄 ${esc(f.name)}</p>`};
+ $('#mu').onclick=()=>{const f=$('#mf').files[0];if(!f)return toast('Chọn file trước');const ty=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type=='application/pdf'?'pdf':'';
+  if(!ty)return toast('Chỉ hỗ trợ ảnh, video, PDF');if(f.size>({image:10,pdf:20,video:200}[ty])*1048576)return toast('File quá lớn (ảnh 10MB, PDF 20MB, video 200MB)');
+  const path=`users/${S.user.uid}/${k}/${crypto.randomUUID()}_${f.name.replace(/[^\w.\-]+/g,'_')}`;task=uploadBytesResumable(ref(storage,path),f,{contentType:f.type});$('#mc').hidden=false;$('#mu').disabled=true;
+  task.on('state_changed',s=>{const p=Math.round(s.bytesTransferred/s.totalBytes*100);$('#mp').style.width=p+'%';$('#mx').textContent=p+'%'},e=>{toast(e.code=='storage/canceled'?'Đã hủy upload':'Lỗi upload: '+e.code);$('#mc').hidden=true;$('#mu').disabled=false;$('#mp').style.width=0},
+  async()=>{try{const u=await getDownloadURL(task.snapshot.ref);await F.addDoc(col('media'),{kind:k,type:ty,name:$('#mt').value.trim()||f.name,note:$('#mn').value.trim(),subject:k=='study'?$('#ms').value:'',path,url:u,size:f.size,createdAt:F.serverTimestamp()});toast('Đã tải lên');V.media()}catch(e){toast('Lỗi lưu metadata: '+e.code);$('#mu').disabled=false}});};
+ $('#mc').onclick=()=>task?.cancel();
+ upd=()=>{const q=$('#mq').value.toLowerCase();$('#ml').innerHTML=S.media.filter(m=>m.kind==k&&(m.name+m.note+m.subject).toLowerCase().includes(q)).map(m=>`<div class="card">${m.type=='image'?`<img src="${esc(m.url)}" loading="lazy">`:m.type=='video'?`<video controls preload="metadata" src="${esc(m.url)}"></video>`:`<a href="${esc(m.url)}" target="_blank" rel="noopener">📄 Mở / tải PDF</a>`}<b>${esc(m.name)}</b> <small>${esc(m.subject)}</small><p>${esc(m.note)}</p><button class="g" data-a="med" data-id="${m.id}">✎</button><button class="g" data-a="mdel" data-id="${m.id}">✕</button></div>`).join('')||'<p>Chưa có media.</p>'}},
+set(){$('#view').innerHTML=`<div class="card"><h2>SETTINGS</h2><label>Tên hiển thị</label><input id="nm" value="${esc(S.cfg.name||'')}"><button data-a="sn">Lưu</button></div><div class="card"><p>Dữ liệu được lưu trên Firebase bằng phiên khách tự động của thiết bị này.</p></div>`}};
+// ---- Actions
+const tk=id=>S.tasks.find(t=>t.id==id),md=id=>S.media.find(m=>m.id==id);
+const ACT={tg:id=>F.updateDoc(dref('tasks',id),{done:!tk(id).done}),del:id=>confirm('Xóa nhiệm vụ?')&&F.deleteDoc(dref('tasks',id)),
+ ed:id=>{const v=prompt('Sửa tiêu đề',tk(id).title);return v&&F.updateDoc(dref('tasks',id),{title:v})},
+ mv:id=>{const v=prompt('Chuyển sang ngày (YYYY-MM-DD)',addD(tk(id).date,1));return isD(v)&&F.updateDoc(dref('tasks',id),{date:v})},
+ cp:()=>{const v=prompt('Sao chép sang ngày (YYYY-MM-DD)',addD(S.date,1));if(isD(v))return Promise.all(list(S.date).map(({id,...r})=>F.addDoc(col('tasks'),{...r,date:v,done:false,createdAt:F.serverTimestamp()}))).then(()=>toast('Đã sao chép'))},
+ sel:id=>{S.sel=id;upd()},
+ ds:(s,b,e)=>{const d=S.sel;if(!d)return;if(d>today()&&s!='clear')return toast('Chưa tới ngày này');if(s=='completed')burst(e);return s=='clear'?F.deleteDoc(dref('days',d)):F.setDoc(dref('days',d),{status:s})},
+ tab:id=>{S.tab=id;go('media')},
+ med:id=>{const m=md(id),n=prompt('Tiêu đề',m.name);if(n===null)return;const o=prompt('Ghi chú',m.note);return F.updateDoc(dref('media',id),{name:n,note:o??m.note})},
+ mdel:async id=>{if(!confirm('Xóa file này khỏi Storage và Firestore?'))return;await deleteObject(ref(storage,md(id).path)).catch(e=>{if(e.code!='storage/object-not-found')throw e});await F.deleteDoc(dref('media',id))},
+ sn:()=>F.setDoc(cfgRef(),{name:$('#nm').value.trim()},{merge:true}).then(()=>toast('Đã lưu')),
+ };
+$('#view').onclick=e=>{const b=e.target.closest('[data-a]');if(b)Promise.resolve().then(()=>ACT[b.dataset.a](b.dataset.id,b,e)).catch(x=>toast('Lỗi: '+(x.code||x.message)))};
+
+
+</script>
+</body>
+</html>
