@@ -1,12 +1,10 @@
-# Build comprehensive updated HTML file according to user requirements
-new_html = """<!doctype html>
+<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080a12">
 <title>LEVEL UP — PHẠM NHẬT MINH</title>
-<!-- TensorFlow.js & MoveNet Pose Detection -->
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.10.0/dist/tf-core.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.10.0/dist/tf-backend-webgl.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@pose-detection/core@2.1.0/dist/pose-detection.min.js"></script>
@@ -65,62 +63,58 @@ label{display:block;color:var(--muted);font-size:12px;margin:9px 0 3px}
 .heroContent{position:relative;z-index:1;max-width:65%}
 .hero h2{font-size:clamp(27px,5vw,45px);line-height:1.02;letter-spacing:-1.7px;margin:8px 0}
 .hero p{color:#c1c9e8}
-.exercise{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff10}
-.exercise:last-child{border:0}
-.exercise b{display:block}
 .quote{font-size:clamp(17px,3vw,24px);font-weight:750;letter-spacing:-.6px}
-.toast{position:fixed;z-index:20;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#202743;border:1px solid var(--line);padding:11px 17px;border-radius:14px;transition:.25s}
+.toast{position:fixed;z-index:40;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#202743;border:1px solid var(--line);padding:11px 17px;border-radius:14px;transition:.25s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.intro{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 48%,#363078,#090b18 55%);display:grid;place-items:center;text-align:center;transition:opacity .8s,visibility .8s}
-.intro.hide{opacity:0;visibility:hidden}
-.portal{width:min(68vw,350px);aspect-ratio:1;border-radius:50%;border:2px solid #a8baff99;box-shadow:0 0 35px #7d8cff99,inset 0 0 45px #8b79ff77,0 0 0 20px #8b8bff12,0 0 0 45px #8b8bff09;position:absolute;animation:spin 18s linear infinite}
+.intro{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 48%,#363078,#090b18 55%);display:grid;place-items:center;text-align:center;transition:opacity .5s,visibility .5s}
+.intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.portal{pointer-events:none;width:min(68vw,350px);aspect-ratio:1;border-radius:50%;border:2px solid #a8baff99;box-shadow:0 0 35px #7d8cff99,inset 0 0 45px #8b79ff77,0 0 0 20px #8b8bff12,0 0 0 45px #8b8bff09;position:absolute;animation:spin 18s linear infinite}
 .portal:before,.portal:after{content:"";position:absolute;inset:13%;border:1px solid #70ddff99;border-radius:50%;transform:rotateX(65deg) rotate(35deg)}
 .portal:after{inset:25%;transform:rotateY(65deg) rotate(-35deg);border-color:#b08dff}
-.introText{position:relative;z-index:1}
+.introText{position:relative;z-index:2;pointer-events:auto}
 .introText h1{font-size:clamp(55px,13vw,120px);line-height:.9;letter-spacing:-7px;margin:0;background:linear-gradient(90deg,#fff,#85e8ff,#b29bff);background-clip:text;color:transparent;animation:pop 1.2s both}
 .introText p{letter-spacing:4px;color:#cbd5ff;font-size:11px;margin:18px 0 28px}
 
-/* STYLES FOR IMAGE 1 DASHBOARD LAYOUT */
-.fitness-layout { display: grid; grid-template-columns: 210px 1fr 340px; gap: 16px; align-items: start; }
-@media(max-width:1100px) { .fitness-layout { grid-template-columns: 180px 1fr; } .fitness-panel-detail { grid-column: span 2; } }
-@media(max-width:760px) { .fitness-layout { grid-template-columns: 1fr; } .fitness-panel-detail { grid-column: span 1; } }
+.fitness-layout{display:grid;grid-template-columns:210px 1fr 340px;gap:16px;align-items:start}
+@media(max-width:1100px){.fitness-layout{grid-template-columns:180px 1fr}.fitness-panel-detail{grid-column:span 2}}
+@media(max-width:760px){.fitness-layout{grid-template-columns:1fr}.fitness-panel-detail{grid-column:span 1}}
 
-.cat-box { background: rgba(17, 21, 42, 0.6); border: 1px solid var(--line); border-radius: 18px; padding: 14px; backdrop-filter: blur(16px); }
-.cat-title { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
-.cat-btn { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: #a5acc8; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
-.cat-btn:hover { background: #ffffff0a; color: #fff; }
-.cat-btn.active { background: #ffffff14; color: #fff; border-color: rgba(113, 140, 255, 0.4); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.cat-box{background:rgba(17,21,42,.6);border:1px solid var(--line);border-radius:18px;padding:14px;backdrop-filter:blur(16px)}
+.cat-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.cat-btn{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#a5acc8;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;transition:.2s}
+.cat-btn:hover{background:#ffffff0a;color:#fff}
+.cat-btn.active{background:#ffffff14;color:#fff;border-color:rgba(113,140,255,.4);box-shadow:0 4px 15px rgba(0,0,0,.2)}
 
-.exercise-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; }
-.ex-card { background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)); border: 1px solid var(--line); border-radius: 18px; padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.2s; position: relative; overflow: hidden; }
-.ex-card:hover { transform: translateY(-3px); border-color: rgba(113, 140, 255, 0.5); background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)); }
-.ex-card.active { border: 2px solid var(--cyan); background: linear-gradient(145deg, rgba(107,226,255,0.15), rgba(161,123,255,0.1)); box-shadow: 0 0 20px rgba(107,226,255,0.25); }
-.ex-card svg { width: 64px; height: 64px; margin: 0 auto 10px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)); }
-.ex-card-title { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #fff; }
+.exercise-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}
+.ex-card{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.ex-card:hover{transform:translateY(-3px);border-color:rgba(113,140,255,.5);background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.ex-card.active{border:2px solid var(--cyan);background:linear-gradient(145deg,rgba(107,226,255,.15),rgba(161,123,255,.1));box-shadow:0 0 20px rgba(107,226,255,.25)}
+.ex-card svg{width:64px;height:64px;margin:0 auto 10px;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.ex-card-title{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#fff}
 
-.detail-card { background: rgba(17, 21, 42, 0.7); border: 1px solid var(--line); border-radius: 20px; padding: 20px; backdrop-filter: blur(20px); }
-.detail-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
-.detail-title { font-size: 16px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: #fff; }
+.detail-card{background:rgba(17,21,42,.7);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(20px)}
+.detail-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.detail-title{font-size:16px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#fff}
 
-.cam-container { position: relative; width: 100%; aspect-ratio: 4/3; background: #050711; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); box-shadow: inset 0 0 20px #000; display: flex; align-items: center; justify-content: center; }
-.cam-container video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-.cam-container canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: scaleX(-1); }
+.cam-container{position:relative;width:100%;aspect-ratio:4/3;background:#050711;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 0 20px #000;display:flex;align-items:center;justify-content:center}
+.cam-container video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam-container canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scaleX(-1)}
 
-.cam-overlay { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
-.cam-badge { background: rgba(8, 10, 18, 0.75); border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(8px); padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
-.cam-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4757; animation: pulse 1.5s infinite; }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.cam-overlay{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+.cam-badge{background:rgba(8,10,18,.75);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.cam-badge .dot{width:8px;height:8px;border-radius:50%;background:#ff4757;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
-.counter-box { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, rgba(113, 140, 255, 0.85), rgba(161, 123, 255, 0.85)); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 8px 24px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-.counter-num { font-size: 32px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
-.counter-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.85); }
+.counter-box{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(113,140,255,.85),rgba(161,123,255,.85));backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:8px 24px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.counter-num{font-size:32px;font-weight:900;line-height:1;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.counter-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.85)}
 
-.feedback-box { margin-top: 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--cyan); min-height: 45px; display: flex; align-items: center; justify-content: center; }
+.feedback-box{margin-top:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;font-weight:600;text-align:center;color:var(--cyan);min-height:45px;display:flex;align-items:center;justify-content:center}
 
-.section-box { margin-top: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; }
-.section-box-title { font-size: 11px; font-weight: 800; color: var(--purple); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
-.section-box ul { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
-.section-box li { margin-bottom: 4px; }
+.section-box{margin-top:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
+.section-box-title{font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.section-box ul{margin:0;padding-left:18px;font-size:12px;color:var(--muted)}
+.section-box li{margin-bottom:4px}
 
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pop{from{opacity:0;transform:scale(.5);filter:blur(15px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
@@ -129,41 +123,87 @@ label{display:block;color:var(--muted);font-size:12px;margin:9px 0 3px}
 </style>
 </head>
 <body>
-<div class="intro" id="intro"><div class="portal"></div><div class="introText"><h1>LEVEL<br>UP</h1><p>PHẠM NHẬT MINH · PERSONAL PORTAL</p><button id="enter">BẮT ĐẦU HÀNH TRÌNH ↗</button></div></div>
+<div class="intro" id="intro">
+  <div class="portal"></div>
+  <div class="introText">
+    <h1>LEVEL<br>UP</h1>
+    <p>PHẠM NHẬT MINH · PERSONAL PORTAL</p>
+    <button type="button" id="enter">BẮT ĐẦU HÀNH TRÌNH ↗</button>
+  </div>
+</div>
+
 <div class="app">
   <aside class="sidebar">
     <div class="brand">LEVEL UP<small>PHẠM NHẬT MINH</small></div>
-    <button class="navbtn active" data-page="home">✦ &nbsp;Tổng quan</button>
-    <button class="navbtn" data-page="plan">☷ &nbsp;Kế hoạch</button>
-    <button class="navbtn" data-page="fitness">⌁ &nbsp;Vận động AI</button>
-    <button class="navbtn" data-page="posture">⌇ &nbsp;Tư thế AI</button>
-    <button class="navbtn" data-page="media">▧ &nbsp;Kho bài tập</button>
-    <div class="navfoot">Lưu trực tiếp trên thiết bị này<br><span id="dbStatus">Bộ nhớ thiết bị sẵn sàng</span></div>
+    <button type="button" class="navbtn active" data-page="home">✦ &nbsp;Tổng quan</button>
+    <button type="button" class="navbtn" data-page="plan">☷ &nbsp;Kế hoạch</button>
+    <button type="button" class="navbtn" data-page="fitness">⌁ &nbsp;Vận động AI</button>
+    <button type="button" class="navbtn" data-page="posture">⌇ &nbsp;Tư thế AI</button>
+    <button type="button" class="navbtn" data-page="media">▧ &nbsp;Kho bài tập</button>
+    <div class="navfoot">Lưu trực tiếp trên thiết bị này<br><span id="dbStatus">Đang khởi tạo bộ nhớ…</span></div>
   </aside>
   <main class="main" id="main"></main>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
+// Gắn sự kiện nút vào hành trình ngay lập tức để không bị kẹt bởi các khối khởi tạo khác
+(function attachIntroHandlers(){
+  const hideIntro = () => {
+    const intro = document.getElementById('intro');
+    if (intro) intro.classList.add('hide');
+  };
+  document.addEventListener('click', (e) => {
+    if (e.target && (e.target.id === 'enter' || e.target.closest('#enter'))) {
+      hideIntro();
+    }
+  });
+  setTimeout(hideIntro, 5000);
+})();
+
 (()=>{
 'use strict';
-const DB='levelUpLocalDB',VER=1,STORE='records';let db, page='home', subjectFilter='ALL', selectedMediaDate=today();
-const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DB='levelUpLocalDB',VER=1,STORE='records';
+let db, page='home', subjectFilter='ALL', selectedMediaDate=today();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('on'),2600)};
+const toast=m=>{const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('on'),2600)};
 
-const openDB=()=>new Promise((resolve,reject)=>{const req=indexedDB.open(DB,VER);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-const tx=(mode,fn)=>new Promise((resolve,reject)=>{const t=db.transaction(STORE,mode),s=t.objectStore(STORE);let result;try{result=fn(s)}catch(e){reject(e);return}t.oncomplete=()=>resolve(result?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)});
-const all=()=>tx('readonly',s=>s.getAll());const put=x=>tx('readwrite',s=>s.put(x));const del=id=>tx('readwrite',s=>s.delete(id));
+const openDB=()=>new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB không khả dụng'));return}
+  const req=indexedDB.open(DB,VER);
+  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+});
+const tx=(mode,fn)=>new Promise((resolve,reject)=>{
+  if(!db){resolve();return}
+  const t=db.transaction(STORE,mode),s=t.objectStore(STORE);let result;
+  try{result=fn(s)}catch(e){reject(e);return}
+  t.oncomplete=()=>resolve(result?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);
+});
+const all=()=>tx('readonly',s=>s.getAll());
+const put=x=>tx('readwrite',s=>s.put(x));
+const del=id=>tx('readwrite',s=>s.delete(id));
 
 let data={tasks:[],media:[]};
-async function load(){const rows=await all();data={tasks:[],media:[]};for(const r of rows){if(r.kind==='task')data.tasks.push(r);else if(r.kind==='media')data.media.push(r);}data.media.sort((a,b)=>b.createdAt-a.createdAt);}
+async function load(){
+  if(!db)return;
+  const rows=await all()||[];
+  data={tasks:[],media:[]};
+  for(const r of rows){
+    if(r.kind==='task')data.tasks.push(r);
+    else if(r.kind==='media')data.media.push(r);
+  }
+  data.media.sort((a,b)=>b.createdAt-a.createdAt);
+}
 
 const tasksFor=d=>data.tasks.filter(t=>t.date===d).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
 function pageHead(kicker,title,tag=''){return `<div class="topline"><div><div class="eyebrow">${kicker}</div><h1 class="pageTitle">${title}</h1></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`}
-function taskHTML(t){return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-action="toggle" data-id="${t.id}" ${t.done?'checked':''}><div class="tasktxt"><b>${esc(t.title)}</b><small>${esc(t.cat||'PERSONAL')} · ${esc(t.time||'Chưa đặt giờ')}${t.note?' · '+esc(t.note):''}</small></div><button class="ghost mini" data-action="edit" data-id="${t.id}">Sửa</button><button class="ghost mini" data-action="deleteTask" data-id="${t.id}">×</button></div>`}
+function taskHTML(t){return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-action="toggle" data-id="${t.id}" ${t.done?'checked':''}><div class="tasktxt"><b>${esc(t.title)}</b><small>${esc(t.cat||'PERSONAL')} · ${esc(t.time||'Chưa đặt giờ')}${t.note?' · '+esc(t.note):''}</small></div><button type="button" class="ghost mini" data-action="edit" data-id="${t.id}">Sửa</button><button type="button" class="ghost mini" data-action="deleteTask" data-id="${t.id}">×</button></div>`}
 
 function render(){
   stopCamera();
@@ -177,18 +217,18 @@ function render(){
 
 function renderHome(){
   const tod=tasksFor(today()),tom=tasksFor(addDays(today(),1)),done=tod.filter(x=>x.done).length;
-  const homeworkCount = data.media.filter(m=>m.date===today()).length;
-  
+  const homeworkCount=data.media.filter(m=>m.date===today()).length;
+
   $('#main').innerHTML=pageHead('YOUR PERSONAL PORTAL','Chào Phạm Nhật Minh 👋','LOCAL MODE')+`
   <section class="card hero">
     <div class="heroContent">
       <div class="eyebrow">DAILY FOCUS & AI WORKOUT</div>
       <h2>Mỗi ngày tiến bộ<br>một chút.</h2>
       <p>Quản lý kế hoạch học tập, tự động chấm tập thể dục & thư giãn tư thế qua Camera AI.</p>
-      <button data-goto="plan">Lên kế hoạch hôm nay ↗</button>
+      <button type="button" data-goto="plan">Lên kế hoạch hôm nay ↗</button>
     </div>
   </section>
-  
+
   <div class="stats" style="margin-bottom:16px;">
     <div class="stat"><b>${tod.length}</b><span>Nhiệm vụ hôm nay</span></div>
     <div class="stat"><b>${done}</b><span>Đã hoàn thành</span></div>
@@ -206,7 +246,7 @@ function renderHome(){
     <section class="card">
       <h3>Ngày mai</h3>
       ${tom.map(taskHTML).join('')||'<p class="muted">Chưa lên kế hoạch cho ngày mai.</p>'}
-      <button class="ghost" data-goto="plan">Mở kế hoạch →</button>
+      <button type="button" class="ghost" data-goto="plan">Mở kế hoạch →</button>
     </section>
   </div>`;
 }
@@ -226,11 +266,11 @@ function renderPlan(){
         <div><label>Thời gian</label><input type="time" id="taskTime"></div>
         <div><label>Ghi chú</label><input id="taskNote" placeholder="Không bắt buộc"></div>
       </div>
-      <button>＋ Thêm nhiệm vụ</button>
+      <button type="submit">＋ Thêm nhiệm vụ</button>
     </form>
   </section>
   <section class="card"><h3 id="planHeading">Nhiệm vụ</h3><div id="planTasks"></div></section>`;
-  
+
   const dateEl=$('#planDate');
   function refresh(){
     const d=dateEl.value||today(),arr=tasksFor(d);
@@ -250,97 +290,97 @@ function renderPlan(){
   refresh();
 }
 
-/* ==================== POSE DETECTION & CAMERA ENGINE ==================== */
-let activeMode = 'fitness'; // 'fitness' or 'posture'
-let currentExKey = 'squat';
-let currentPostureKey = 'chin_tuck';
-let currentFilterCat = 'ALL';
+let activeMode='fitness';
+let currentExKey='squat';
+let currentPostureKey='chin_tuck';
+let currentFilterCat='ALL';
 
-let detector = null;
-let cameraStream = null;
-let animFrameId = null;
-let isDetecting = false;
+let detector=null;
+let cameraStream=null;
+let animFrameId=null;
+let isDetecting=false;
 
-let poseState = 'up';
-let repCount = 0;
-let holdStartTime = null;
-let holdDuration = 0;
-let feedbackText = 'Bật camera và lùi ra xa 1.5 - 2m để AI phân tích cơ thể.';
+let poseState='up';
+let repCount=0;
+let holdStartTime=null;
+let holdDuration=0;
+let feedbackText='Bật camera và lùi ra xa 1.5 - 2m để AI phân tích cơ thể.';
 
-// FITNESS EXERCISES
-const EXERCISES = {
-  squat: {
-    name: 'SQUAT',
-    fullName: 'BODYWEIGHT SQUAT',
-    cat: 'LOWER',
-    svg: `<svg viewBox="0 0 100 100" fill="none"><path d="M50 15 C54 15 57 18 57 22 C57 26 54 29 50 29 C46 29 43 26 43 22 C43 18 46 15 50 15 Z" fill="#6be2ff"/><path d="M50 30 L50 55 M50 40 L35 48 M50 40 L65 48 M50 55 L38 80 M50 55 L62 80" stroke="#718cff" stroke-width="6" stroke-linecap="round"/><circle cx="38" cy="80" r="4" fill="#a17bff"/><circle cx="62" cy="80" r="4" fill="#a17bff"/></svg>`,
-    cues: ['Giữ lưng thẳng, ngực mở rộng.', 'Đẩy hông về sau như sắp ngồi ghế.', 'Hạ hông đến khi đùi song song sàn.'],
-    progressions: ['Weighted Squat', 'Pistol Squat'], regressions: ['Chair Assisted Squat']
+const EXERCISES={
+  squat:{
+    name:'SQUAT',
+    fullName:'BODYWEIGHT SQUAT',
+    cat:'LOWER',
+    svg:`<svg viewBox="0 0 100 100" fill="none"><path d="M50 15 C54 15 57 18 57 22 C57 26 54 29 50 29 C46 29 43 26 43 22 C43 18 46 15 50 15 Z" fill="#6be2ff"/><path d="M50 30 L50 55 M50 40 L35 48 M50 40 L65 48 M50 55 L38 80 M50 55 L62 80" stroke="#718cff" stroke-width="6" stroke-linecap="round"/><circle cx="38" cy="80" r="4" fill="#a17bff"/><circle cx="62" cy="80" r="4" fill="#a17bff"/></svg>`,
+    cues:['Giữ lưng thẳng, ngực mở rộng.','Đẩy hông về sau như sắp ngồi ghế.','Hạ hông đến khi đùi song song sàn.'],
+    progressions:['Weighted Squat','Pistol Squat'],
+    regressions:['Chair Assisted Squat']
   },
-  pushup: {
-    name: 'PUSH-UP',
-    fullName: 'STANDARD PUSH-UP',
-    cat: 'UPPER',
-    svg: `<svg viewBox="0 0 100 100" fill="none"><path d="M22 45 C26 45 29 42 29 38 C29 34 26 31 22 31 C18 31 15 34 15 38 C15 42 18 45 22 45 Z" fill="#6be2ff"/><path d="M22 46 L75 58 M35 48 L42 68 M42 68 L50 68 M75 58 L85 75" stroke="#718cff" stroke-width="6" stroke-linecap="round"/><circle cx="85" cy="75" r="4" fill="#a17bff"/></svg>`,
-    cues: ['Giữ cơ thể thẳng từ đầu tới gót chân.', 'Khuỷu tay mở góc 45 độ so với thân.', 'Hạ ngực sát sàn rồi đẩy mạnh lên.'],
-    progressions: ['Decline Push-up', 'Diamond Push-up'], regressions: ['Knee Push-up', 'Wall Push-up']
+  pushup:{
+    name:'PUSH-UP',
+    fullName:'STANDARD PUSH-UP',
+    cat:'UPPER',
+    svg:`<svg viewBox="0 0 100 100" fill="none"><path d="M22 45 C26 45 29 42 29 38 C29 34 26 31 22 31 C18 31 15 34 15 38 C15 42 18 45 22 45 Z" fill="#6be2ff"/><path d="M22 46 L75 58 M35 48 L42 68 M42 68 L50 68 M75 58 L85 75" stroke="#718cff" stroke-width="6" stroke-linecap="round"/><circle cx="85" cy="75" r="4" fill="#a17bff"/></svg>`,
+    cues:['Giữ cơ thể thẳng từ đầu tới gót chân.','Khuỷu tay mở góc 45 độ so với thân.','Hạ ngực sát sàn rồi đẩy mạnh lên.'],
+    progressions:['Decline Push-up','Diamond Push-up'],
+    regressions:['Knee Push-up','Wall Push-up']
   },
-  plank: {
-    name: 'PLANK',
-    fullName: 'FOREARM PLANK',
-    cat: 'CORE',
-    svg: `<svg viewBox="0 0 100 100" fill="none"><path d="M20 42 C24 42 27 39 27 35 C27 31 24 28 20 28 C16 28 13 31 13 35 C13 39 16 42 20 42 Z" fill="#6be2ff"/><path d="M20 45 L78 50 M32 46 L32 65 M32 65 L44 65 M78 50 L84 66" stroke="#63dfb0" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="66" r="4" fill="#a17bff"/></svg>`,
-    cues: ['Cẳng tay chống sàn vuông góc dưới vai.', 'Siết chặt cơ bụng và mông.', 'Giữ thẳng người, không võng lưng.'],
-    progressions: ['Single-leg Plank'], regressions: ['Knee Plank']
+  plank:{
+    name:'PLANK',
+    fullName:'FOREARM PLANK',
+    cat:'CORE',
+    svg:`<svg viewBox="0 0 100 100" fill="none"><path d="M20 42 C24 42 27 39 27 35 C27 31 24 28 20 28 C16 28 13 31 13 35 C13 39 16 42 20 42 Z" fill="#6be2ff"/><path d="M20 45 L78 50 M32 46 L32 65 M32 65 L44 65 M78 50 L84 66" stroke="#63dfb0" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="66" r="4" fill="#a17bff"/></svg>`,
+    cues:['Cẳng tay chống sàn vuông góc dưới vai.','Siết chặt cơ bụng và mông.','Giữ thẳng người, không võng lưng.'],
+    progressions:['Single-leg Plank'],
+    regressions:['Knee Plank']
   }
 };
 
-// POSTURE EXERCISES (VẬN ĐỘNG THƯ GIÃN TƯ THẾ AI)
-const POSTURES = {
-  chin_tuck: {
-    name: 'THU CẰM',
-    fullName: 'CHIN TUCK MOBILITY',
-    cat: 'NECK',
-    svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="30" r="14" fill="#6be2ff"/><path d="M50 44 L50 85 M50 55 L30 70 M50 55 L70 70" stroke="#718cff" stroke-width="6" stroke-linecap="round"/></svg>`,
-    cues: ['Nhìn thẳng về trước, trượt cằm nhẹ về sau.', 'Không cúi đầu hay ngửa cổ quá đà.', 'Giữ 3-5 giây mỗi lần thu cằm.'],
-    benefits: ['Giảm căng cơ cổ sau', 'Cải thiện tư thế đầu nhô về trước']
+const POSTURES={
+  chin_tuck:{
+    name:'THU CẰM',
+    fullName:'CHIN TUCK MOBILITY',
+    cat:'NECK',
+    svg:`<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="30" r="14" fill="#6be2ff"/><path d="M50 44 L50 85 M50 55 L30 70 M50 55 L70 70" stroke="#718cff" stroke-width="6" stroke-linecap="round"/></svg>`,
+    cues:['Nhìn thẳng về trước, trượt cằm nhẹ về sau.','Không cúi đầu hay ngửa cổ quá đà.','Giữ 3-5 giây mỗi lần thu cằm.'],
+    benefits:['Giảm căng cơ cổ sau','Cải thiện tư thế đầu nhô về trước']
   },
-  shoulder_roll: {
-    name: 'XOAY VAI',
-    fullName: 'SHOULDER ROLLS',
-    cat: 'SHOULDER',
-    svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="25" r="12" fill="#6be2ff"/><path d="M50 37 L50 85 M50 48 L25 55 M50 48 L75 55" stroke="#63dfb0" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="55" r="6" fill="#a17bff"/><circle cx="75" cy="55" r="6" fill="#a17bff"/></svg>`,
-    cues: ['Xoay vai chậm rãi theo vòng tròn về phía sau.', 'Hít thở sâu, thả lỏng lồng ngực.', 'Thực hiện đủ lượt đếm.'],
-    benefits: ['Giải tỏa mỏi vai hông khi ngồi lâu', 'Mở rộng lồng ngực']
+  shoulder_roll:{
+    name:'XOAY VAI',
+    fullName:'SHOULDER ROLLS',
+    cat:'SHOULDER',
+    svg:`<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="25" r="12" fill="#6be2ff"/><path d="M50 37 L50 85 M50 48 L25 55 M50 48 L75 55" stroke="#63dfb0" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="55" r="6" fill="#a17bff"/><circle cx="75" cy="55" r="6" fill="#a17bff"/></svg>`,
+    cues:['Xoay vai chậm rãi theo vòng tròn về phía sau.','Hít thở sâu, thả lỏng lồng ngực.','Thực hiện đủ lượt đếm.'],
+    benefits:['Giải tỏa mỏi vai hông khi ngồi lâu','Mở rộng lồng ngực']
   },
-  wall_slide: {
-    name: 'WALL SLIDE',
-    fullName: 'WALL SLIDE MOBILITY',
-    cat: 'BACK',
-    svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="20" r="10" fill="#6be2ff"/><path d="M50 30 L50 85 M50 40 L20 25 M50 40 L80 25" stroke="#a17bff" stroke-width="6" stroke-linecap="round"/></svg>`,
-    cues: ['Tựa lưng thoải mái vào tường.', 'Trượt hai tay lên xuống nhẹ nhàng.', 'Giữ khuỷu tay và lưng tiếp xúc phẳng.'],
-    benefits: ['Kích hoạt cơ lưng trên', 'Điều chỉnh tư thế vai gù']
+  wall_slide:{
+    name:'WALL SLIDE',
+    fullName:'WALL SLIDE MOBILITY',
+    cat:'BACK',
+    svg:`<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="20" r="10" fill="#6be2ff"/><path d="M50 30 L50 85 M50 40 L20 25 M50 40 L80 25" stroke="#a17bff" stroke-width="6" stroke-linecap="round"/></svg>`,
+    cues:['Tựa lưng thoải mái vào tường.','Trượt hai tay lên xuống nhẹ nhàng.','Giữ khuỷu tay và lưng tiếp xúc phẳng.'],
+    benefits:['Kích hoạt cơ lưng trên','Điều chỉnh tư thế vai gù']
   }
 };
 
 function renderFitness(){
-  activeMode = 'fitness';
-  const ex = EXERCISES[currentExKey];
-  
-  $('#main').innerHTML = pageHead('AI SMART WORKOUT', 'Vận động & Phân tích AI', 'CAMERA READY') + `
+  activeMode='fitness';
+  const ex=EXERCISES[currentExKey];
+
+  $('#main').innerHTML=pageHead('AI SMART WORKOUT','Vận động & Phân tích AI','CAMERA READY')+`
     <div class="fitness-layout">
       <div class="cat-box">
         <div class="cat-title">Categories</div>
-        <button class="cat-btn ${currentFilterCat==='ALL'?'active':''}" data-catfilter="ALL"><span>✦ Tất cả</span></button>
-        <button class="cat-btn ${currentFilterCat==='UPPER'?'active':''}" data-catfilter="UPPER"><span>🏋️ Upper Body</span></button>
-        <button class="cat-btn ${currentFilterCat==='LOWER'?'active':''}" data-catfilter="LOWER"><span>🦵 Lower Body</span></button>
-        <button class="cat-btn ${currentFilterCat==='CORE'?'active':''}" data-catfilter="CORE"><span>🧘 Core</span></button>
+        <button type="button" class="cat-btn ${currentFilterCat==='ALL'?'active':''}" data-catfilter="ALL"><span>✦ Tất cả</span></button>
+        <button type="button" class="cat-btn ${currentFilterCat==='UPPER'?'active':''}" data-catfilter="UPPER"><span>🏋️ Upper Body</span></button>
+        <button type="button" class="cat-btn ${currentFilterCat==='LOWER'?'active':''}" data-catfilter="LOWER"><span>🦵 Lower Body</span></button>
+        <button type="button" class="cat-btn ${currentFilterCat==='CORE'?'active':''}" data-catfilter="CORE"><span>🧘 Core</span></button>
       </div>
 
       <div>
-        <div style="font-size:14px; font-weight:800; margin-bottom:10px; letter-spacing:1px; color:var(--cyan)">BÀI TẬP THỂ DỤC</div>
+        <div style="font-size:14px;font-weight:800;margin-bottom:10px;letter-spacing:1px;color:var(--cyan)">BÀI TẬP THỂ DỤC</div>
         <div class="exercise-cards">
-          ${Object.keys(EXERCISES).filter(k=> currentFilterCat==='ALL' || EXERCISES[k].cat===currentFilterCat).map(k=>`
+          ${Object.keys(EXERCISES).filter(k=>currentFilterCat==='ALL'||EXERCISES[k].cat===currentFilterCat).map(k=>`
             <div class="ex-card ${k===currentExKey?'active':''}" data-exkey="${k}">
               ${EXERCISES[k].svg}
               <div class="ex-card-title">${EXERCISES[k].name}</div>
@@ -349,26 +389,26 @@ function renderFitness(){
         </div>
 
         <div class="card" style="margin-top:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <b style="font-size:15px; color:#fff;">Màn hình Phân Tích AI (${ex.name})</b>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <b style="font-size:15px;color:#fff;">Màn hình Phân Tích AI (${ex.name})</b>
             <div class="row fit" style="gap:8px;">
-              <button id="btnStartCam" style="padding:6px 14px; font-size:12px;">📹 Bật Cam & AI</button>
-              <button id="btnStopCam" class="ghost" style="padding:6px 14px; font-size:12px;">Tắt Cam</button>
+              <button type="button" id="btnStartCam" style="padding:6px 14px;font-size:12px;">📹 Bật Cam & AI</button>
+              <button type="button" id="btnStopCam" class="ghost" style="padding:6px 14px;font-size:12px;">Tắt Cam</button>
             </div>
           </div>
 
           <div class="cam-container">
             <video id="webcam" autoplay playsinline muted></video>
             <canvas id="poseCanvas"></canvas>
-            
+
             <div class="cam-overlay">
               <div class="cam-badge"><div class="dot"></div> <span id="aiStatus">Sẵn sàng</span></div>
-              <div class="cam-badge" style="background:rgba(113,140,255,0.4)">AI POSE DETECT</div>
+              <div class="cam-badge" style="background:rgba(113,140,255,.4)">AI POSE DETECT</div>
             </div>
 
             <div class="counter-box">
-              <div class="counter-num" id="repCounter">${ex.name==='PLANK' ? '0s' : '0'}</div>
-              <div class="counter-lbl" id="counterLbl">${ex.name==='PLANK' ? 'Thời gian' : 'Lần hoàn thành'}</div>
+              <div class="counter-num" id="repCounter">${ex.name==='PLANK'?'0s':'0'}</div>
+              <div class="counter-lbl" id="counterLbl">${ex.name==='PLANK'?'Thời gian':'Lần hoàn thành'}</div>
             </div>
           </div>
 
@@ -379,7 +419,7 @@ function renderFitness(){
       <div class="detail-card fitness-panel-detail">
         <div class="detail-header">
           <div class="detail-title">${ex.fullName}</div>
-          <button class="ghost mini" id="btnFinishSession" style="font-size:11px;">Lưu buổi tập</button>
+          <button type="button" class="ghost mini" id="btnFinishSession" style="font-size:11px;">Lưu buổi tập</button>
         </div>
 
         <div class="section-box">
@@ -398,22 +438,22 @@ function renderFitness(){
 }
 
 function renderPosture(){
-  activeMode = 'posture';
-  const pos = POSTURES[currentPostureKey];
+  activeMode='posture';
+  const pos=POSTURES[currentPostureKey];
 
-  $('#main').innerHTML = pageHead('AI POSTURE DETECT', 'Thư giãn tư thế AI', 'CAMERA READY') + `
+  $('#main').innerHTML=pageHead('AI POSTURE DETECT','Thư giãn tư thế AI','CAMERA READY')+`
     <div class="fitness-layout">
       <div class="cat-box">
         <div class="cat-title">Động tác thư giãn</div>
         ${Object.keys(POSTURES).map(k=>`
-          <button class="cat-btn ${k===currentPostureKey?'active':''}" data-poskey="${k}">
+          <button type="button" class="cat-btn ${k===currentPostureKey?'active':''}" data-poskey="${k}">
             <span>${POSTURES[k].name}</span>
           </button>
         `).join('')}
       </div>
 
       <div>
-        <div style="font-size:14px; font-weight:800; margin-bottom:10px; letter-spacing:1px; color:var(--purple)">CHỌN ĐỘNG TÁC THẢ LỎNG</div>
+        <div style="font-size:14px;font-weight:800;margin-bottom:10px;letter-spacing:1px;color:var(--purple)">CHỌN ĐỘNG TÁC THẢ LỎNG</div>
         <div class="exercise-cards">
           ${Object.keys(POSTURES).map(k=>`
             <div class="ex-card ${k===currentPostureKey?'active':''}" data-poscard="${k}">
@@ -424,21 +464,21 @@ function renderPosture(){
         </div>
 
         <div class="card" style="margin-top:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <b style="font-size:15px; color:#fff;">Phân tích tư thế AI (${pos.name})</b>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <b style="font-size:15px;color:#fff;">Phân tích tư thế AI (${pos.name})</b>
             <div class="row fit" style="gap:8px;">
-              <button id="btnStartCam" style="padding:6px 14px; font-size:12px;">📹 Bật Cam & AI</button>
-              <button id="btnStopCam" class="ghost" style="padding:6px 14px; font-size:12px;">Tắt Cam</button>
+              <button type="button" id="btnStartCam" style="padding:6px 14px;font-size:12px;">📹 Bật Cam & AI</button>
+              <button type="button" id="btnStopCam" class="ghost" style="padding:6px 14px;font-size:12px;">Tắt Cam</button>
             </div>
           </div>
 
           <div class="cam-container">
             <video id="webcam" autoplay playsinline muted></video>
             <canvas id="poseCanvas"></canvas>
-            
+
             <div class="cam-overlay">
               <div class="cam-badge"><div class="dot"></div> <span id="aiStatus">Sẵn sàng</span></div>
-              <div class="cam-badge" style="background:rgba(161,123,255,0.4)">POSTURE TRACKER</div>
+              <div class="cam-badge" style="background:rgba(161,123,255,.4)">POSTURE TRACKER</div>
             </div>
 
             <div class="counter-box">
@@ -454,7 +494,7 @@ function renderPosture(){
       <div class="detail-card fitness-panel-detail">
         <div class="detail-header">
           <div class="detail-title">${pos.fullName}</div>
-          <button class="ghost mini" id="btnFinishSession" style="font-size:11px;">Lưu hoàn thành</button>
+          <button type="button" class="ghost mini" id="btnFinishSession" style="font-size:11px;">Lưu hoàn thành</button>
         </div>
 
         <div class="section-box">
@@ -474,302 +514,298 @@ function renderPosture(){
 
 function bindCameraEvents(){
   $('#main').querySelectorAll('[data-catfilter]').forEach(b=>{
-    b.onclick = () => { currentFilterCat = b.dataset.catfilter; renderFitness(); };
+    b.onclick=()=>{currentFilterCat=b.dataset.catfilter;renderFitness()};
   });
 
   $('#main').querySelectorAll('[data-exkey]').forEach(b=>{
-    b.onclick = () => {
-      currentExKey = b.dataset.exkey;
-      repCount = 0; holdDuration = 0; holdStartTime = null; poseState = 'up';
+    b.onclick=()=>{
+      currentExKey=b.dataset.exkey;
+      repCount=0;holdDuration=0;holdStartTime=null;poseState='up';
       renderFitness();
     };
   });
 
   $('#main').querySelectorAll('[data-poskey], [data-poscard]').forEach(b=>{
-    b.onclick = () => {
-      currentPostureKey = b.dataset.poskey || b.dataset.poscard;
-      repCount = 0; holdDuration = 0; holdStartTime = null; poseState = 'up';
+    b.onclick=()=>{
+      currentPostureKey=b.dataset.poskey||b.dataset.poscard;
+      repCount=0;holdDuration=0;holdStartTime=null;poseState='up';
       renderPosture();
     };
   });
 
-  $('#btnStartCam').onclick = startCameraAndAI;
-  $('#btnStopCam').onclick = stopCamera;
-  
-  $('#btnFinishSession').onclick = async () => {
-    const titleName = activeMode==='fitness' ? EXERCISES[currentExKey].name : POSTURES[currentPostureKey].name;
-    const noteText = activeMode==='fitness' && currentExKey==='plank' ? `Giữ ${holdDuration}s Plank với AI` : `Hoàn thành ${repCount} lần ${titleName} chuẩn AI`;
-    
+  $('#btnStartCam').onclick=startCameraAndAI;
+  $('#btnStopCam').onclick=stopCamera;
+
+  $('#btnFinishSession').onclick=async()=>{
+    const titleName=activeMode==='fitness'?EXERCISES[currentExKey].name:POSTURES[currentPostureKey].name;
+    const noteText=activeMode==='fitness'&&currentExKey==='plank'?`Giữ ${holdDuration}s Plank với AI`:`Hoàn thành ${repCount} lần ${titleName} chuẩn AI`;
+
     await put({
-      id: uid(), kind: 'task', date: today(),
-      title: (activeMode==='fitness'?'Tập AI: ':'Tư thế AI: ') + titleName,
-      cat: activeMode==='fitness'?'FITNESS':'PERSONAL', note: noteText, done: true, createdAt: Date.now()
+      id:uid(),kind:'task',date:today(),
+      title:(activeMode==='fitness'?'Tập AI: ':'Tư thế AI: ')+titleName,
+      cat:activeMode==='fitness'?'FITNESS':'PERSONAL',note:noteText,done:true,createdAt:Date.now()
     });
     await load();
     toast('Đã lưu kết quả hoạt động!');
   };
 }
 
-async function startCameraAndAI() {
-  const video = $('#webcam');
-  const aiStatus = $('#aiStatus');
-  const feedback = $('#feedbackText');
-  if(!video) return;
+async function startCameraAndAI(){
+  const video=$('#webcam');
+  const aiStatus=$('#aiStatus');
+  const feedback=$('#feedbackText');
+  if(!video)return;
 
-  try {
-    aiStatus.textContent = 'Đang mở camera...';
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-      audio: false
+  try{
+    aiStatus.textContent='Đang mở camera...';
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},
+      audio:false
     });
-    video.srcObject = cameraStream;
+    video.srcObject=cameraStream;
     await video.play();
 
-    aiStatus.textContent = 'Đang tải AI Model...';
+    aiStatus.textContent='Đang tải AI Model...';
 
-    if (window.tf) {
+    if(window.tf){
       await tf.ready();
       await tf.setBackend('webgl');
     }
 
-    if (window.poseDetection) {
-      if(!detector) {
-        detector = await poseDetection.createDetector(
+    if(window.poseDetection){
+      if(!detector){
+        detector=await poseDetection.createDetector(
           poseDetection.SupportedModels.MoveNet,
-          { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
+          {modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING}
         );
       }
-      aiStatus.textContent = 'AI Tracking OK';
-      isDetecting = true;
+      aiStatus.textContent='AI Tracking OK';
+      isDetecting=true;
       detectPoseLoop();
-    } else {
-      aiStatus.textContent = 'Lỗi Thư Viện AI';
-      feedback.textContent = 'Không tải được thư viện AI Pose. Vui lòng kết nối Internet.';
+    }else{
+      aiStatus.textContent='Lỗi Thư Viện AI';
+      feedback.textContent='Không tải được thư viện AI Pose. Vui lòng kiểm tra kết nối Internet.';
     }
-  } catch (err) {
+  }catch(err){
     console.error(err);
-    aiStatus.textContent = 'Lỗi Camera';
-    toast('Không thể mở Camera: ' + err.message);
+    aiStatus.textContent='Lỗi Camera';
+    toast('Không thể mở Camera: '+err.message);
   }
 }
 
-function stopCamera() {
-  isDetecting = false;
-  if (animFrameId) cancelAnimationFrame(animFrameId);
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
+function stopCamera(){
+  isDetecting=false;
+  if(animFrameId)cancelAnimationFrame(animFrameId);
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream=null;
   }
-  const aiStatus = $('#aiStatus');
-  if(aiStatus) aiStatus.textContent = 'Đã tắt camera';
+  const aiStatus=$('#aiStatus');
+  if(aiStatus)aiStatus.textContent='Đã tắt camera';
 }
 
-async function detectPoseLoop() {
-  if (!isDetecting) return;
-  const video = $('#webcam');
-  const canvas = $('#poseCanvas');
-  if (!video || !canvas || video.paused || video.ended) return;
+async function detectPoseLoop(){
+  if(!isDetecting)return;
+  const video=$('#webcam');
+  const canvas=$('#poseCanvas');
+  if(!video||!canvas||video.paused||video.ended)return;
 
-  const ctx = canvas.getContext('2d');
-  canvas.width = video.videoWidth || 640;
-  canvas.height = video.videoHeight || 480;
+  const ctx=canvas.getContext('2d');
+  canvas.width=video.videoWidth||640;
+  canvas.height=video.videoHeight||480;
 
-  if (detector) {
-    try {
-      const poses = await detector.estimatePoses(video);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if(detector){
+    try{
+      const poses=await detector.estimatePoses(video);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
 
-      if (poses && poses.length > 0) {
-        const keypoints = poses[0].keypoints;
-        drawSkeleton(keypoints, ctx);
-        if (activeMode === 'fitness') analyzeFitnessPose(keypoints);
+      if(poses&&poses.length>0){
+        const keypoints=poses[0].keypoints;
+        drawSkeleton(keypoints,ctx);
+        if(activeMode==='fitness')analyzeFitnessPose(keypoints);
         else analyzePosturePose(keypoints);
-      } else {
-        $('#feedbackText').textContent = 'Đang tìm kiếm cơ thể... Hãy lùi xa camera.';
+      }else{
+        $('#feedbackText').textContent='Đang tìm kiếm cơ thể... Hãy lùi xa camera.';
       }
-    } catch (e) {
-      console.error('Pose error:', e);
+    }catch(e){
+      console.error('Pose error:',e);
     }
   }
-  animFrameId = requestAnimationFrame(detectPoseLoop);
+  animFrameId=requestAnimationFrame(detectPoseLoop);
 }
 
-function getAngle(p1, p2, p3) {
-  const rad = Math.atan2(p3.y - p2.y, p3.x - p2.x) - Math.atan2(p1.y - p2.y, p1.x - p2.x);
-  let deg = Math.abs((rad * 180) / Math.PI);
-  if (deg > 180) deg = 360 - deg;
+function getAngle(p1,p2,p3){
+  const rad=Math.atan2(p3.y-p2.y,p3.x-p2.x)-Math.atan2(p1.y-p2.y,p1.x-p2.x);
+  let deg=Math.abs((rad*180)/Math.PI);
+  if(deg>180)deg=360-deg;
   return deg;
 }
 
-function analyzeFitnessPose(keypoints) {
-  const kp = {}; keypoints.forEach(k => { kp[k.name] = k; });
-  const repEl = $('#repCounter'), feedbackEl = $('#feedbackText');
-  const minScore = 0.28;
+function analyzeFitnessPose(keypoints){
+  const kp={};keypoints.forEach(k=>{kp[k.name]=k});
+  const repEl=$('#repCounter'),feedbackEl=$('#feedbackText');
+  const minScore=0.28;
 
-  if (currentExKey === 'squat') {
-    const hip = kp.left_hip?.score > minScore ? kp.left_hip : kp.right_hip;
-    const knee = kp.left_knee?.score > minScore ? kp.left_knee : kp.right_knee;
-    const ankle = kp.left_ankle?.score > minScore ? kp.left_ankle : kp.right_ankle;
+  if(currentExKey==='squat'){
+    const hip=kp.left_hip?.score>minScore?kp.left_hip:kp.right_hip;
+    const knee=kp.left_knee?.score>minScore?kp.left_knee:kp.right_knee;
+    const ankle=kp.left_ankle?.score>minScore?kp.left_ankle:kp.right_ankle;
 
-    if (hip && knee && ankle) {
-      const angle = getAngle(hip, knee, ankle);
-      if (angle < 100 && poseState === 'up') {
-        poseState = 'down';
-        feedbackEl.textContent = 'Squat chuẩn! Đang hạ sâu đùi...';
-      } else if (angle > 150 && poseState === 'down') {
-        poseState = 'up';
+    if(hip&&knee&&ankle){
+      const angle=getAngle(hip,knee,ankle);
+      if(angle<100&&poseState==='up'){
+        poseState='down';
+        feedbackEl.textContent='Squat chuẩn! Đang hạ sâu đùi...';
+      }else if(angle>150&&poseState==='down'){
+        poseState='up';
         repCount++;
-        if(repEl) repEl.textContent = repCount;
-        feedbackEl.textContent = `Tuyệt vời! +1 rep Squat (${repCount})`;
+        if(repEl)repEl.textContent=repCount;
+        feedbackEl.textContent=`Tuyệt vời! +1 rep Squat (${repCount})`;
       }
-    } else {
-      feedbackEl.textContent = 'Hãy đứng lùi xa để AI thấy rõ Hông, Đầu gối và Chân.';
+    }else{
+      feedbackEl.textContent='Hãy đứng lùi xa để AI thấy rõ Hông, Đầu gối và Chân.';
     }
-  } else if (currentExKey === 'pushup') {
-    const shoulder = kp.left_shoulder?.score > minScore ? kp.left_shoulder : kp.right_shoulder;
-    const elbow = kp.left_elbow?.score > minScore ? kp.left_elbow : kp.right_elbow;
-    const wrist = kp.left_wrist?.score > minScore ? kp.left_wrist : kp.right_wrist;
+  }else if(currentExKey==='pushup'){
+    const shoulder=kp.left_shoulder?.score>minScore?kp.left_shoulder:kp.right_shoulder;
+    const elbow=kp.left_elbow?.score>minScore?kp.left_elbow:kp.right_elbow;
+    const wrist=kp.left_wrist?.score>minScore?kp.left_wrist:kp.right_wrist;
 
-    if (shoulder && elbow && wrist) {
-      const angle = getAngle(shoulder, elbow, wrist);
-      if (angle < 95 && poseState === 'up') {
-        poseState = 'down';
-        feedbackEl.textContent = 'Đang hạ ngực sát sàn...';
-      } else if (angle > 145 && poseState === 'down') {
-        poseState = 'up';
+    if(shoulder&&elbow&&wrist){
+      const angle=getAngle(shoulder,elbow,wrist);
+      if(angle<95&&poseState==='up'){
+        poseState='down';
+        feedbackEl.textContent='Đang hạ ngực sát sàn...';
+      }else if(angle>145&&poseState==='down'){
+        poseState='up';
         repCount++;
-        if(repEl) repEl.textContent = repCount;
-        feedbackEl.textContent = `Đẩy tay chuẩn! +1 rep Push-up (${repCount})`;
+        if(repEl)repEl.textContent=repCount;
+        feedbackEl.textContent=`Đẩy tay chuẩn! +1 rep Push-up (${repCount})`;
       }
-    } else {
-      feedbackEl.textContent = 'Hãy điều chỉnh góc camera thấy rõ vai và tay khi chống đẩy.';
+    }else{
+      feedbackEl.textContent='Hãy điều chỉnh góc camera thấy rõ vai và tay khi chống đẩy.';
     }
-  } else if (currentExKey === 'plank') {
-    const shoulder = kp.left_shoulder?.score > minScore ? kp.left_shoulder : kp.right_shoulder;
-    const hip = kp.left_hip?.score > minScore ? kp.left_hip : kp.right_hip;
-    const ankle = kp.left_ankle?.score > minScore ? kp.left_ankle : kp.right_ankle;
+  }else if(currentExKey==='plank'){
+    const shoulder=kp.left_shoulder?.score>minScore?kp.left_shoulder:kp.right_shoulder;
+    const hip=kp.left_hip?.score>minScore?kp.left_hip:kp.right_hip;
+    const ankle=kp.left_ankle?.score>minScore?kp.left_ankle:kp.right_ankle;
 
-    if (shoulder && hip && ankle) {
-      const angle = getAngle(shoulder, hip, ankle);
-      if (angle >= 150 && angle <= 180) {
-        if (!holdStartTime) holdStartTime = Date.now();
-        holdDuration = Math.floor((Date.now() - holdStartTime) / 1000);
-        if(repEl) repEl.textContent = holdDuration + 's';
-        feedbackEl.textContent = 'Tư thế Plank chuẩn thẳng người! Siết chặt cơ bụng.';
-      } else {
-        holdStartTime = null;
-        feedbackEl.textContent = 'Hãy giữ lưng thẳng! Tránh võng lưng hoặc đẩy mông lên cao.';
+    if(shoulder&&hip&&ankle){
+      const angle=getAngle(shoulder,hip,ankle);
+      if(angle>=150&&angle<=180){
+        if(!holdStartTime)holdStartTime=Date.now();
+        holdDuration=Math.floor((Date.now()-holdStartTime)/1000);
+        if(repEl)repEl.textContent=holdDuration+'s';
+        feedbackEl.textContent='Tư thế Plank chuẩn thẳng người! Siết chặt cơ bụng.';
+      }else{
+        holdStartTime=null;
+        feedbackEl.textContent='Hãy giữ lưng thẳng! Tránh võng lưng hoặc đẩy mông lên cao.';
       }
-    } else {
-      feedbackEl.textContent = 'Hãy nằm ngang trước camera để AI quét tư thế Plank.';
+    }else{
+      feedbackEl.textContent='Hãy nằm ngang trước camera để AI quét tư thế Plank.';
     }
   }
 }
 
-function analyzePosturePose(keypoints) {
-  const kp = {}; keypoints.forEach(k => { kp[k.name] = k; });
-  const repEl = $('#repCounter'), feedbackEl = $('#feedbackText');
-  const minScore = 0.28;
+function analyzePosturePose(keypoints){
+  const kp={};keypoints.forEach(k=>{kp[k.name]=k});
+  const repEl=$('#repCounter'),feedbackEl=$('#feedbackText');
+  const minScore=0.28;
 
-  if (currentPostureKey === 'chin_tuck') {
-    const nose = kp.nose, ear = kp.left_ear || kp.right_ear, shoulder = kp.left_shoulder || kp.right_shoulder;
-    if (nose && shoulder) {
-      const dist = Math.abs(nose.x - shoulder.x);
-      if (dist < 45 && poseState === 'up') {
-        poseState = 'down';
+  if(currentPostureKey==='chin_tuck'){
+    const nose=kp.nose,shoulder=kp.left_shoulder||kp.right_shoulder;
+    if(nose&&shoulder){
+      const dist=Math.abs(nose.x-shoulder.x);
+      if(dist<45&&poseState==='up'){
+        poseState='down';
         repCount++;
-        if(repEl) repEl.textContent = repCount;
-        feedbackEl.textContent = `Thu cằm tốt! Đã giữ cổ thẳng chuẩn (${repCount} lần)`;
-      } else if (dist >= 60) {
-        poseState = 'up';
-        feedbackEl.textContent = 'Trượt nhẹ cằm về sau, không cúi gập cổ.';
+        if(repEl)repEl.textContent=repCount;
+        feedbackEl.textContent=`Thu cằm tốt! Đã giữ cổ thẳng chuẩn (${repCount} lần)`;
+      }else if(dist>=60){
+        poseState='up';
+        feedbackEl.textContent='Trượt nhẹ cằm về sau, không cúi gập cổ.';
       }
     }
-  } else if (currentPostureKey === 'shoulder_roll') {
-    const shoulder = kp.left_shoulder || kp.right_shoulder, elbow = kp.left_elbow || kp.right_elbow;
-    if (shoulder && elbow) {
-      if (shoulder.y < elbow.y - 40 && poseState === 'up') {
-        poseState = 'down';
-        feedbackEl.textContent = 'Đang xoay mở vai...';
-      } else if (shoulder.y >= elbow.y - 20 && poseState === 'down') {
-        poseState = 'up';
+  }else if(currentPostureKey==='shoulder_roll'){
+    const shoulder=kp.left_shoulder||kp.right_shoulder,elbow=kp.left_elbow||kp.right_elbow;
+    if(shoulder&&elbow){
+      if(shoulder.y<elbow.y-40&&poseState==='up'){
+        poseState='down';
+        feedbackEl.textContent='Đang xoay mở vai...';
+      }else if(shoulder.y>=elbow.y-20&&poseState==='down'){
+        poseState='up';
         repCount++;
-        if(repEl) repEl.textContent = repCount;
-        feedbackEl.textContent = `Thả lỏng vai tốt! +1 lần xoay vai (${repCount})`;
+        if(repEl)repEl.textContent=repCount;
+        feedbackEl.textContent=`Thả lỏng vai tốt! +1 lần xoay vai (${repCount})`;
       }
     }
-  } else if (currentPostureKey === 'wall_slide') {
-    const wrist = kp.left_wrist || kp.right_wrist, shoulder = kp.left_shoulder || kp.right_shoulder;
-    if (wrist && shoulder) {
-      if (wrist.y < shoulder.y && poseState === 'up') {
-        poseState = 'down';
-        feedbackEl.textContent = 'Giữ tay phẳng và trượt lên trên...';
-      } else if (wrist.y >= shoulder.y && poseState === 'down') {
-        poseState = 'up';
+  }else if(currentPostureKey==='wall_slide'){
+    const wrist=kp.left_wrist||kp.right_wrist,shoulder=kp.left_shoulder||kp.right_shoulder;
+    if(wrist&&shoulder){
+      if(wrist.y<shoulder.y&&poseState==='up'){
+        poseState='down';
+        feedbackEl.textContent='Giữ tay phẳng và trượt lên trên...';
+      }else if(wrist.y>=shoulder.y&&poseState==='down'){
+        poseState='up';
         repCount++;
-        if(repEl) repEl.textContent = repCount;
-        feedbackEl.textContent = `Wall Slide hoàn hảo! +1 lượt (${repCount})`;
+        if(repEl)repEl.textContent=repCount;
+        feedbackEl.textContent=`Wall Slide hoàn hảo! +1 lượt (${repCount})`;
       }
     }
   }
 }
 
-function drawSkeleton(keypoints, ctx) {
-  const minScore = 0.25;
-  const connections = [
-    ['left_shoulder', 'right_shoulder', '#6be2ff'],
-    ['left_shoulder', 'left_elbow', '#63dfb0'],
-    ['left_elbow', 'left_wrist', '#63dfb0'],
-    ['right_shoulder', 'right_elbow', '#63dfb0'],
-    ['right_elbow', 'right_wrist', '#63dfb0'],
-    ['left_shoulder', 'left_hip', '#a17bff'],
-    ['right_shoulder', 'right_hip', '#a17bff'],
-    ['left_hip', 'right_hip', '#6be2ff'],
-    ['left_hip', 'left_knee', '#ffbd78'],
-    ['left_knee', 'left_ankle', '#ffbd78'],
-    ['right_hip', 'right_knee', '#ffbd78'],
-    ['right_knee', 'right_ankle', '#ffbd78']
+function drawSkeleton(keypoints,ctx){
+  const minScore=0.25;
+  const connections=[
+    ['left_shoulder','right_shoulder','#6be2ff'],
+    ['left_shoulder','left_elbow','#63dfb0'],
+    ['left_elbow','left_wrist','#63dfb0'],
+    ['right_shoulder','right_elbow','#63dfb0'],
+    ['right_elbow','right_wrist','#63dfb0'],
+    ['left_shoulder','left_hip','#a17bff'],
+    ['right_shoulder','right_hip','#a17bff'],
+    ['left_hip','right_hip','#6be2ff'],
+    ['left_hip','left_knee','#ffbd78'],
+    ['left_knee','left_ankle','#ffbd78'],
+    ['right_hip','right_knee','#ffbd78'],
+    ['right_knee','right_ankle','#ffbd78']
   ];
 
-  const kpMap = {}; keypoints.forEach(kp => { kpMap[kp.name] = kp; });
+  const kpMap={};keypoints.forEach(kp=>{kpMap[kp.name]=kp});
 
-  connections.forEach(([n1, n2, color]) => {
-    const k1 = kpMap[n1], k2 = kpMap[n2];
-    if (k1 && k2 && k1.score > minScore && k2.score > minScore) {
+  connections.forEach(([n1,n2,color])=>{
+    const k1=kpMap[n1],k2=kpMap[n2];
+    if(k1&&k2&&k1.score>minScore&&k2.score>minScore){
       ctx.beginPath();
-      ctx.moveTo(k1.x, k1.y);
-      ctx.lineTo(k2.x, k2.y);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 4;
+      ctx.moveTo(k1.x,k1.y);
+      ctx.lineTo(k2.x,k2.y);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=4;
       ctx.stroke();
     }
   });
 
-  keypoints.forEach(k => {
-    if (k.score > minScore) {
+  keypoints.forEach(k=>{
+    if(k.score>minScore){
       ctx.beginPath();
-      ctx.arc(k.x, k.y, 6, 0, 2 * Math.PI);
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = '#6be2ff';
-      ctx.shadowBlur = 8;
+      ctx.arc(k.x,k.y,6,0,2*Math.PI);
+      ctx.fillStyle='#ffffff';
+      ctx.shadowColor='#6be2ff';
+      ctx.shadowBlur=8;
       ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.shadowBlur=0;
     }
   });
 }
 
-/* ==================== KHO BÀI TẬP & NỘP BÀI (HỌC TẬP) ==================== */
 function renderMedia(){
-  const dateList = Array.from(new Set(data.media.map(m=>m.date||today()))).sort().reverse();
-  if(!dateList.includes(selectedMediaDate)) dateList.unshift(selectedMediaDate);
-
-  const filteredItems = data.media.filter(m => {
-    const matchDate = (m.date || today()) === selectedMediaDate;
-    const matchSubj = subjectFilter === 'ALL' || m.subject === subjectFilter;
-    return matchDate && matchSubj;
+  const filteredItems=data.media.filter(m=>{
+    const matchDate=(m.date||today())===selectedMediaDate;
+    const matchSubj=subjectFilter==='ALL'||m.subject===subjectFilter;
+    return matchDate&&matchSubj;
   });
 
-  $('#main').innerHTML = pageHead('YOUR STUDY ARCHIVE', 'Kho bài tập & Nộp bài', 'PHẠM NHẬT MINH') + `
+  $('#main').innerHTML=pageHead('YOUR STUDY ARCHIVE','Kho bài tập & Nộp bài','PHẠM NHẬT MINH')+`
   <section class="card">
     <form id="mediaForm">
       <div class="row">
@@ -801,105 +837,103 @@ function renderMedia(){
       <label>Ghi chú bài làm</label>
       <textarea id="mediaNote" placeholder="Ví dụ: Đã hoàn thành câu 1-5, cần xem lại câu 6..."></textarea>
 
-      <button style="margin-top:10px;">📤 Tải lên & Lưu bài tập hôm nay</button>
+      <button type="submit" style="margin-top:10px;">📤 Tải lên & Lưu bài tập</button>
     </form>
   </section>
 
   <section class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
       <h3>Xem bài tập đã nộp</h3>
       <div class="row fit" style="gap:8px;">
-        <label style="margin:0; font-size:12px;">Xem ngày:</label>
-        <input type="date" id="filterDateSelect" value="${selectedMediaDate}" style="padding:6px 10px; margin:0; width:160px;">
+        <label style="margin:0;font-size:12px;">Xem ngày:</label>
+        <input type="date" id="filterDateSelect" value="${selectedMediaDate}" style="padding:6px 10px;margin:0;width:160px;">
       </div>
     </div>
 
-    <!-- SUBJ FILTER TABS -->
     <div class="row" style="margin-bottom:16px;">
-      <button class="${subjectFilter==='ALL'?'':'ghost'}" data-subj="ALL">Tất cả môn</button>
-      <button class="${subjectFilter==='TOAN'?'':'ghost'}" data-subj="TOAN">Toán</button>
-      <button class="${subjectFilter==='VAN'?'':'ghost'}" data-subj="VAN">Văn</button>
-      <button class="${subjectFilter==='ANH'?'':'ghost'}" data-subj="ANH">Tiếng Anh</button>
-      <button class="${subjectFilter==='LY'?'':'ghost'}" data-subj="LY">Lý</button>
-      <button class="${subjectFilter==='HOA'?'':'ghost'}" data-subj="HOA">Hóa</button>
-      <button class="${subjectFilter==='TIN'?'':'ghost'}" data-subj="TIN">Tin</button>
+      <button type="button" class="${subjectFilter==='ALL'?'':'ghost'}" data-subj="ALL">Tất cả môn</button>
+      <button type="button" class="${subjectFilter==='TOAN'?'':'ghost'}" data-subj="TOAN">Toán</button>
+      <button type="button" class="${subjectFilter==='VAN'?'':'ghost'}" data-subj="VAN">Văn</button>
+      <button type="button" class="${subjectFilter==='ANH'?'':'ghost'}" data-subj="ANH">Tiếng Anh</button>
+      <button type="button" class="${subjectFilter==='LY'?'':'ghost'}" data-subj="LY">Lý</button>
+      <button type="button" class="${subjectFilter==='HOA'?'':'ghost'}" data-subj="HOA">Hóa</button>
+      <button type="button" class="${subjectFilter==='TIN'?'':'ghost'}" data-subj="TIN">Tin</button>
     </div>
 
     <div class="mediaGrid">
-      ${filteredItems.map(m => `
+      ${filteredItems.map(m=>{
+        const objUrl=m.blob?URL.createObjectURL(m.blob):(m.url||'');
+        return `
         <article class="mediaCard">
-          ${m.type==='image' ? `<img src="${m.url}" alt="${esc(m.name)}">` : `<div style="height:140px;display:grid;place-items:center;font-size:48px;background:#11152a;border-radius:10px;">📄</div>`}
+          ${m.type==='image'?`<img src="${objUrl}" alt="${esc(m.name)}">`:`<div style="height:140px;display:grid;place-items:center;font-size:48px;background:#11152a;border-radius:10px;">📄</div>`}
           <div style="margin-top:8px;"><span class="tag">${m.subject||'TOAN'}</span> <span class="muted" style="font-size:11px;">${m.date||today()}</span></div>
           <div class="filename">${esc(m.name)}</div>
           <small>${esc(m.note||'Chưa có ghi chú')}</small>
           <div class="row" style="margin-top:10px;">
-            <button class="ghost mini" data-action="openMedia" data-id="${m.id}">Xem bài</button>
-            <button class="danger mini" data-action="deleteMedia" data-id="${m.id}">Xóa</button>
+            <button type="button" class="ghost mini" data-action="openMedia" data-id="${m.id}">Xem bài</button>
+            <button type="button" class="danger mini" data-action="deleteMedia" data-id="${m.id}">Xóa</button>
           </div>
-        </article>
-      `).join('') || `<p class="muted" style="padding:20px 0;">Không có bài tập nào được nộp vào ngày ${selectedMediaDate} ${subjectFilter!=='ALL'?'cho môn '+subjectFilter:''}.</p>`}
+        </article>`;
+      }).join('')||`<p class="muted" style="padding:20px 0;">Không có bài tập nào được nộp vào ngày ${selectedMediaDate} ${subjectFilter!=='ALL'?'cho môn '+subjectFilter:''}.</p>`}
     </div>
   </section>`;
 
-  // Events
-  $('#filterDateSelect').onchange = e => {
-    selectedMediaDate = e.target.value;
+  $('#filterDateSelect').onchange=e=>{
+    selectedMediaDate=e.target.value||today();
     renderMedia();
   };
 
-  $('#mediaDateInput').onchange = e => {
-    selectedMediaDate = e.target.value;
+  $('#mediaDateInput').onchange=e=>{
+    selectedMediaDate=e.target.value||today();
   };
 
-  $('#main').querySelectorAll('[data-subj]').forEach(b => {
-    b.onclick = () => {
-      subjectFilter = b.dataset.subj;
+  $('#main').querySelectorAll('[data-subj]').forEach(b=>{
+    b.onclick=()=>{
+      subjectFilter=b.dataset.subj;
       renderMedia();
     };
   });
 
-  let pending=null, previewUrl=null;
+  let pending=null,previewUrl=null;
   $('#mediaFile').onchange=e=>{
     pending=e.target.files[0];
-    if(previewUrl) URL.revokeObjectURL(previewUrl);
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
     previewUrl=pending?URL.createObjectURL(pending):null;
     $('#preview').innerHTML=pending?(pending.type.startsWith('image/')?`<img src="${previewUrl}" style="max-width:100%;max-height:220px;border-radius:12px;margin-top:10px;">`:`<p style="margin-top:10px;">📄 ${esc(pending.name)}</p>`):'';
   };
 
   $('#mediaForm').onsubmit=async e=>{
     e.preventDefault();
-    if(!pending) return;
+    if(!pending)return;
     const type=pending.type.startsWith('image/')?'image':pending.type==='application/pdf'?'pdf':'';
     if(!type){toast('Chỉ hỗ trợ tải tệp Ảnh hoặc PDF bài tập');return}
     if(pending.size>180*1024*1024){toast('File tối đa 180 MB');return}
 
-    const d = $('#mediaDateInput').value || today();
+    const d=$('#mediaDateInput').value||today();
     const m={
-      id:uid(), kind:'media', type, date: d,
-      subject: $('#mediaSubject').value,
-      name: $('#mediaTitle').value.trim() || pending.name,
-      note: $('#mediaNote').value.trim(),
-      blob: pending, createdAt: Date.now()
+      id:uid(),kind:'media',type,date:d,
+      subject:$('#mediaSubject').value,
+      name:$('#mediaTitle').value.trim()||pending.name,
+      note:$('#mediaNote').value.trim(),
+      blob:pending,createdAt:Date.now()
     };
     await put(m);
-    if(previewUrl) URL.revokeObjectURL(previewUrl);
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
     await load();
-    selectedMediaDate = d;
+    selectedMediaDate=d;
     renderMedia();
     toast('Đã lưu bài tập thành công!');
   };
 }
 
-function download(content,name,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-
 async function handleAction(el){
   const id=el.dataset.id,act=el.dataset.action,t=data.tasks.find(x=>x.id===id);
-  if(act==='toggle'&&t){t.done=el.checked;await put(t);await load();render();}
+  if(act==='toggle'&&t){t.done=el.checked;await put(t);await load();render()}
   if(act==='deleteTask'&&t){await del(id);await load();render();toast('Đã xóa nhiệm vụ')}
   if(act==='edit'&&t){const title=prompt('Tên nhiệm vụ',t.title);if(title===null)return;t.title=title.trim()||t.title;await put(t);await load();render()}
   if(act==='deleteMedia'){if(!confirm('Xóa tệp bài tập này khỏi thiết bị?'))return;await del(id);await load();renderMedia();toast('Đã xóa bài tập')}
   if(act==='openMedia'){
-    const m=data.media.find(x=>x.id===id);if(!m)return;
+    const m=data.media.find(x=>x.id===id);if(!m||!m.blob)return;
     const u=URL.createObjectURL(m.blob);
     const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';
     if(m.type==='pdf')a.download=m.name;
@@ -919,24 +953,17 @@ async function init(){
   try{
     db=await openDB();
     await load();
-    render();
+    if($('#dbStatus'))$('#dbStatus').textContent='Bộ nhớ thiết bị sẵn sàng';
   }catch(e){
     console.error(e);
-    toast('Trình duyệt không hỗ trợ IndexedDB');
+    if($('#dbStatus'))$('#dbStatus').textContent='Chế độ tạm (không lưu DB)';
   }
+  render();
 }
 
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});
-$('#enter').onclick=()=>$('#intro').classList.add('hide');
-setTimeout(()=>$('#intro').classList.add('hide'),5000);
 init();
 })();
 </script>
 </body>
 </html>
-"""
-
-with open('LEVEL-UP-LOCAL.html', 'w', encoding='utf-8') as f:
-    f.write(new_html)
-
-print("Updated HTML written cleanly.")
