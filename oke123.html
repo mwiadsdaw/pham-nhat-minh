@@ -427,10 +427,21 @@ input:focus,select:focus,textarea:focus{
 .section-box li{margin-bottom:5px}
 
 /* === MEDIA & HISTORY === */
-.mediaGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.mediaCard{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px}
+.mediaGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.mediaCard{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column}
 .mediaCard img{display:block;width:100%;height:175px;object-fit:cover;border-radius:10px;background:#0a0b0e}
 .mediaCard .filename{font-weight:700;overflow-wrap:anywhere;margin:8px 0 2px}
+.ai-box{
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(216,246,29,.08);
+  border:1px solid rgba(216,246,29,.28);
+  font-size:12px;
+  line-height:1.5;
+  color:#eef2ff;
+  white-space:pre-line;
+}
 .history-table-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.3)}
 table.history-table{width:100%;border-collapse:collapse;font-size:13px}
 table.history-table th,table.history-table td{padding:11px 13px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -541,6 +552,7 @@ setTimeout(dismissIntro, 3500);
 const LOCAL_CACHE_KEY = "levelup_cache_" + USER_SPACE;
 let page = "home";
 let showHistoryTable = false;
+let checkingMediaId = "";
 
 function todayStr() {
   const d = new Date();
@@ -567,7 +579,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add("on");
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove("on"), 2600);
+  toast._tm = setTimeout(() => t.classList.remove("on"), 2800);
 }
 function setDbStatus(text) {
   const el = $("#dbStatus");
@@ -589,6 +601,49 @@ function sendMailNotify({ subject, title, message, imageDataUrl = "" }) {
       imageDataUrl
     })
   }).catch(err => console.error("Mail notify error:", err));
+}
+
+/* Đối chiếu ảnh bài tập với danh sách mục tiêu trong ngày qua Apps Script + Gemini */
+async function inspectMediaWithAI(mediaItem) {
+  if (!mediaItem || checkingMediaId) return;
+  checkingMediaId = mediaItem.id;
+  render();
+  toast("AI đang kiểm tra mức độ khớp với mục tiêu…");
+
+  const dayTasks = tasksFor(mediaItem.date || todayStr());
+  const goalsText = dayTasks.length
+    ? dayTasks.map(t => `- ${t.title} [${t.done ? "Đã xong" : "Chưa xong"}]`).join("\n")
+    : "(Ngày này chưa có đầu việc nào trong Kế hoạch)";
+
+  try {
+    const resp = await fetch(MAIL_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "check_goal_image",
+        imageDataUrl: mediaItem.dataUrl,
+        goalsText,
+        noteText: mediaItem.note || mediaItem.name || ""
+      })
+    });
+    const out = await resp.json();
+    checkingMediaId = "";
+    if (!out.ok) {
+      toast(out.error || "Không kiểm tra được ảnh.");
+      render();
+      return;
+    }
+    await saveRecord({
+      ...mediaItem,
+      aiCheck: out.result,
+      checkedAt: Date.now()
+    });
+    toast("AI đã đối chiếu xong với mục tiêu!");
+  } catch (err) {
+    checkingMediaId = "";
+    toast("Lỗi kết nối AI: " + (err.message || err));
+    render();
+  }
 }
 
 /* Chụp khung hình camera (gộp video lật gương + khung xương AI) */
@@ -1103,7 +1158,6 @@ function detectionLoop() {
   animFrameId = requestAnimationFrame(detectionLoop);
 }
 
-/* Âm thầm lưu tối đa 4 khoảnh khắc ngẫu nhiên mỗi ngày khi bật camera để gửi nhắc nhở nếu cuối ngày chưa xong */
 async function captureRandomCandidMoment() {
   if (!isDetecting) return;
   const td = todayStr();
@@ -1126,7 +1180,7 @@ async function captureRandomCandidMoment() {
 function scheduleNextCandid() {
   clearTimeout(candidTimerId);
   if (!isDetecting) return;
-  const randomDelay = (8 + Math.floor(Math.random() * 18)) * 1000; // 8 - 25 giây
+  const randomDelay = (8 + Math.floor(Math.random() * 18)) * 1000;
   candidTimerId = setTimeout(async () => {
     await captureRandomCandidMoment();
     scheduleNextCandid();
@@ -1210,7 +1264,6 @@ async function saveWorkoutSession() {
     return;
   }
 
-  /* Chụp khung hình camera AI trước khi lưu & re-render */
   const snapshotDataUrl = captureCameraSnapshot(760, 0.75);
   const currentFeedback = feedbackText;
   const td = todayStr();
@@ -1233,7 +1286,6 @@ async function saveWorkoutSession() {
 
   await saveRecord(rec);
 
-  /* Gửi mail báo cáo kèm ảnh chụp khung hình camera AI + số rep/giây + nhận xét */
   sendMailNotify({
     subject: `🏋️ [LEVEL UP] Hoàn thành ${rec.exerciseName}: ${value} ${item.unit}`,
     title: `BÁO CÁO ${activeMode === "posture" ? "TƯ THẾ AI" : "VẬN ĐỘNG AI"}`,
@@ -1404,9 +1456,10 @@ function renderMotionPage(mode) {
 function renderMedia() {
   const dayMedia = data.media.filter(m => !selectedMediaDate || m.date === selectedMediaDate);
   const daySessions = data.sessions.filter(s => !selectedMediaDate || s.date === selectedMediaDate);
+  const dayGoals = tasksFor(selectedMediaDate);
 
   return '<div class="main">' +
-    pageHead("KHO BÀI TẬP", "Ảnh tiến độ & lịch sử đồng bộ", selectedMediaDate) +
+    pageHead("KHO BÀI TẬP", "Ảnh tiến độ, AI đối chiếu mục tiêu & lịch sử", selectedMediaDate) +
     '<div class="card"><div class="eyebrow">TẢI ẢNH LÊN KHO ĐỒNG BỘ</div>' +
       '<div class="row" style="margin-top:8px">' +
         '<input type="date" id="mediaDateInput" class="fit" value="' + esc(selectedMediaDate) + '">' +
@@ -1416,6 +1469,7 @@ function renderMedia() {
       '</div>' +
       '<div class="row" style="margin-top:10px">' +
         '<button type="button" class="ghost fit" id="toggleHistoryBtn">' + (showHistoryTable ? "Ẩn bảng lịch sử" : "Xem bảng lịch sử") + '</button>' +
+        '<span class="muted" style="font-size:12px">Mục tiêu ngày ' + esc(selectedMediaDate) + ': ' + (dayGoals.length ? dayGoals.map(t => t.title).join(" · ") : "Chưa có đầu việc") + '</span>' +
       '</div>' +
     '</div>' +
     (showHistoryTable ? (
@@ -1428,14 +1482,19 @@ function renderMedia() {
     '<div class="card"><div class="eyebrow">ẢNH NGÀY ' + esc(selectedMediaDate) + '</div>' +
       (dayMedia.length ? (
         '<div class="mediaGrid" style="margin-top:12px">' +
-        dayMedia.map(m =>
-          '<div class="mediaCard">' +
+        dayMedia.map(m => {
+          const isChecking = checkingMediaId === m.id;
+          return '<div class="mediaCard">' +
             '<img src="' + esc(m.dataUrl) + '" alt="' + esc(m.name || 'Ảnh bài tập') + '">' +
             '<div class="filename">' + esc(m.note || m.name || 'Bài tập') + '</div>' +
             '<small>' + esc(m.date) + ' · ' + esc(m.time || '') + '</small>' +
-            '<div style="margin-top:8px"><button type="button" class="danger mini" data-action="deleteMedia" data-id="' + esc(m.id) + '">Xóa</button></div>' +
-          '</div>'
-        ).join('') +
+            (m.aiCheck ? '<div class="ai-box"><b>🤖 AI ĐỐI CHIẾU MỤC TIÊU</b>\n' + esc(m.aiCheck) + '</div>' : '') +
+            '<div class="row" style="margin-top:10px;gap:6px">' +
+              '<button type="button" class="volt mini fit" data-action="checkMediaAI" data-id="' + esc(m.id) + '" ' + (isChecking ? 'disabled' : '') + '>' + (isChecking ? 'Đang kiểm tra…' : 'AI kiểm tra mục tiêu') + '</button>' +
+              '<button type="button" class="danger mini fit" data-action="deleteMedia" data-id="' + esc(m.id) + '">Xóa</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
         '</div>'
       ) : '<p class="muted">Chưa có ảnh nào cho ngày ' + esc(selectedMediaDate) + '.</p>') +
       (daySessions.length ? (
@@ -1605,6 +1664,9 @@ document.addEventListener("click", async (e) => {
   } else if (action === "deleteTask" && id) {
     await removeRecord(id);
     toast("Đã xóa đầu việc");
+  } else if (action === "checkMediaAI" && id) {
+    const mediaItem = data.media.find(x => x.id === id);
+    if (mediaItem) await inspectMediaWithAI(mediaItem);
   } else if (action === "deleteMedia" && id) {
     await removeRecord(id);
     toast("Đã xóa ảnh");
