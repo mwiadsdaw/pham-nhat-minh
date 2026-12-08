@@ -344,7 +344,6 @@ input:focus,select:focus,textarea:focus{
   box-shadow:0 20px 50px rgba(0,0,0,.55);
 }
 
-/* Camera chiếm gần trọn chiều rộng màn hình và chiều cao lớn để đứng xa dễ nhìn */
 .cam-container{
   position:relative;
   width:100%;
@@ -513,6 +512,8 @@ const firebaseConfig = {
 };
 
 const USER_SPACE = "pham_nhat_minh";
+const TARGET_GMAIL = "minhnhatminh760@gmail.com";
+const MAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpfJ4_FBVg7qgmvvnEwI-sb8bPGCHqf7KU-DmTRteuWMF8Kr9eNt-1vkzC6iSvyxam/exec";
 
 let firestoreDb = null;
 let recordsCol = null;
@@ -566,19 +567,64 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add("on");
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove("on"), 2500);
+  toast._tm = setTimeout(() => t.classList.remove("on"), 2600);
 }
 function setDbStatus(text) {
   const el = $("#dbStatus");
   if (el) el.textContent = text;
 }
 
+/* Gửi thông báo Gmail qua Google Apps Script */
+function sendMailNotify({ subject, title, message, imageDataUrl = "" }) {
+  if (!MAIL_WEBHOOK_URL) return;
+  fetch(MAIL_WEBHOOK_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      to: TARGET_GMAIL,
+      subject,
+      title,
+      message,
+      imageDataUrl
+    })
+  }).catch(err => console.error("Mail notify error:", err));
+}
+
+/* Chụp khung hình camera (gộp video lật gương + khung xương AI) */
+function captureCameraSnapshot(maxWidth = 720, quality = 0.72) {
+  const video = $("#camVideo");
+  const overlayCanvas = $("#camCanvas");
+  if (!video || video.readyState < 2 || !video.videoWidth) return "";
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  const scale = vw > maxWidth ? maxWidth / vw : 1;
+  const w = Math.round(vw * scale);
+  const h = Math.round(vh * scale);
+
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d");
+
+  ctx.save();
+  ctx.translate(w, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0, w, h);
+  if (overlayCanvas && overlayCanvas.width && overlayCanvas.height) {
+    ctx.drawImage(overlayCanvas, 0, 0, w, h);
+  }
+  ctx.restore();
+
+  return out.toDataURL("image/jpeg", quality);
+}
+
 let allRecords = [];
-let data = { tasks: [], media: [], sessions: [], theme: {} };
+let data = { tasks: [], media: [], sessions: [], candids: [], theme: {} };
 
 function rebuildDataFromRecords(list) {
   allRecords = list.slice();
-  const tasks = [], media = [], sessions = [];
+  const tasks = [], media = [], sessions = [], candids = [];
   let theme = {};
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
@@ -586,12 +632,14 @@ function rebuildDataFromRecords(list) {
     if (r.kind === "task") tasks.push(r);
     else if (r.kind === "media") media.push(r);
     else if (r.kind === "session") sessions.push(r);
+    else if (r.kind === "candid") candids.push(r);
     else if (r.kind === "theme") theme = r;
   }
   tasks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   media.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   sessions.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  data = { tasks, media, sessions, theme };
+  candids.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  data = { tasks, media, sessions, candids, theme };
   try {
     localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(allRecords));
   } catch (e) {}
@@ -602,10 +650,10 @@ try {
   if (Array.isArray(cached) && cached.length) rebuildDataFromRecords(cached);
 } catch (e) {}
 
-async function saveRecord(item) {
+async function saveRecord(item, silentRender = false) {
   const next = allRecords.filter(x => x.id !== item.id).concat([item]);
   rebuildDataFromRecords(next);
-  render();
+  if (!silentRender) render();
   if (recordsCol) {
     try {
       setDbStatus("Đang đồng bộ…");
@@ -703,6 +751,7 @@ let poseLandmarker = null;
 let poseLibLoading = false;
 let cameraStream = null;
 let animFrameId = null;
+let candidTimerId = null;
 let isDetecting = false;
 let poseState = "up";
 let downHoldSince = 0;
@@ -1054,6 +1103,36 @@ function detectionLoop() {
   animFrameId = requestAnimationFrame(detectionLoop);
 }
 
+/* Âm thầm lưu tối đa 4 khoảnh khắc ngẫu nhiên mỗi ngày khi bật camera để gửi nhắc nhở nếu cuối ngày chưa xong */
+async function captureRandomCandidMoment() {
+  if (!isDetecting) return;
+  const td = todayStr();
+  const todayCandids = data.candids.filter(c => c.date === td);
+  if (todayCandids.length >= 4) return;
+  const snap = captureCameraSnapshot(560, 0.62);
+  if (!snap) return;
+  const item = getCurrentItem();
+  await saveRecord({
+    id: uid(),
+    kind: "candid",
+    exerciseName: item.fullName || item.name,
+    date: td,
+    time: nowTimeStr(),
+    dataUrl: snap,
+    createdAt: Date.now()
+  }, true);
+}
+
+function scheduleNextCandid() {
+  clearTimeout(candidTimerId);
+  if (!isDetecting) return;
+  const randomDelay = (8 + Math.floor(Math.random() * 18)) * 1000; // 8 - 25 giây
+  candidTimerId = setTimeout(async () => {
+    await captureRandomCandidMoment();
+    scheduleNextCandid();
+  }, randomDelay);
+}
+
 async function startCamera() {
   if (isDetecting) return;
   try {
@@ -1074,6 +1153,7 @@ async function startCamera() {
     const statusTxt = $("#camStatusText");
     if (dot) dot.style.background = "#d8f61d";
     if (statusTxt) statusTxt.textContent = "ĐANG QUÉT AI";
+    scheduleNextCandid();
     await ensurePoseDetector();
     animFrameId = requestAnimationFrame(detectionLoop);
   } catch (err) {
@@ -1084,6 +1164,8 @@ async function startCamera() {
 function stopCamera() {
   isDetecting = false;
   holdStartTime = null;
+  clearTimeout(candidTimerId);
+  candidTimerId = null;
   if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
   if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
   const video = $("#camVideo");
@@ -1127,6 +1209,13 @@ async function saveWorkoutSession() {
     toast("Chưa có số reps hoặc giây nào để lưu.");
     return;
   }
+
+  /* Chụp khung hình camera AI trước khi lưu & re-render */
+  const snapshotDataUrl = captureCameraSnapshot(760, 0.75);
+  const currentFeedback = feedbackText;
+  const td = todayStr();
+  const tm = nowTimeStr();
+
   const rec = {
     id: uid(),
     kind: "session",
@@ -1135,12 +1224,29 @@ async function saveWorkoutSession() {
     exerciseName: item.fullName || item.name,
     value,
     unit: item.unit,
-    date: todayStr(),
-    time: nowTimeStr(),
+    feedback: currentFeedback,
+    snapshot: snapshotDataUrl || "",
+    date: td,
+    time: tm,
     createdAt: Date.now()
   };
+
   await saveRecord(rec);
-  toast("Đã lưu phiên " + rec.exerciseName + ": " + value + " " + item.unit);
+
+  /* Gửi mail báo cáo kèm ảnh chụp khung hình camera AI + số rep/giây + nhận xét */
+  sendMailNotify({
+    subject: `🏋️ [LEVEL UP] Hoàn thành ${rec.exerciseName}: ${value} ${item.unit}`,
+    title: `BÁO CÁO ${activeMode === "posture" ? "TƯ THẾ AI" : "VẬN ĐỘNG AI"}`,
+    message: `
+      <b>Bài tập:</b> ${esc(rec.exerciseName)}<br>
+      <b>Kết quả đạt được:</b> <span style="color:#d8f61d;font-size:18px;font-weight:bold;">${value} ${esc(item.unit)}</span><br>
+      <b>Nhận xét AI:</b> ${esc(currentFeedback)}<br>
+      <b>Thời gian:</b> ${tm} · ${td}
+    `,
+    imageDataUrl: snapshotDataUrl
+  });
+
+  toast("Đã lưu phiên & gửi báo cáo vào Gmail!");
 }
 
 /* === PAGES === */
@@ -1165,7 +1271,7 @@ function renderHome() {
       '<div class="gym-hero-inner">' +
         '<p class="gym-hero-kicker">BUILT FOR PHẠM NHẬT MINH</p>' +
         '<h1 class="gym-hero-title">LET’S GO</h1>' +
-        '<p class="gym-hero-sub">Hệ thống theo dõi tập luyện, tư thế AI &amp; kỷ luật cá nhân — đồng bộ thời gian thực trên mọi thiết bị.</p>' +
+        '<p class="gym-hero-sub">Hệ thống theo dõi tập luyện, tư thế AI &amp; kỷ luật cá nhân — đồng bộ thời gian thực và gửi báo cáo thẳng về ' + esc(TARGET_GMAIL) + '.</p>' +
         '<div class="row" style="justify-content:center;gap:12px">' +
           '<button type="button" class="volt fit" data-nav="fitness">Tập với Camera AI ↗</button>' +
           '<button type="button" class="fit" data-nav="plan">Mở kế hoạch hôm nay</button>' +
@@ -1220,14 +1326,14 @@ function renderPlan() {
   const list = tasksFor(td);
   return '<div class="main">' +
     pageHead("KẾ HOẠCH", "Mục tiêu & lịch trình hôm nay", td) +
-    '<div class="card"><div class="eyebrow">THÊM ĐẦU VIỆC MỚI</div>' +
+    '<div class="card"><div class="eyebrow">THÊM ĐẦU VIỆC MỚI (HỌC TẬP / THỂ DỤC / KỶ LUẬT)</div>' +
       '<div class="row" style="margin-top:8px">' +
-        '<input type="text" id="newTaskTitle" placeholder="VD: Squat 50 reps, Plank 60s, ôn bài...">' +
+        '<input type="text" id="newTaskTitle" placeholder="VD: Học 30 từ vựng, Squat 50 reps, làm đề toán...">' +
         '<input type="time" id="newTaskTime" class="fit" value="' + nowTimeStr() + '">' +
         '<button type="button" id="addTaskBtn" class="volt fit">+ Thêm việc</button>' +
       '</div>' +
     '</div>' +
-    '<div class="card"><div class="eyebrow">DANH SÁCH HÔM NAY</div>' +
+    '<div class="card"><div class="eyebrow">DANH SÁCH HÔM NAY (TICK HOÀN THÀNH SẼ GỬI MAIL BÁO CÁO)</div>' +
       (list.length ? list.map(taskHTML).join('') : '<p class="muted">Hôm nay chưa có đầu việc nào.</p>') +
     '</div>' +
   '</div>';
@@ -1258,7 +1364,7 @@ function renderMotionPage(mode) {
         '<button type="button" id="btnStopCam" class="ghost fit">Tắt</button>' +
         '<button type="button" id="btnFullscreenCam" class="ghost fit">Toàn màn hình</button>' +
         '<button type="button" id="btnResetCnt" class="ghost fit">Đặt lại</button>' +
-        '<button type="button" id="btnSaveSession" class="fit">Lưu phiên</button>' +
+        '<button type="button" id="btnSaveSession" class="fit">Lưu phiên &amp; Gửi Gmail</button>' +
       '</div>' +
     '</div>' +
     '<div class="ex-strip">' +
@@ -1306,7 +1412,7 @@ function renderMedia() {
         '<input type="date" id="mediaDateInput" class="fit" value="' + esc(selectedMediaDate) + '">' +
         '<input type="text" id="mediaNoteInput" placeholder="Ghi chú (VD: Form check Squat, bài tập...)">' +
         '<input type="file" id="mediaFileInput" accept="image/*" multiple class="fit">' +
-        '<button type="button" id="uploadMediaBtn" class="volt fit">Lưu ảnh</button>' +
+        '<button type="button" id="uploadMediaBtn" class="volt fit">Lưu ảnh &amp; Gửi Gmail</button>' +
       '</div>' +
       '<div class="row" style="margin-top:10px">' +
         '<button type="button" class="ghost fit" id="toggleHistoryBtn">' + (showHistoryTable ? "Ẩn bảng lịch sử" : "Xem bảng lịch sử") + '</button>' +
@@ -1417,19 +1523,26 @@ function bindPageEvents() {
       const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
       if (!files.length) return toast("Chọn ít nhất 1 ảnh trước khi lưu.");
 
-      toast("Đang nén và đồng bộ ảnh…");
+      toast("Đang nén, đồng bộ & gửi Gmail…");
       for (const f of files) {
         try {
           const dataUrl = await compressImageToDataURL(f, 1024, 0.72, false);
+          const noteText = noteInput ? noteInput.value.trim() : "";
           await saveRecord({
             id: uid(),
             kind: "media",
             name: f.name,
-            note: noteInput ? noteInput.value.trim() : "",
+            note: noteText,
             date: dateVal,
             time: nowTimeStr(),
             dataUrl,
             createdAt: Date.now()
+          });
+          sendMailNotify({
+            subject: `📸 [LEVEL UP] Ảnh bài tập mới (${dateVal})`,
+            title: "CẬP NHẬT KHO BÀI TẬP",
+            message: `<b>Nội dung:</b> ${esc(noteText || f.name)}<br><b>Thời gian:</b> ${nowTimeStr()} · ${dateVal}`,
+            imageDataUrl: dataUrl
           });
         } catch (err) {
           toast("Lỗi xử lý ảnh: " + f.name);
@@ -1437,7 +1550,7 @@ function bindPageEvents() {
       }
       if (fileInput) fileInput.value = "";
       if (noteInput) noteInput.value = "";
-      toast("Đã lưu ảnh và đồng bộ!");
+      toast("Đã lưu ảnh & gửi vào Gmail!");
     };
   }
 }
@@ -1462,7 +1575,25 @@ document.addEventListener("click", async (e) => {
     if (heroBgPicker) heroBgPicker.click();
   } else if (action === "toggle" && id) {
     const rec = allRecords.find(x => x.id === id);
-    if (rec) await saveRecord({ ...rec, done: target.checked });
+    if (rec) {
+      const isDone = target.checked;
+      await saveRecord({ ...rec, done: isDone });
+      if (isDone) {
+        const td = todayStr();
+        const todayList = tasksFor(td);
+        const doneTotal = todayList.filter(t => t.done).length;
+        sendMailNotify({
+          subject: `✅ [LEVEL UP] Hoàn thành: ${rec.title}`,
+          title: "ĐÃ HOÀN THÀNH CÔNG VIỆC",
+          message: `
+            Bạn vừa hoàn thành đầu việc: <b style="color:#d8f61d;">${esc(rec.title)}</b><br>
+            <b>Tiến độ hôm nay:</b> ${doneTotal}/${todayList.length} công việc<br>
+            <b>Thời gian:</b> ${nowTimeStr()} · ${td}
+          `
+        });
+        toast("Đã gửi thông báo hoàn thành tới Gmail!");
+      }
+    }
   } else if (action === "edit" && id) {
     const rec = allRecords.find(x => x.id === id);
     if (!rec) return;
