@@ -310,9 +310,7 @@ const DSL_CODES = {
 };
 
 function parseDslProgram(dslText) {
-  const lines = String(dslText || "").split(/
-?
-/).map(l => l.trim()).filter(Boolean);
+  const lines = String(dslText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);}
   if (!lines.length) return [];
   let curMonth = 1;
   const days = [];
