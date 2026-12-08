@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111215">
+<title>LEVEL UP — PHẠM NHẬT MINH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111215;--volt:#d8f61d;--vd:rgba(216,246,29,.16);--tx:#f7f8fa;--mu:#a0a5b5;--ln:rgba(255,255,255,.12);--gr:#4ade80;--rd:#ff5c77;--cy:#6be2ff}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.55 'Inter',system-ui,-apple-system,sans-serif;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+.muted,small{color:var(--mu)}
+.hidden{display:none!important}
+
+button{font:inherit;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.2px;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 55%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.3);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.4);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:filter .15s,border-color .15s,background .15s}
+@media(hover:hover){button:hover{filter:brightness(1.18);border-color:rgba(255,255,255,.55)}}
+button:active{filter:brightness(.88)}
+button:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+button:disabled{opacity:.5;pointer-events:none}
+button.volt{color:#111215;font-weight:800;background:linear-gradient(135deg,#e6ff4d,#c4e60f 60%,#ecff6a);border-color:rgba(255,255,255,.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -2px 3px rgba(105,125,0,.4),0 8px 22px rgba(216,246,29,.25)}
+button.ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);color:#e4e7f0;box-shadow:none}
+button.danger{background:rgba(255,92,119,.18);border-color:rgba(255,92,119,.45);color:#ff8fa3;box-shadow:none}
+button.mini{padding:7px 12px;font-size:11px}
+button.on{background:linear-gradient(135deg,#e6ff4d,#c4e60f);color:#111215;border-color:#fff}
+
+input,textarea,select{width:100%;font:inherit;color:var(--tx);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 13px;outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--volt)}
+textarea{min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5}
+label.fld{display:block;font-size:12px;font-weight:700;color:#d6dae6;margin:10px 0 5px}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:25;background:rgba(17,18,21,.94);border-bottom:2px solid var(--volt)}
+.topbar-inner{max-width:1380px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:7px;cursor:pointer;font-family:'Anton',sans-serif;letter-spacing:1px}
+.brand .a{font-size:17px}.brand .b{font-size:30px;line-height:.9;color:var(--volt);text-shadow:0 0 20px rgba(216,246,29,.35)}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button{padding:8px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;background:rgba(255,255,255,.06);box-shadow:none}
+.nav button.active{background:linear-gradient(135deg,#e6ff4d,#c4e60f);color:#111215;border-color:#fff}
+.userbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.upill{display:inline-flex;align-items:center;gap:8px;padding:4px 11px 4px 5px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--ln);font-size:12px}
+.upill img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#222}
+.sync{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--ln);color:#cbd2e6}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--volt);box-shadow:0 0 10px var(--volt)}
+
+/* HERO */
+.hero{position:relative;min-height:380px;background:#15161a center 25%/cover;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:46px 20px 88px;border-bottom:14px solid var(--volt);margin-bottom:68px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(17,18,21,.35),rgba(17,18,21,.86) 85%),linear-gradient(180deg,rgba(17,18,21,.45),rgba(17,18,21,.82))}
+.hero-in{position:relative;z-index:2;max-width:860px}
+.hero-k{font-family:'Anton',sans-serif;font-size:clamp(17px,2.6vw,24px);letter-spacing:2px;text-shadow:0 4px 18px #000}
+.hero-t{font-family:'Anton',sans-serif;font-size:clamp(54px,9vw,96px);line-height:.95;letter-spacing:2px;color:var(--volt);margin:6px 0 14px;text-shadow:0 8px 32px #000}
+.hero-s{max-width:580px;margin:0 auto 20px;color:#e2e6f0;font-size:14px}
+.hero-tools{position:absolute;top:14px;right:16px;z-index:3}
+.promo{position:absolute;left:50%;bottom:-56px;transform:translateX(-50%);z-index:4;width:min(820px,calc(100% - 28px));display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pcard{background:#f3f4f6;color:#111215;border-radius:6px;overflow:hidden;display:grid;grid-template-columns:120px 1fr;min-height:112px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.pcard img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15);background:#222}
+.pcard div{padding:14px 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px}
+.pcard b{font-family:'Anton',sans-serif;font-size:23px;line-height:1;letter-spacing:.6px}
+
+/* LAYOUT */
+.main{max-width:1360px;margin:0 auto;padding:20px 16px 80px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--volt)}
+.pt{font-family:'Anton',sans-serif;font-size:clamp(26px,4vw,38px);letter-spacing:1px;text-transform:uppercase;margin:2px 0 0}
+.tag{display:inline-flex;padding:6px 13px;border-radius:999px;background:var(--vd);border:1px solid rgba(216,246,29,.4);color:var(--volt);font-size:11px;font-weight:800}
+.tag.cy{background:rgba(107,226,255,.15);border-color:rgba(107,226,255,.4);color:var(--cy)}
+.tag.gr{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.4);color:var(--gr)}
+.card{background:linear-gradient(155deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid var(--ln);border-radius:20px;padding:16px;margin-bottom:16px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:14px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}
+.stat b{font-family:'Anton',sans-serif;font-size:30px;letter-spacing:1px;color:var(--volt);display:block}
+.stat span{font-size:12px;color:var(--mu)}
+.progress{height:10px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin-top:14px}
+.progress i{height:100%;display:block;background:linear-gradient(90deg,#9ec400,var(--volt));transition:width .4s}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.log{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:11px 14px;border-radius:14px;margin:8px 0}
+.badge{padding:5px 12px;border-radius:999px;font-size:11px;font-weight:800;background:var(--vd);color:var(--volt);border:1px solid rgba(216,246,29,.35);white-space:nowrap}
+.badge.p{background:rgba(107,226,255,.15);color:var(--cy);border-color:rgba(107,226,255,.35)}
+
+/* TARGETS + WEEKLY 7-DAY CALENDAR */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px}
+.titem{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:11px 13px;cursor:pointer;transition:border-color .2s}
+@media(hover:hover){.titem:hover{border-color:rgba(216,246,29,.55)}}
+.titem.done{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.08)}
+.titem.act{border-color:var(--volt)}
+.ttop{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
+.tsub{font-size:12px;color:var(--mu);margin-top:3px}
+.mbar{height:6px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin-top:8px}
+.mbar i{display:block;height:100%;background:var(--volt);transition:width .3s}
+.titem.done .mbar i{background:var(--gr)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cd{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px;font-size:12px;min-height:130px;display:flex;flex-direction:column;justify-content:space-between}
+.cd.today{border:2px solid var(--volt);background:rgba(216,246,29,.09)}.cd.rest{opacity:.68}
+.cd .h{display:flex;justify-content:space-between;font-weight:800;font-size:11px;color:var(--volt);margin-bottom:4px}
+.cd .t{font-weight:700;margin-bottom:4px}.cd .l{color:var(--mu);font-size:11px;line-height:1.45}
+@media(max-width:960px){.cal{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.cal{grid-template-columns:repeat(2,1fr)}}
+
+/* SURVEY & ADMIN */
+.qbox{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin-bottom:12px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{padding:8px 13px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);cursor:pointer;font-size:13px;font-weight:600;user-select:none}
+.opt.on{background:var(--vd);border-color:var(--volt);color:var(--volt)}
+.adgrid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.adgrid{grid-template-columns:1fr}}
+.uitem{padding:11px 13px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);cursor:pointer;margin-bottom:8px}
+.uitem.on{border-color:var(--volt);background:rgba(216,246,29,.09)}
+.codehelp{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.codechip{font-family:ui-monospace,monospace;font-size:11px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.codechip:hover{border-color:var(--volt);color:var(--volt)}
+
+/* BODY MAP */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mapwrap{display:grid;grid-template-columns:minmax(150px,40%) 1fr;gap:16px;align-items:start}
+.figure{position:sticky;top:76px}
+.figure svg{width:100%;height:auto;display:block;touch-action:manipulation;border:1px solid var(--ln);border-radius:18px}
+.hname{margin-top:8px;text-align:center;font-weight:800;font-size:13px;color:var(--volt);min-height:20px}
+.panel{background:rgba(24,25,30,.92);border:1px solid var(--ln);border-radius:20px;padding:16px;min-height:340px}
+.panel p{margin:8px 0}
+.bm{cursor:pointer}
+.bm path{fill:url(#mus);stroke:#6e1410;stroke-width:1;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.bm:hover path{fill:#ff9166}
+.bm.today path{fill:#ef6a45;stroke:var(--volt);stroke-width:1.8}
+.bm.sel path{fill:var(--volt);stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 0 5px rgba(216,246,29,.9))}
+.bn{cursor:pointer}
+.bn path{fill:#e9e4d4;stroke:#8d866f;stroke-width:1;stroke-linejoin:round;stroke-linecap:round;fill-rule:evenodd;transition:fill .2s,stroke .2s}
+.bn.ln path{fill:none;stroke:#e9e4d4}
+.bn:hover path{fill:#fff6c2}.bn.ln:hover path{fill:none;stroke:#fff6c2}
+.bn.sel path{fill:var(--volt)}.bn.ln.sel path{fill:none;stroke:var(--volt)}
+.L-m .bn:not(.al){display:none}
+.L-b .bm{display:none}
+.L-mb .bm{opacity:.72}
+.exrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:11px 13px;margin:8px 0;cursor:pointer;transition:border-color .2s}
+@media(hover:hover){.exrow:hover{border-color:rgba(216,246,29,.55)}}
+.exrow small{display:block}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tg{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#cfd4e4}
+.tg.v{background:var(--vd);color:var(--volt)}.tg.ai{background:rgba(107,226,255,.16);color:var(--cy)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0 14px;font-size:13px}
+.kv div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 11px}
+.kv span{display:block;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--volt);text-transform:uppercase}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{padding:5px 11px;font-size:11px;background:rgba(255,255,255,.07)}
+.sb{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:13px}
+.sb>b{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--volt);margin-bottom:6px}
+.sb ol,.sb ul{margin:0;padding-left:18px;color:#cfd4e4}.sb li{margin-bottom:5px}.sb p{color:#cfd4e4;margin:0}
+.note{font-size:13px;color:var(--volt);font-weight:700}
+@media(max-width:560px){.mapwrap{grid-template-columns:minmax(130px,38%) 1fr;gap:10px}.panel{padding:12px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.promo{position:static;transform:none;width:100%;grid-template-columns:1fr;margin-top:26px}.hero{padding:36px 16px 28px;margin-bottom:20px}}
+
+/* CAMERA */
+.stage{padding:14px;background:rgba(20,21,26,.95)}
+.camwrap{position:relative;width:100%;height:min(74vh,760px);min-height:420px;background:#07080b;border-radius:18px;overflow:hidden;border:1.5px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+.camwrap:fullscreen{width:100vw;height:100vh;border-radius:0;border:0}
+.camwrap video{width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.camwrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transform:scaleX(-1)}
+.ov{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:3;flex-wrap:wrap}
+.cb{background:rgba(17,18,21,.85);border:1px solid rgba(255,255,255,.24);padding:6px 13px;border-radius:999px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:7px}
+.cb i{width:9px;height:9px;border-radius:50%;background:#ff4757}
+.cnt{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(17,18,21,.88);border:2px solid var(--volt);border-radius:20px;padding:8px 28px;text-align:center;z-index:3}
+.cnt b{display:block;font-family:'Anton',sans-serif;font-size:clamp(38px,5vw,54px);line-height:1;color:var(--volt);font-weight:400}
+.cnt span{display:block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.cnt small{color:var(--cy);font-weight:700}
+.fb{margin-top:12px;background:rgba(216,246,29,.09);border:1px solid rgba(216,246,29,.35);border-radius:16px;padding:13px 16px;font-weight:700;text-align:center;color:var(--volt);min-height:50px;display:flex;align-items:center;justify-content:center}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:860px){.tips{grid-template-columns:1fr}.camwrap{height:62vh;min-height:360px}}
+table.ft{width:100%;border-collapse:collapse;font-size:13px}
+table.ft td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+table.ft td:last-child{text-align:right;font-weight:800}
+.s-ok{color:var(--gr)}.s-warn{color:#ffb454}.s-na{color:var(--mu)}
+
+.toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1c1e24;border:1px solid var(--volt);padding:11px 18px;border-radius:999px;font-weight:600;transition:.25s;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 45%,#232618,#0e0f12 65%);display:grid;place-items:center;text-align:center;transition:opacity .45s,visibility .45s}
+.intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro h1{font-family:'Anton',sans-serif;font-size:clamp(64px,14vw,130px);line-height:.9;letter-spacing:2px;color:var(--volt);text-shadow:0 0 40px rgba(216,246,29,.4)}
+.intro p{letter-spacing:4px;color:#d6dae6;font-size:12px;font-weight:700;margin:16px 0 26px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro"><div><h1>LEVEL UP</h1><p>PHẠM NHẬT MINH · TRAINING &amp; FOCUS PORTAL</p><button type="button" class="volt" data-act="enter">BẮT ĐẦU HÀNH TRÌNH</button></div></div>
+
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand" data-nav="overall"><span class="a">LEVEL</span><span class="b">UP</span><span class="a">GYM</span></div>
+  <nav class="nav" id="mainNav">
+    <button type="button" data-nav="overall">Tổng quan</button>
+    <button type="button" data-nav="survey">Khảo sát</button>
+    <button type="button" data-nav="fitness">Vận động AI</button>
+    <button type="button" data-nav="posture">Tư thế AI</button>
+    <button type="button" data-nav="admin" id="navAdmin" class="hidden">Admin DSL</button>
+  </nav>
+  <div class="userbox">
+    <div id="authArea"></div>
+    <div class="sync"><i></i><span id="dbStatus">Đang đồng bộ…</span></div>
+  </div>
+</div></header>
+
+<input type="file" id="bgPicker" accept="image/*" class="hidden">
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, getDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB100rlybpLzv5ax2otgGPzDJc1l5pASyo",
+  authDomain: "minh-s-website.firebaseapp.com",
+  projectId: "minh-s-website",
+  storageBucket: "minh-s-website.appspot.com",
+  messagingSenderId: "453574408938",
+  appId: "1:453574408938:web:f5b017647a17deacfc3593"
+};
+const LEGACY_SPACE = "pham_nhat_minh";
+const ADMIN_EMAILS = ["minhnhatminh760@gmail.com"];
+const MAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpfJ4_FBVg7qgmvvnEwI-sb8bPGCHqf7KU-DmTRteuWMF8Kr9eNt-1vkzC6iSvyxam/exec";
+const KINDS = ["session", "daily_progress", "theme"];
+
+let db = null, auth = null, currentUser = null, isAdminUser = false;
+let userUnsub = null, adminUsersUnsub = null, adminQuestionsUnsub = null;
+try {
+  const fbApp = initializeApp(firebaseConfig);
+  db = getFirestore(fbApp);
+  auth = getAuth(fbApp);
+} catch (err) { console.error("Firebase init error:", err); }
+
+const DEFAULT_HERO_BG = "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80&sat=-100";
+const DEFAULT_CARD1 = "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=500&q=80&sat=-100";
+const DEFAULT_CARD2 = "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=500&q=80&sat=-100";
+
+/* ---------- tiện ích ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Date.now() + "-" + Math.random().toString(36).slice(2, 9);
+const p2 = n => String(n).padStart(2, "0");
+const fmt = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+const todayStr = () => fmt(new Date());
+const nowTimeStr = () => { const d = new Date(); return p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+const dateFromStr = s => { const [y, m, d] = String(s || todayStr()).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const addDays = (s, n) => { const d = dateFromStr(s); d.setDate(d.getDate() + n); return fmt(d); };
+const daysDiff = (a, b) => Math.floor((dateFromStr(b) - dateFromStr(a)) / 86400000);
+function toast(msg) { const t = $("#toast"); if (!t) return; t.textContent = msg; t.classList.add("on"); clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove("on"), 3000); }
+const setDb = t => { const e = $("#dbStatus"); if (e) e.textContent = t; };
+const activeSpace = () => currentUser ? currentUser.uid : LEGACY_SPACE;
+const recordsColFor = (space = activeSpace()) => db ? collection(db, "users", space, "records") : null;
+
+function sendMail({ to = ADMIN_EMAILS[0], subject, title, message, imageDataUrl = "" }) {
+  fetch(MAIL_WEBHOOK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ to, subject, title, message, imageDataUrl }) }).catch(e => console.error("Mail error:", e));
+}
+
+/* ---------- BỘ CÂU HỎI MẶC ĐỊNH + CÂU HỎI ADMIN TẠO ---------- */
+const DEFAULT_QUESTIONS = [
+  { id: "q_age", step: 1, title: "Tuổi, chiều cao và cân nặng của bạn?", type: "text", placeholder: "VD: 16 tuổi, 1m70, 58kg" },
+  { id: "q_goal", step: 1, title: "Mục tiêu chính khi tập luyện là gì?", type: "choice", options: ["Tăng cơ & sức mạnh", "Giảm mỡ / cải thiện skinny fat", "Sửa tư thế gù vai / cổ", "Tăng thể lực & sức bền"] },
+  { id: "q_body", step: 2, title: "Tình trạng cơ thể & tư thế hiện tại?", type: "multi", options: ["Bình thường", "Vai đưa về trước / gù nhẹ", "Đau mỏi cổ vai gáy", "Đau lưng dưới", "Hạn chế khớp gối / cổ tay"] },
+  { id: "q_level", step: 2, title: "Khả năng hiện tại (chống đẩy, plank, squat)?", type: "text", placeholder: "VD: Chống đẩy 10 cái, plank 40s, squat 20 cái" },
+  { id: "q_equip", step: 3, title: "Dụng cụ bạn đang có?", type: "multi", options: ["Không có dụng cụ", "Dây kháng lực", "Xà đơn", "Tạ đơn / bình nước", "Thảm tập", "Phòng gym"] },
+  { id: "q_time", step: 3, title: "Thời gian rảnh tập mỗi ngày & lịch sinh hoạt?", type: "text", placeholder: "VD: 35–45 phút buổi chiều, ngủ 7 tiếng/ngày" }
+];
+
+let customQuestions = []; // Admin tạo thêm trong collection system_config/survey_questions
+const allQuestions = () => [...DEFAULT_QUESTIONS, ...customQuestions];
+
+/* ---------- NGÔN NGỮ LẬP TRÌNH RIÊNG (DSL) CỦA ADMIN ----------
+Cú pháp:
+  month 1;
+  day 1: 1&2&3
+  day 2; 2(30)&3(24)&5(60)
+  day 3: 0
+Hỗ trợ:
+  - Dấu ":" hoặc ";" sau day <số>
+  - Mã số hoặc tên khóa bài tập, có thể kèm mục tiêu trong ngoặc: 1(25) = Push-up 25 reps
+  - 0 hoặc blank = Ngày nghỉ
+*/
+const DSL_CODES = {
+  "0": { key: "rest", name: "Nghỉ phục hồi", goal: 0, unit: "sec", rest: true },
+  "blank": { key: "rest", name: "Nghỉ phục hồi", goal: 0, unit: "sec", rest: true },
+  "1": { key: "pushup", name: "Push-up", goal: 20, unit: "reps" },
+  "2": { key: "squat", name: "Squat", goal: 36, unit: "reps" },
+  "3": { key: "band_row", name: "Band Row", goal: 36, unit: "reps" },
+  "4": { key: "lunge", name: "Reverse Lunge", goal: 32, unit: "reps" },
+  "5": { key: "plank", name: "Plank", goal: 60, unit: "sec" },
+  "6": { key: "glute_bridge", name: "Glute Bridge", goal: 36, unit: "reps" },
+  "7": { key: "chin_tuck_r", name: "Chin Tuck", goal: 20, unit: "reps" },
+  "8": { key: "wall_angel_r", name: "Wall Angel", goal: 20, unit: "reps" },
+  "9": { key: "band_pull_apart", name: "Band Pull Apart", goal: 36, unit: "reps" },
+  "10": { key: "band_biceps_curl", name: "Band Biceps Curl", goal: 24, unit: "reps" },
+  "11": { key: "band_face_pull", name: "Band Face Pull", goal: 24, unit: "reps" },
+  "12": { key: "band_leg_curl", name: "Band Leg Curl", goal: 40, unit: "reps" },
+  "13": { key: "dead_bug", name: "Dead Bug", goal: 40, unit: "reps" },
+  "14": { key: "bird_dog", name: "Bird Dog", goal: 40, unit: "reps" },
+  "15": { key: "jumping_jack", name: "Jumping Jack", goal: 40, unit: "reps" },
+  "16": { key: "doorway_stretch", name: "Doorway Chest Stretch", goal: 40, unit: "sec" },
+  "17": { key: "cardio_session", name: "Đi bộ nhanh / Đạp xe", goal: 1680, unit: "sec" },
+  "18": { key: "light_walk", name: "Đi bộ nhẹ", goal: 750, unit: "sec" },
+  "19": { key: "pull_up", name: "Hít xà", goal: 12, unit: "reps" },
+  "20": { key: "calf_raise", name: "Nhón gót", goal: 40, unit: "reps" }
+};
+
+function parseDslProgram(dslText) {
+  const lines = String(dslText || "").split(/
+?
+/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return [];
+  let curMonth = 1;
+  const days = [];
+  for (const raw of lines) {
+    if (raw.startsWith("//") || raw.startsWith("#")) continue;
+    const mMatch = raw.match(/^month\s+(\d+)\s*;?$/i);
+    if (mMatch) { curMonth = Math.max(1, Number(mMatch[1])); continue; }
+    const dMatch = raw.match(/^day\s+(\d+)\s*[:;]\s*(.+)$/i);
+    if (dMatch) {
+      const dayNum = Math.max(1, Number(dMatch[1]));
+      const tokens = dMatch[2].split("&").map(x => x.trim()).filter(Boolean);
+      const tasks = [];
+      let isRest = false;
+      for (const tok of tokens) {
+        // Hỗ trợ dạng "1(25)" hoặc "pushup(25)" hoặc "1" hoặc "blank"
+        const pm = tok.match(/^([a-z0-9_]+)(?:\((\d+)\))?$/i);
+        const code = (pm ? pm[1] : tok).toLowerCase();
+        const customGoal = pm && pm[2] ? Number(pm[2]) : null;
+        if (code === "0" || code === "blank" || code === "rest") { isRest = true; continue; }
+        const preset = DSL_CODES[code];
+        if (preset && !preset.rest) {
+          const g = customGoal || preset.goal;
+          tasks.push({ key: preset.key, name: preset.name, goal: g, unit: preset.unit, note: `${g}${preset.unit === "sec" ? "s" : " reps"} · Giáo án Admin` });
+        } else if (EX[code]) {
+          const ex = EX[code], g = customGoal || (ex.u === "sec" ? 45 : 20);
+          tasks.push({ key: code, name: ex.e, goal: g, unit: ex.u, note: `${g}${ex.u === "sec" ? "s" : " reps"} · Giáo án Admin` });
+        } else {
+          const g = customGoal || 15;
+          tasks.push({ key: "dsl_" + code, name: "Bài #" + code, goal: g, unit: "reps", note: `${g} reps · Mã DSL` });
+        }
+      }
+      days.push({
+        month: curMonth,
+        day: dayNum,
+        dayName: `T${curMonth} · N${dayNum}`,
+        title: (isRest && !tasks.length) || !tasks.length ? "Nghỉ & phục hồi" : `Buổi ${days.length + 1} (Tháng ${curMonth})`,
+        dur: tasks.length ? `${Math.max(15, tasks.length * 8)}–${Math.max(25, tasks.length * 11)} phút` : "—",
+        rest: (isRest && !tasks.length) || !tasks.length,
+        t: tasks
+      });
+    }
+  }
+  return days;
+}
+
+const SAMPLE_DSL = `month 1;
+day 1: 1(20)&2(36)&3(36)&5(60)
+day 2: 17(1680)&7(20)&8(20)&16(40)
+day 3: 2(36)&4(32)&6(36)&13(40)
+day 4: 3(24)&11(24)&14(40)&18(750)
+day 5: 2(24)&1(14)&3(24)&5(50)&15(40)
+day 6: 17(2100)
+day 7: 0
+
+month 2;
+day 1: 1(25)&2(40)&3(40)&9(36)&5(70)
+day 2: 17(1800)&7(24)&8(24)
+day 3: 2(40)&4(36)&6(40)&12(40)
+day 4: 0`;
+
+/* ---------- dữ liệu & đồng bộ ---------- */
+let allRecords = [];
+let data = { sessions: [], dailyProgress: {}, theme: {} };
+let userProfile = null; // documents trong users/{uid}
+let adminUsersList = []; // danh sách user để Admin chọn
+let selectedAdminUid = "";
+let weekOffset = 0; // điều hướng tuần 7 ngày
+
+function rebuild(list) {
+  allRecords = list.filter(r => r && KINDS.includes(r.kind));
+  const sessions = [], dp = {}; let theme = {};
+  for (const r of allRecords) {
+    if (r.kind === "session") sessions.push(r);
+    else if (r.kind === "daily_progress") {
+      const d = r.date || todayStr(), k = r.exerciseKey || "unknown";
+      dp[d] = dp[d] || {};
+      dp[d][k] = { ...r, value: Math.max(Number(dp[d][k]?.value) || 0, Number(r.value) || 0) };
+    } else if (r.kind === "theme") theme = r;
+  }
+  sessions.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  data = { sessions, dailyProgress: dp, theme };
+  try { localStorage.setItem("levelup_cache_" + activeSpace(), JSON.stringify(allRecords)); } catch (e) {}
+}
+try { const c = JSON.parse(localStorage.getItem("levelup_cache_" + LEGACY_SPACE) || "[]"); if (Array.isArray(c) && c.length) rebuild(c); } catch (e) {}
+
+async function saveRecord(item, silent = false) {
+  rebuild(allRecords.filter(x => x.id !== item.id).concat([item]));
+  if (!silent) render();
+  const col = recordsColFor();
+  if (!col) return;
+  try { setDb("Đang đồng bộ…"); await setDoc(doc(col, item.id), item); setDb("Đã đồng bộ (" + allRecords.length + ")"); }
+  catch (e) { setDb("Lỗi đồng bộ (đã lưu máy)"); }
+}
+
+const progVal = (d, k) => Number(data.dailyProgress?.[d]?.[k]?.value) || 0;
+function startDate() {
+  if (userProfile?.planStartDate) return userProfile.planStartDate;
+  if (data.theme?.startDate) return data.theme.startDate;
+  const all = [...data.sessions.map(s => s.date), ...Object.keys(data.dailyProgress)].filter(Boolean).sort();
+  return all[0] || todayStr();
+}
+const journeyDay = (d = todayStr()) => Math.max(1, daysDiff(startDate(), d) + 1);
+function dayDone(d) {
+  if (data.sessions.some(s => s.date === d)) return true;
+  return Object.values(data.dailyProgress[d] || {}).some(x => (Number(x.value) || 0) > 0);
+}
+function streak() {
+  const td = todayStr(); let n = 0, c = dayDone(td) ? td : addDays(td, -1);
+  for (let i = 0; i < 365 && dayDone(c); i++) { n++; c = addDays(c, -1); }
+  return n;
+}
+
+/* ---------- lịch mặc định & lịch biên dịch từ DSL của Admin ---------- */
+const STAGES = [
+  { label: "Tháng 1", focus: "Làm quen lịch mới, 2–3 hiệp", mult: 1.0, b: 0 },
+  { label: "Tháng 2", focus: "Hoàn thiện kỹ thuật, tăng số lần", mult: 1.15, b: 0 },
+  { label: "Tháng 3", focus: "Tăng sức cản dây khi phù hợp", mult: 1.25, b: 1 },
+  { label: "Tháng 4", focus: "Tăng dần độ khó các bài chính", mult: 1.4, b: 1 },
+  { label: "Tháng 5", focus: "Cải thiện sức bền và sức mạnh", mult: 1.55, b: 1 },
+  { label: "Tháng 6", focus: "Duy trì kỹ thuật tốt, đánh giá tiến bộ", mult: 1.7, b: 1 }
+];
+const stageFor = d => STAGES[Math.min(5, Math.max(0, Math.floor((journeyDay(d) - 1) / 30)))];
+
+function userDslDays() {
+  return parseDslProgram(userProfile?.planDsl || "");
+}
+
+function dailyPlan(dateKey) {
+  const customDays = userDslDays();
+  if (customDays.length) {
+    const idx = ((journeyDay(dateKey) - 1) % customDays.length + customDays.length) % customDays.length;
+    return customDays[idx];
+  }
+  const dow = dateFromStr(dateKey).getDay(), st = stageFor(dateKey), b = st.b, sc = n => Math.round(n * st.mult);
+  const T = (key, name, goal, unit, note) => ({ key, name, goal: sc(goal), unit, note });
+  const P = {
+    1: { dayName: "Thứ 2", title: "Upper body + Core", dur: "40–45 phút", t: [
+      T("pushup", "Push-up", 20, "reps", `${2 + b} hiệp · Ngực, tay sau`), T("band_row", "Band Row", 36, "reps", `${3 + b}×12 · Cơ lưng`),
+      T("band_pull_apart", "Band Pull Apart", 36, "reps", `${3 + b}×12 · Vai sau`), T("band_biceps_curl", "Band Biceps Curl", 24, "reps", "2×12 · Cơ tay trước"),
+      T("plank", "Plank", 60, "sec", "2×25–35s · Cơ bụng")] },
+    2: { dayName: "Thứ 3", title: "Cardio + tư thế", dur: "35–45 phút", t: [
+      T("cardio_session", "Đi bộ nhanh / Đạp xe", 1680, "sec", `25–30 phút (${Math.round(sc(1680) / 60)} phút)`), T("chin_tuck_r", "Chin Tuck", 20, "reps", "2×10 reps"),
+      T("wall_angel_r", "Wall Angel", 20, "reps", "2×10 reps"), T("doorway_stretch", "Doorway Chest Stretch", 40, "sec", "2×20 giây")] },
+    3: { dayName: "Thứ 4", title: "Lower body + Core", dur: "40–45 phút", t: [
+      T("squat", "Squat", 36, "reps", "3×12 reps"), T("lunge", "Reverse Lunge", 32, "reps", "2×8 mỗi chân (16/chân)"),
+      T("glute_bridge", "Glute Bridge", 36, "reps", "3×12 reps"), T("band_leg_curl", "Band Leg Curl", 40, "reps", "2×10 mỗi chân"),
+      T("dead_bug", "Dead Bug", 40, "reps", "2×10 mỗi bên")] },
+    4: { dayName: "Thứ 5", title: "Lưng, vai + vận động nhẹ", dur: "25–35 phút", t: [
+      T("band_row", "Band Row", 24, "reps", "2×12 · Lưng trên & vai"), T("band_face_pull", "Band Face Pull", 24, "reps", "2×12 · Vai sau"),
+      T("bird_dog", "Bird Dog", 40, "reps", "2×10 mỗi bên"), T("wall_angel_r", "Wall Angel", 20, "reps", "2×10 reps"),
+      T("light_walk", "Đi bộ nhẹ", 750, "sec", "10–15 phút thư giãn")] },
+    5: { dayName: "Thứ 6", title: "Full body", dur: "40–45 phút", t: [
+      T("squat", "Squat", 24, "reps", "2×12 reps"), T("pushup", "Push-up", 14, "reps", "2×5–8 reps"), T("band_row", "Band Row", 24, "reps", "2×12 reps"),
+      T("lunge", "Reverse Lunge", 32, "reps", "2×8 mỗi chân"), T("plank", "Plank", 50, "sec", "2×25 giây"), T("jumping_jack", "Jumping Jack", 40, "reps", "2×20 reps")] },
+    6: { dayName: "Thứ 7", title: "Cardio + vận động yêu thích", dur: "35–45 phút", t: [
+      T("cardio_session", "Đạp xe / Bơi / Đi bộ nhanh", 2100, "sec", "30–40 phút (chọn 1 môn yêu thích)")] }
+  };
+  return P[dow] || { dayName: "Chủ nhật", title: "Nghỉ & phục hồi", dur: "—", rest: true, t: [] };
+}
+
+/* ---------- thư viện bài tập ---------- */
+const LV = { D: "Dễ", T: "Trung bình", K: "Khó" };
+const EX = {
+  pushup: { n: "Chống đẩy", e: "Push-up", p: ["chest", "triceps", "delt_f", "serratus"], q: "Không cần", l: "T", u: "reps",
+    g: "Chống tay rộng hơn vai, thân thẳng từ đầu đến gót.|Hạ ngực có kiểm soát, khuỷu tay chếch khoảng 45° so với thân.|Đẩy lên đến khi tay gần duỗi thẳng.",
+    m: "Hông võng hoặc nhô cao~Siết bụng và mông để thân thành một đường thẳng|Khuỷu tay mở ngang~Khép khuỷu chếch khoảng 45°|Hạ chưa đủ sâu~Hạ đến khi ngực gần sàn" },
+  knee_pushup: { n: "Chống đẩy đầu gối", e: "Knee push-up", p: ["chest", "triceps"], q: "Thảm", l: "D", u: "reps",
+    g: "Quỳ trên thảm, tay rộng hơn vai.|Giữ đường thẳng từ đầu đến gối rồi hạ ngực xuống.|Đẩy lên hoàn chỉnh.", m: "Chổng mông~Siết bụng, giữ đường thẳng đầu–gối|Hạ nửa chừng~Hạ đến khi ngực gần sàn" },
+  incline_pushup: { n: "Chống đẩy tay trên bục", e: "Incline push-up", p: ["chest", "delt_f"], q: "Bục/ghế vững", l: "D", u: "reps",
+    g: "Chống hai tay lên bục chắc chắn, thân thẳng.|Hạ ngực về phía bục rồi đẩy lên.", m: "Bục bị trượt~Dùng bục cố định hoặc tựa tường|Võng lưng~Siết bụng và mông" },
+  wide_pushup: { n: "Chống đẩy tay rộng", e: "Wide push-up", p: ["chest", "delt_f"], q: "Không cần", l: "T", u: "reps",
+    g: "Đặt tay rộng hơn vai khoảng 1,5 lần.|Hạ người có kiểm soát rồi đẩy lên đều.", m: "Tay quá rộng gây căng vai~Chỉ rộng vừa phải|Hông võng~Siết bụng" },
+  pull_up: { n: "Hít xà", e: "Pull-up", p: ["lats", "biceps", "rhomb"], q: "Xà đơn", l: "K", u: "reps",
+    g: "Nắm xà rộng hơn vai, hạ bả vai xuống.|Kéo ngực về phía xà rồi hạ xuống chậm.", m: "Đung đưa lấy đà~Giữ thân cố định, kéo bằng lưng|Nhún vai~Hạ vai xuống trước khi kéo" },
+  dead_hang: { n: "Treo người trên xà", e: "Dead hang", p: ["lats", "fore_b"], q: "Xà đơn", l: "D", u: "sec",
+    g: "Nắm xà, thả lỏng thân, bả vai hơi kéo xuống.|Giữ thời gian đặt ra, thở đều.", m: "Nhún vai sát tai~Kéo nhẹ bả vai xuống|Nắm quá chặt~Thả lỏng ngón tay vừa đủ" },
+  band_row: { n: "Kéo dây kháng lực (Row)", e: "Resistance band row", p: ["lats", "rhomb", "delt_r"], q: "Dây kháng lực", l: "D", u: "reps",
+    g: "Ngồi hoặc đứng thẳng, cố định dây ngang ngực.|Kéo khuỷu tay ra sau, ép hai bả vai lại.|Nhả dây từ từ có kiểm soát.", m: "Gù lưng hoặc nhún vai~Giữ ngực mở, vai thấp|Nhả dây quá nhanh~Nhả chậm trong 2 giây" },
+  one_arm_row: { n: "Chèo tạ một tay", e: "One arm row", p: ["lats", "rhomb", "biceps"], q: "Tạ/bình nước", l: "T", u: "reps",
+    g: "Một tay chống ghế, lưng phẳng.|Kéo tạ về phía hông, khuỷu tay sát thân.", m: "Xoay thân lấy đà~Giữ vai song song sàn|Kéo bằng tay~Nghĩ đến việc kéo khuỷu về sau" },
+  band_pulldown: { n: "Kéo dây từ trên xuống", e: "Band lat pulldown", p: ["lats", "biceps"], q: "Dây kháng lực", l: "D", u: "reps",
+    g: "Móc dây phía trên đầu, nắm rộng hơn vai.|Kéo dây xuống ngang ngực, ép bả vai.", m: "Ngả người ra sau~Giữ thân thẳng|Kéo bằng tay~Dẫn động bằng khuỷu tay" },
+  pike_pushup: { n: "Chống đẩy chữ V", e: "Pike push-up", p: ["delt_f", "triceps", "trap"], q: "Không cần", l: "K", u: "reps",
+    g: "Hông cao tạo hình chữ V ngược, tay rộng bằng vai.|Hạ đỉnh đầu về phía sàn giữa hai tay rồi đẩy lên.", m: "Hông không đủ cao~Tiến chân gần tay hơn|Khuỷu tay mở rộng~Giữ khuỷu chếch về sau" },
+  lateral_raise: { n: "Nâng tay ngang", e: "Lateral raise", p: ["delt_f", "trap"], q: "Tạ nhẹ/dây", l: "D", u: "reps",
+    g: "Đứng thẳng, khuỷu tay hơi gập.|Nâng hai tay sang ngang đến ngang vai rồi hạ chậm.", m: "Nhún vai~Hạ vai, dẫn động bằng khuỷu|Đung đưa người~Giảm tạ, siết bụng" },
+  rear_delt_fly: { n: "Dang tay vai sau", e: "Rear delt fly", p: ["delt_r", "rotator", "rhomb"], q: "Tạ nhẹ/dây", l: "D", u: "reps",
+    g: "Gập hông, lưng phẳng, tay buông thẳng.|Dang hai tay ra ngang, ép bả vai.", m: "Dùng lực lưng dưới~Giảm tạ, giữ lưng phẳng|Nhún vai~Hạ vai xuống" },
+  band_face_pull: { n: "Kéo dây về phía mặt", e: "Face pull", p: ["delt_r", "rotator", "trap"], q: "Dây kháng lực", l: "D", u: "reps",
+    g: "Cố định dây ngang mặt, nắm hai đầu.|Kéo về phía trán, khuỷu tay mở cao.", m: "Kéo quá thấp~Nâng khuỷu ngang vai|Ngả người~Đứng vững, siết bụng" },
+  band_pull_apart: { n: "Kéo dây sang hai bên", e: "Band pull apart", p: ["delt_r", "rhomb", "rotator", "trap"], q: "Dây kháng lực", l: "D", u: "reps",
+    g: "Giữ dây ngang ngực, tay duỗi thẳng.|Kéo dây ra hai bên đến ngang ngực rồi thu về chậm.", m: "Gập khuỷu~Giữ tay thẳng|Ưỡn lưng dưới~Siết bụng" },
+  band_biceps_curl: { n: "Cuốn tay trước (dây)", e: "Band biceps curl", p: ["biceps"], q: "Dây kháng lực", l: "D", u: "reps",
+    g: "Đứng lên dây, khuỷu tay sát sườn.|Cuốn tay lên gần vai rồi hạ từ từ.", m: "Đung đưa thân~Siết bụng, giữ thân cố định|Khuỷu tay trôi ra trước~Giữ khuỷu sát thân" },
+  hammer_curl: { n: "Cuốn tay kiểu búa", e: "Hammer curl", p: ["biceps", "fore_f"], q: "Tạ/dây", l: "D", u: "reps",
+    g: "Lòng bàn tay hướng vào nhau.|Cuốn lên không xoay cổ tay, hạ chậm.", m: "Đung đưa thân~Giảm tạ|Xoay cổ tay~Giữ cổ tay trung lập" },
+  tri_ext: { n: "Duỗi tay sau", e: "Triceps extension", p: ["triceps"], q: "Tạ/dây", l: "D", u: "reps",
+    g: "Giữ khuỷu tay cố định cạnh đầu.|Duỗi cẳng tay lên rồi hạ chậm.", m: "Khuỷu tay mở rộng~Giữ khuỷu khép lại|Đau khuỷu~Giảm tạ" },
+  wrist_curl: { n: "Cuốn cổ tay", e: "Wrist curl", p: ["fore_f"], q: "Tạ nhẹ", l: "D", u: "reps",
+    g: "Tựa cẳng tay lên đùi, lòng bàn tay hướng lên.|Cuốn cổ tay lên rồi hạ chậm.", m: "Dùng tạ quá nặng~Giảm tạ|Nhấc cẳng tay~Giữ cẳng tay cố định" },
+  rev_wrist_curl: { n: "Cuốn cổ tay ngược", e: "Reverse wrist curl", p: ["fore_b"], q: "Tạ nhẹ", l: "D", u: "reps",
+    g: "Tựa cẳng tay, lòng bàn tay hướng xuống.|Nâng mu bàn tay lên rồi hạ chậm.", m: "Tạ quá nặng~Giảm tạ|Nhấc cẳng tay~Giữ cẳng tay cố định" },
+  squat: { n: "Ngồi xổm", e: "Squat", p: ["quads", "glutes", "adduct"], q: "Không cần", l: "D", u: "reps",
+    g: "Đứng rộng bằng vai, mũi chân hơi mở.|Đẩy hông ra sau và hạ xuống, gối theo hướng ngón chân.|Đẩy gót chân để đứng lên.",
+    m: "Gối đổ vào trong~Đẩy gối theo hướng ngón chân|Gót chân nhấc lên~Dồn lực vào cả bàn chân|Lưng cong quá mức~Ngẩng ngực, siết bụng" },
+  split_squat: { n: "Squat chân trước sau", e: "Split squat", p: ["quads", "glutes", "adduct"], q: "Không cần", l: "T", u: "reps",
+    g: "Một chân trước, một chân sau.|Hạ thẳng người xuống, gối trước theo hướng ngón chân.", m: "Thân nghiêng trước~Giữ thân thẳng|Mất thăng bằng~Mở rộng khoảng cách hai chân" },
+  lunge: { n: "Chùng chân về sau", e: "Reverse lunge", p: ["quads", "glutes", "adduct"], q: "Không cần", l: "T", u: "reps",
+    g: "Bước một chân lùi ra sau, thân thẳng.|Hạ gối sau gần sàn, gối trước khoảng 90°.|Đẩy chân trước để trở về.", m: "Bước quá ngắn hoặc quá dài~Bước vừa đủ để cả hai gối gần 90°|Thân nghiêng~Giữ thân thẳng đứng" },
+  step_up: { n: "Bước lên bục", e: "Step-up", p: ["quads", "glutes", "hipflex"], q: "Bục/ghế vững", l: "D", u: "reps",
+    g: "Đặt cả bàn chân lên bục.|Đẩy bằng chân trên để đứng thẳng rồi hạ chậm.", m: "Đẩy bằng chân dưới~Dồn lực vào chân trên|Bục trượt~Dùng bục chắc chắn" },
+  glute_bridge: { n: "Nâng hông", e: "Glute bridge", p: ["glutes", "hams"], q: "Thảm", l: "D", u: "reps",
+    g: "Nằm ngửa, co gối, gót gần mông.|Đẩy hông lên tạo đường thẳng vai–gối, siết mông 1 giây rồi hạ.", m: "Ưỡn lưng quá mức~Siết bụng, dừng khi vai–hông–gối thẳng hàng|Gối đổ vào trong~Giữ gối thẳng hướng ngón chân" },
+  hip_thrust: { n: "Đẩy hông", e: "Hip thrust", p: ["glutes", "hams"], q: "Ghế/bục", l: "T", u: "reps",
+    g: "Tựa bả vai lên ghế, hai chân đặt sàn.|Đẩy hông lên đến khi thân song song sàn.", m: "Ưỡn lưng dưới~Hơi hạ cằm, siết bụng|Đẩy bằng mũi chân~Dồn lực vào gót" },
+  rdl: { n: "Gập hông đùi sau", e: "Romanian deadlift", p: ["hams", "glutes", "erector"], q: "Tạ/dây", l: "T", u: "reps",
+    g: "Gối hơi chùng, lưng phẳng.|Đẩy hông ra sau, hạ tạ sát chân đến khi căng đùi sau.", m: "Cong lưng~Giảm biên độ, giữ lưng phẳng|Tạ xa chân~Giữ tạ sát đùi" },
+  band_leg_curl: { n: "Cuốn chân với dây", e: "Band leg curl", p: ["hams"], q: "Dây kháng lực", l: "D", u: "reps",
+    g: "Cố định dây, nằm sấp hoặc đứng.|Gập gối kéo gót về mông rồi nhả chậm.", m: "Nhấc hông~Siết bụng và mông|Nhả quá nhanh~Nhả trong 2 giây" },
+  calf_raise: { n: "Nhón gót", e: "Calf raise", p: ["calves"], q: "Bậc thấp (tuỳ chọn)", l: "D", u: "reps",
+    g: "Đứng thẳng, có thể vịn tường.|Nhón gót lên cao nhất, dừng 1 giây rồi hạ chậm.", m: "Lệch bàn chân~Dồn lực vào ngón chân cái|Nảy người~Làm chậm có kiểm soát" },
+  toe_raise: { n: "Nâng mũi chân", e: "Toe raise", p: ["shin"], q: "Tường", l: "D", u: "reps",
+    g: "Tựa lưng vào tường, chân cách tường một bước.|Nâng mũi chân lên, gót chạm sàn rồi hạ chậm.", m: "Gập gối~Giữ chân thẳng|Làm quá nhanh~Làm chậm có kiểm soát" },
+  plank: { n: "Giữ tư thế plank", e: "Plank", p: ["abs", "obl", "serratus"], q: "Thảm", l: "D", u: "sec",
+    g: "Chống cẳng tay, khuỷu tay thẳng dưới vai.|Siết bụng và mông, giữ đầu–vai–hông–chân thẳng hàng.", m: "Hông võng hoặc nhô cao~Siết bụng, hạ hoặc nâng hông nhẹ|Nín thở~Thở đều" },
+  side_plank: { n: "Plank nghiêng", e: "Side plank", p: ["obl", "abs"], q: "Thảm", l: "T", u: "sec",
+    g: "Nằm nghiêng, chống khuỷu tay dưới vai.|Nâng hông thành đường thẳng và giữ.", m: "Hông tụt~Đẩy hông lên cao|Xoay người ra trước~Giữ ngực hướng thẳng" },
+  dead_bug: { n: "Động tác dead bug", e: "Dead bug", p: ["abs", "hipflex"], q: "Thảm", l: "D", u: "reps",
+    g: "Nằm ngửa, tay thẳng lên trần, gối 90°.|Hạ tay và chân đối diện chậm, lưng dưới áp sàn.", m: "Lưng dưới bị cong lên~Giảm biên độ, siết bụng|Làm quá nhanh~Làm chậm có kiểm soát" },
+  bird_dog: { n: "Duỗi tay chân đối diện", e: "Bird dog", p: ["erector", "glutes"], q: "Thảm", l: "D", u: "reps",
+    g: "Bò bốn điểm, tay dưới vai, gối dưới hông.|Duỗi tay và chân đối diện, giữ hông cân bằng.", m: "Xoay hông~Giảm biên độ, siết bụng|Nâng chân quá cao~Giữ chân ngang hông" },
+  mountain_climber: { n: "Leo núi", e: "Mountain climber", p: ["abs", "hipflex", "serratus"], q: "Thảm", l: "T", u: "reps",
+    g: "Tư thế plank tay thẳng.|Đưa gối luân phiên về ngực với nhịp đều.", m: "Hông nhô cao~Giữ hông ngang vai|Nhịp quá nhanh~Giảm tốc để giữ form" },
+  reverse_crunch: { n: "Gập bụng ngược", e: "Reverse crunch", p: ["abs", "hipflex"], q: "Thảm", l: "D", u: "reps",
+    g: "Nằm ngửa, gối gập 90°.|Cuộn hông khỏi sàn, đưa gối về ngực rồi hạ chậm.", m: "Dùng đà~Làm chậm|Cong cổ~Giữ cổ thả lỏng" },
+  chin_tuck_r: { n: "Thu cằm", e: "Chin tuck", p: ["neck"], q: "Không cần", l: "D", u: "reps",
+    g: "Ngồi hoặc đứng thẳng, mắt nhìn ngang.|Kéo cằm lùi ra sau (không cúi đầu), giữ 2–3 giây rồi thả.", m: "Cúi gập cổ~Kéo đầu lùi thẳng ra sau|Gồng vai~Thả lỏng vai" },
+  wall_angel_r: { n: "Ép tay vào tường", e: "Wall angel", p: ["rotator", "trap", "serratus"], q: "Tường", l: "D", u: "reps",
+    g: "Đứng áp lưng, đầu và mông gần tường.|Trượt hai tay thành chữ W lên chữ Y và xuống.", m: "Ưỡn thắt lưng~Siết bụng|Tay giật cục~Trượt chậm" },
+  doorway_stretch: { n: "Giãn ngực ở cửa", e: "Doorway chest stretch", p: ["chest", "delt_f"], q: "Khung cửa", l: "D", u: "sec",
+    g: "Đặt cẳng tay lên khung cửa, khuỷu 90°.|Bước nhẹ về trước đến khi căng ngực, giữ 20 giây.", m: "Ưỡn lưng~Siết bụng|Căng đau~Giảm biên độ" },
+  jumping_jack: { n: "Nhảy dang tay chân", e: "Jumping jack", p: ["calves", "quads", "delt_f"], q: "Không cần", l: "D", u: "reps",
+    g: "Bật nhảy tách chân, giơ tay qua đầu.|Bật về chụm chân, hạ tay xuống hông.", m: "Tiếp đất cứng~Tiếp đất nhẹ bằng mũi chân|Tay không đủ cao~Giơ tay qua đầu" },
+  cardio_session: { n: "Đi bộ nhanh / Đạp xe", e: "Cardio session", p: [], q: "Tuỳ môn", l: "D", u: "sec",
+    g: "Khởi động nhẹ, giữ nhịp thở đều.|Hạ nhiệt cuối buổi.", m: "Tăng tốc đột ngột~Tăng dần|Cúi gằm mặt~Nhìn thẳng phía trước" },
+  light_walk: { n: "Đi bộ nhẹ", e: "Light walk", p: [], q: "Không cần", l: "D", u: "sec",
+    g: "Đi với tốc độ thoải mái.|Thả lỏng vai và hít thở sâu.", m: "Gồng vai~Thả lỏng vai|Đi quá nhanh~Giữ nhịp thư giãn" }
+};
+const POSTURES = {
+  chin_tuck: { n: "CHIN TUCK", e: "Thu cằm", u: "sec", base: 150, disp: "2–3 phút/ngày (150s)", p: [],
+    g: "Ngồi hoặc đứng thẳng lưng, mắt nhìn ngang.|Thu cằm nhẹ ra sau (không cúi đầu) và giữ ổn định.", m: "Cúi gập cổ~Kéo đầu lùi thẳng ra sau|Gồng vai~Thả lỏng vai" },
+  wall_angel: { n: "WALL ANGEL", e: "Ép lưng vào tường", u: "sec", base: 210, disp: "3–4 phút/ngày (210s)", p: [],
+    g: "Đứng áp lưng, đầu và mông gần tường.|Hai tay tạo chữ W/Y, trượt lên xuống có kiểm soát.", m: "Ưỡn thắt lưng~Siết bụng|Nhún vai~Hạ vai xuống" },
+  back_stretch: { n: "POSTURE ALIGN", e: "Căn chỉnh tư thế", u: "sec", base: 150, disp: "2–3 phút/ngày (150s)", p: [],
+    g: "Giữ tai, vai và hông thẳng hàng một trục.|Thả lỏng vai, mở nhẹ ngực.", m: "Gù lưng, thò cổ~Kéo đỉnh đầu lên cao|Nghiêng vai~Cân bằng hai vai" }
+};
+
+/* ---------- BẢN ĐỒ CƠ THỂ ---------- */
+const MI = {
+  neck: { n: "Cơ cổ", e: "Sternocleidomastoid", f: "Xoay, nghiêng và gập cổ; giữ đầu thẳng trục trên cột sống.", s: "Cơ bậc thang, cơ gáy" },
+  trap: { n: "Cơ thang", e: "Trapezius", f: "Nâng, hạ và kéo xương bả vai về sau; giúp vai không bị đưa ra trước.", s: "Cơ trám, cơ nâng vai" },
+  delt_f: { n: "Vai trước & vai giữa", e: "Anterior / lateral deltoid", f: "Nâng tay ra trước và ra ngang; hỗ trợ mọi động tác đẩy.", s: "Ngực trên, cơ tam đầu" },
+  delt_r: { n: "Vai sau", e: "Posterior deltoid", f: "Kéo tay ra sau, dang ngang ngược; giữ vai không bị cuộn ra trước.", s: "Cơ trám, cơ dưới gai" },
+  chest: { n: "Cơ ngực lớn", e: "Pectoralis major", f: "Đẩy, khép và xoay trong cánh tay.", s: "Vai trước, tam đầu, cơ răng" },
+  serratus: { n: "Cơ răng trước", e: "Serratus anterior", f: "Giữ xương bả vai áp vào lồng ngực khi đẩy; hỗ trợ nâng tay qua đầu.", s: "Cơ liên sườn, cơ chéo bụng" },
+  abs: { n: "Cơ thẳng bụng", e: "Rectus abdominis", f: "Gập thân và giữ ổn định cột sống khi chống đẩy, plank.", s: "Cơ chéo, cơ ngang bụng" },
+  obl: { n: "Cơ chéo bụng", e: "Obliques", f: "Xoay, nghiêng thân và chống xoay.", s: "Cơ ngang bụng, cơ vuông thắt lưng" },
+  biceps: { n: "Cơ nhị đầu", e: "Biceps brachii", f: "Gập khuỷu tay và xoay ngửa cẳng tay.", s: "Cơ cánh tay, cơ cánh tay quay" },
+  fore_f: { n: "Cơ cẳng tay (gập)", e: "Forearm flexors", f: "Gập cổ tay và nắm tay.", s: "Cơ cánh tay quay" },
+  hipflex: { n: "Cơ gập hông", e: "Iliopsoas & TFL", f: "Nâng đùi lên và gập hông.", s: "Cơ thẳng đùi, cơ may" },
+  quads: { n: "Cơ đùi trước", e: "Quadriceps", f: "Duỗi gối; chịu lực chính khi squat và bước lên.", s: "Cơ mông, cơ khép" },
+  adduct: { n: "Cơ khép đùi", e: "Adductors", f: "Khép đùi vào trong và giữ ổn định gối khi squat.", s: "Cơ lược, cơ thon" },
+  shin: { n: "Cơ cẳng chân trước", e: "Tibialis anterior", f: "Nâng mũi bàn chân và kiểm soát bàn chân khi tiếp đất.", s: "Cơ duỗi các ngón" },
+  rotator: { n: "Cơ chóp xoay", e: "Infraspinatus & teres", f: "Xoay ngoài và ổn định khớp vai.", s: "Cơ trên gai, cơ dưới vai" },
+  rhomb: { n: "Cơ trám", e: "Rhomboids", f: "Kéo hai xương bả vai về phía cột sống; nền tảng của vai thẳng.", s: "Cơ thang giữa" },
+  lats: { n: "Cơ xô", e: "Latissimus dorsi", f: "Kéo tay xuống và về sau; tạo bề rộng của lưng.", s: "Cơ tròn lớn, nhị đầu" },
+  erector: { n: "Cơ dựng sống", e: "Erector spinae", f: "Duỗi và giữ ổn định cột sống.", s: "Cơ đa đầu, cơ vuông thắt lưng" },
+  triceps: { n: "Cơ tam đầu", e: "Triceps brachii", f: "Duỗi khuỷu tay; cơ chính khi chống đẩy.", s: "Cơ khuỷu" },
+  fore_b: { n: "Cơ cẳng tay (duỗi)", e: "Forearm extensors", f: "Duỗi cổ tay, giữ cổ tay ổn định.", s: "Cơ ngửa" },
+  glutes: { n: "Cơ mông", e: "Gluteus maximus", f: "Duỗi hông, đứng dậy, bước và nhảy.", s: "Cơ mông nhỡ, cơ đùi sau" },
+  hams: { n: "Cơ đùi sau", e: "Hamstrings", f: "Gập gối và duỗi hông.", s: "Cơ mông, bắp chân" },
+  calves: { n: "Bắp chân", e: "Gastrocnemius & soleus", f: "Nhón gót, đẩy người khi đi bộ và chạy.", s: "Cơ gan chân" }
+};
+const BI = {
+  skull: { n: "Xương sọ & hàm", e: "Cranium & mandible", f: "Bảo vệ não; điểm bám của các cơ cổ.", rel: ["neck", "trap"] },
+  spine: { n: "Cột sống", e: "Vertebral column", f: "Trục nâng đỡ cơ thể, bảo vệ tủy sống; có ba đường cong tự nhiên ở cổ, ngực và thắt lưng.", rel: ["erector", "trap", "abs"] },
+  clavicle: { n: "Xương đòn", e: "Clavicle", f: "Nối xương ức với vai, giữ khớp vai cách xa thân.", rel: ["delt_f", "chest", "trap"] },
+  ribs: { n: "Lồng ngực", e: "Ribs & sternum", f: "Xương sườn và xương ức bảo vệ tim phổi.", rel: ["chest", "serratus", "obl"] },
+  scapula: { n: "Xương bả vai", e: "Scapula", f: "Nền của khớp vai; vị trí của nó quyết định tư thế vai.", rel: ["rhomb", "trap", "rotator", "lats"] },
+  humerus: { n: "Xương cánh tay", e: "Humerus", f: "Xương dài của cánh tay, bám bởi cơ vai, nhị đầu và tam đầu.", rel: ["biceps", "triceps", "delt_f", "delt_r"] },
+  forearm: { n: "Xương cẳng tay", e: "Radius & ulna", f: "Hai xương giúp xoay ngửa/sấp cẳng tay và cử động cổ tay.", rel: ["fore_f", "fore_b"] },
+  pelvis: { n: "Khung chậu", e: "Pelvis", f: "Nối cột sống với chân; điểm bám của cơ mông, cơ bụng và cơ gập hông.", rel: ["glutes", "hipflex", "abs"] },
+  femur: { n: "Xương đùi", e: "Femur", f: "Xương dài và chắc nhất cơ thể.", rel: ["quads", "hams", "adduct", "glutes"] },
+  patella: { n: "Xương bánh chè", e: "Patella", f: "Tăng đòn bẩy cho cơ đùi trước khi duỗi gối.", rel: ["quads"] },
+  shin_b: { n: "Xương cẳng chân", e: "Tibia & fibula", f: "Chịu trọng lượng cơ thể và là điểm bám của cơ cẳng chân.", rel: ["shin", "calves"] },
+  hand: { n: "Xương bàn tay", e: "Carpals, metacarpals, phalanges", f: "Gồm 27 xương cho phép cầm nắm tinh tế.", rel: ["fore_f", "fore_b"] },
+  foot: { n: "Xương bàn chân", e: "Tarsals, metatarsals, phalanges", f: "Tạo vòm chân, hấp thu lực khi tiếp đất.", rel: ["calves", "shin"] }
+};
+const ARM_F = "M96 148Q88 146 80 154Q74 176 72 200L84 202Q92 182 98 160Z";
+const FORE = "M70 208Q60 250 56 290L68 292Q80 250 86 210Z";
+const FR = { m: [
+  ["serratus", "M107 144Q114 148 118 154L118 178Q110 174 106 166Z"],
+  ["obl", "M118 168Q108 180 108 200Q108 230 118 258L129 258L129 168Z"],
+  ["neck", "M133 60Q141 70 148 92L141 94Q134 76 129 64Z"],
+  ["trap", "M141 80L112 95L120 101L144 91Z"],
+  ["chest", "M148 101L118 105Q106 116 108 136Q112 156 130 162Q146 160 148 150Z"],
+  ["delt_f", "M112 96Q92 96 86 120Q84 135 92 146L104 138Q106 118 118 106Z"],
+  ["abs", "M131 166h17v21h-17zM131 190h17v22h-17zM131 215h17v22h-17zM132 240h16v20h-16z"],
+  ["biceps", ARM_F], ["fore_f", FORE],
+  ["hipflex", "M112 262Q120 258 129 262L140 296Q128 292 120 282Z"],
+  ["quads", "M110 292Q104 330 112 372Q116 395 122 408L136 408Q140 380 138 340Q136 312 132 292Z"],
+  ["adduct", "M133 294L148 290L148 330Q142 350 140 378Q137 340 133 294Z"],
+  ["shin", "M120 430Q116 480 124 560L134 562Q142 490 140 432Z"]
+], b: [
+  ["clavicle", "M148 96Q130 92 110 98L112 104Q130 100 148 103Z"],
+  ["ribs", Array.from({ length: 7 }, (_, i) => `M147 ${112 + i * 9}Q122 ${104 + i * 9} 110 ${114 + i * 9}`).join(""), "l", 3],
+  ["ribs", "M146 102L154 102L153 150L150 158L147 150Z", "c"],
+  ["patella", "M124 418a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"]
+] };
+const BK = { m: [
+  ["lats", "M124 146Q108 152 108 180Q110 216 130 252L148 262L148 166L138 160Q130 156 124 146Z"],
+  ["trap", "M150 60L136 68Q130 84 110 96L120 112L150 120Z"],
+  ["rhomb", "M148 124L126 118Q127 138 137 156L148 162Z"],
+  ["rotator", "M122 112Q106 118 106 142L124 144Q126 130 124 116Z"],
+  ["delt_r", "M112 96Q92 96 86 120Q84 135 92 146L106 136Q108 116 118 108Z"],
+  ["erector", "M148 172L136 180Q134 214 137 250L148 256Z"],
+  ["triceps", ARM_F], ["fore_b", FORE],
+  ["glutes", "M148 258Q122 252 108 270Q104 292 118 306Q136 312 148 300Z"],
+  ["hams", "M110 308Q104 345 112 380Q116 398 122 408L140 408Q144 372 142 330L146 308Q128 316 110 308Z"],
+  ["calves", "M116 424Q106 450 114 488Q118 506 126 520L134 520Q142 490 142 452Q142 436 140 424ZM122 524L136 524L134 560L126 560Z"]
+], b: [["scapula", "M146 112L122 114Q118 134 126 152L136 140Z"]] };
+const COMMON_B = [
+  ["skull", "M150 12Q172 12 172 38Q172 52 162 60L162 66L138 66L138 60Q128 52 128 38Q128 12 150 12Z", "ca"],
+  ["spine", Array.from({ length: 24 }, (_, i) => `M145 ${70 + i * 8}h10v6h-10z`).join(""), "c"],
+  ["pelvis", "M108 258Q124 252 150 258Q176 252 192 258L188 288Q172 304 150 298Q128 304 112 288ZM139 272Q150 266 161 272L158 290Q150 295 142 290Z", "c"],
+  ["humerus", "M94 116L77 204", "l", 7], ["forearm", "M77 208L64 290M81 208L69 290", "l", 4],
+  ["femur", "M127 282L131 408", "l", 9], ["shin_b", "M130 426L130 560M138 430L135 558", "l", 5],
+  ["hand", "M55 294L69 296L70 322Q62 334 54 324Z", "a"], ["foot", "M121 566L139 566L145 594Q131 602 116 594Z", "a"]
+];
+const MIR = "matrix(-1 0 0 1 300 0)";
+function shapeG(cls, id, d, fl = "", w) {
+  const ln = fl.includes("l"), st = ln ? ` style="stroke-width:${w || 6}"` : "";
+  return `<g class="${cls}${ln ? " ln" : ""}${fl.includes("a") ? " al" : ""}" data-id="${id}"><path d="${d}"${st}/>${fl.includes("c") ? "" : `<path d="${d}" transform="${MIR}"${st}/>`}</g>`;
+}
+function mapSVG(view) {
+  const sh = view === "front" ? FR : BK;
+  return `<svg viewBox="0 0 300 620" role="img" aria-label="Bản đồ cơ thể ${view === "front" ? "mặt trước" : "mặt sau"}">` +
+    `<defs><linearGradient id="mus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2573b"/><stop offset="1" stop-color="#a42a1f"/></linearGradient>` +
+    `<radialGradient id="bgm" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#34363f"/><stop offset="1" stop-color="#0c0d10"/></radialGradient></defs>` +
+    `<rect width="300" height="620" rx="18" fill="url(#bgm)"/>` +
+    [...COMMON_B, ...sh.b].map(([id, d, fl, w]) => shapeG("bn", id, d, fl || "", w)).join("") +
+    sh.m.map(([id, d]) => shapeG("bm", id, d)).join("") + `</svg>`;
+}
+const inView = (v, t, id) => { const sh = v === "front" ? FR : BK; return t === "m" ? sh.m.some(x => x[0] === id) : [...COMMON_B, ...sh.b].some(x => x[0] === id); };
+
+/* ---------- điều hướng URL thật (History API + fallback) ---------- */
+const PAGES = ["overall", "survey", "fitness", "posture", "admin"];
+function pageFromUrl() {
+  const p = location.pathname.split("/").filter(Boolean).pop();
+  if (p === "home") return "overall";
+  if (PAGES.includes(p)) return p;
+  const h = (location.hash || "").slice(1);
+  if (h === "home") return "overall";
+  if (PAGES.includes(h)) return h;
+  return "overall";
+}
+function basePrefix() {
+  const parts = location.pathname.split("/").filter(Boolean);
+  if (parts.length && PAGES.includes(parts[parts.length - 1])) parts.pop();
+  return "/" + parts.join("/");
+}
+let page = pageFromUrl();
+let navKeep = false;
+let fitView = "map", mapView = "front", mapLayer = "mb", sel = null, exOpen = null;
+let cur = { mode: "fitness", key: "squat" };
+let todayGoal = {}, todayM = new Set();
+
+function navigateTo(to, replace = false) {
+  if (!PAGES.includes(to)) to = "overall";
+  if (to === "admin" && !isAdminUser) { toast("Chỉ tài khoản Admin mới truy cập được trang này."); to = "overall"; }
+  page = to;
+  if (!navKeep) { fitView = "map"; exOpen = null; }
+  navKeep = false;
+  const pref = basePrefix();
+  const nextUrl = (pref === "/" ? "" : pref) + "/" + to;
+  try {
+    if (replace) history.replaceState({ page: to }, "", nextUrl);
+    else history.pushState({ page: to }, "", nextUrl);
+  } catch (e) { location.hash = to; }
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+function computeToday() {
+  const plan = dailyPlan(todayStr()); todayGoal = {}; todayM = new Set();
+  plan.t.forEach(t => { todayGoal[t.key] = t; (EX[t.key]?.p || []).forEach(m => todayM.add(m)); });
+  return plan;
+}
+
+/* ---------- ENGINE CAMERA AI ---------- */
+const J = { nose: 0, ls: 11, rs: 12, le: 13, re: 14, lw: 15, rw: 16, lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28 };
+const PARTS = { s: "Vai", e: "Khuỷu tay", w: "Khuỷu tay", h: "Hông", k: "Đầu gối", a: "Đầu gối" };
+const partOf = n => n === "nose" ? "Đầu" : PARTS[n.slice(-1)];
+const AI = {
+  squat: { n: ["h", "k", "a"], m: "knee", dir: "low", rest: 160, act: 110, good: 95, min: 350, chk: "squat", gm: "Bạn có thể hạ thấp hơn nếu vẫn giữ được kỹ thuật tốt.", cam: "Đứng chéo hoặc nghiêng 45° so với camera, thấy từ đầu đến chân." },
+  lunge: { n: ["lh", "lk", "la", "rh", "rk", "ra"], both: 1, m: "kneeMin", dir: "low", rest: 155, act: 112, good: 100, min: 350, chk: "lunge", gm: "Hạ gối sau thấp hơn một chút nếu thấy thoải mái.", cam: "Đứng nghiêng ngang camera, thấy cả hai chân." },
+  pushup: { n: ["s", "e", "w", "h", "a"], m: "elbow", dir: "low", rest: 155, act: 100, good: 85, min: 300, chk: "line:a", gm: "Hạ ngực thấp hơn để đủ biên độ.", cam: "Đặt camera ngang sàn, quay nghiêng người để thấy vai, khuỷu tay, hông và chân." },
+  knee_pushup: { n: ["s", "e", "w", "h", "k"], m: "elbow", dir: "low", rest: 150, act: 105, good: 90, min: 300, chk: "line:k", gm: "Hạ ngực thấp hơn một chút.", cam: "Đặt camera ngang sàn, quay nghiêng người." },
+  incline_pushup: { n: ["s", "e", "w", "h"], m: "elbow", dir: "low", rest: 150, act: 100, good: 88, min: 300, chk: "none", gm: "Hạ ngực gần bục hơn.", cam: "Quay nghiêng người so với camera, thấy tay và thân." },
+  plank: { n: ["s", "h", "a"], m: "hold", chk: "line:a", cam: "Đặt camera ngang sàn, quay nghiêng người để thấy vai, hông và mắt cá chân." },
+  jumping_jack: { n: ["ls", "rs", "lw", "rw", "lh", "rh", "la", "ra"], both: 1, m: "jj", dir: "high", rest: -.25, act: .15, min: 150, chk: "none", cam: "Đứng chính diện, thấy toàn thân và hai tay." },
+  band_row: { n: ["s", "e", "w", "h"], m: "elbow", dir: "low", rest: 150, act: 90, good: 75, min: 250, chk: "swing", gm: "Kéo khuỷu tay ra sau xa hơn và ép bả vai.", cam: "Đứng nghiêng ngang camera, thấy tay và thân." },
+  band_pull_apart: { n: ["ls", "rs", "lw", "rw"], both: 1, m: "spread", dir: "high", rest: 1.4, act: 2.1, min: 250, chk: "none", cam: "Đứng chính diện, thấy hai tay và hai vai." },
+  band_biceps_curl: { n: ["s", "e", "w", "h"], m: "elbow", dir: "low", rest: 145, act: 70, good: 55, min: 300, chk: "curl", gm: "Cuốn tay cao hơn để co cơ đầy đủ.", cam: "Đứng nghiêng ngang camera, thấy tay và thân." },
+  hammer_curl: { n: ["s", "e", "w", "h"], m: "elbow", dir: "low", rest: 145, act: 75, good: 60, min: 300, chk: "curl", gm: "Cuốn tay cao hơn để co cơ đầy đủ.", cam: "Đứng nghiêng ngang camera, thấy tay và thân." },
+  band_face_pull: { n: ["s", "e", "w"], m: "elbow", dir: "low", rest: 150, act: 100, min: 250, chk: "none", cam: "Đứng nghiêng ngang camera, thấy vai, khuỷu tay và cổ tay." },
+  glute_bridge: { n: ["s", "h", "k"], m: "hipang", dir: "high", rest: 135, act: 165, good: 170, min: 350, chk: "none", gm: "Đẩy hông cao hơn và siết mông ở đỉnh.", cam: "Nằm nghiêng ngang camera, thấy vai, hông và đầu gối." },
+  lateral_raise: { n: ["s", "e", "w", "h"], m: "lat", dir: "high", rest: -.55, act: -.1, min: 250, chk: "swing", cam: "Đứng chính diện hoặc chéo, thấy cả tay và thân." }
+};
+const PC = Object.fromEntries(Object.keys(POSTURES).map(k => [k, { n: ["nose", "ls", "rs"], both: 1, m: "hold", chk: "posture", cam: "Ngồi hoặc đứng thẳng, chính diện camera, thấy đầu và hai vai." }]));
+const cfgOf = () => (cur.mode === "posture" ? PC : AI)[cur.key];
+const itemOf = () => cur.mode === "posture" ? POSTURES[cur.key] : EX[cur.key];
+
+let poseLandmarker = null, poseLoading = false, cameraStream = null, animId = null, isDetecting = false, lastVideoTime = -1;
+let SM = [], AR = 16 / 9, side = "l", visSince = 0, calibrated = false, base = {}, phase = "rest", actAt = 0, best = 0, lastCount = 0, lastT = 0;
+let S = { count: 0, hold: 0, goalDone: false }, paused = false, soundOn = true, statusKey = "OFF", feedbackText = "Bật camera và đứng cách 1.5–2 m để hiện rõ tay, thân và chân.";
+let fb = { m: "", p: 0, t: 0 }, lastWarnBeep = 0, lastPersistAt = 0, lastPersisted = 0, lastFormAt = 0, manualTimer = null, audioCtx = null;
+
+const P = n => SM[J[n]];
+const vis = n => (P(n)?.v || 0) >= .55;
+const Sd = k => P(side + k);
+const dist = (a, b) => Math.hypot((a.x - b.x) * AR, a.y - b.y);
+function ang(a, b, c) {
+  const ax = (a.x - b.x) * AR, ay = a.y - b.y, cx = (c.x - b.x) * AR, cy = c.y - b.y, m = Math.hypot(ax, ay) * Math.hypot(cx, cy);
+  return m ? Math.acos(Math.max(-1, Math.min(1, (ax * cx + ay * cy) / m))) * 180 / Math.PI : 180;
+}
+function smoothFrame(raw) {
+  if (!SM.length) SM = raw.map(p => ({ x: p.x, y: p.y, v: p.visibility ?? 1 }));
+  else raw.forEach((p, i) => { const s = SM[i]; s.x += (p.x - s.x) * .45; s.y += (p.y - s.y) * .45; s.v += ((p.visibility ?? 1) - s.v) * .5; });
+}
+function pickSide() { const sc = p => ["s", "e", "w", "h", "k", "a"].reduce((t, k) => t + (P(p + k)?.v || 0), 0); side = sc("l") >= sc("r") ? "l" : "r"; }
+function leanDeg() { const s = Sd("s"), h = Sd("h"); return Math.atan2(Math.abs(s.x - h.x) * AR, Math.abs(h.y - s.y)) * 180 / Math.PI; }
+function metricVal(c) {
+  switch (c.m) {
+    case "knee": return ang(Sd("h"), Sd("k"), Sd("a"));
+    case "kneeMin": return Math.min(ang(P("lh"), P("lk"), P("la")), ang(P("rh"), P("rk"), P("ra")));
+    case "elbow": return ang(Sd("s"), Sd("e"), Sd("w"));
+    case "hipang": return ang(Sd("s"), Sd("h"), Sd("k"));
+    case "spread": return dist(P("lw"), P("rw")) / Math.max(.05, dist(P("ls"), P("rs")));
+    case "lat": return (Sd("s").y - Sd("w").y) / Math.max(.05, dist(Sd("s"), Sd("h")));
+    case "jj": {
+      const shY = (P("ls").y + P("rs").y) / 2, wrY = (P("lw").y + P("rw").y) / 2, t = Math.max(.05, Math.abs((P("lh").y + P("rh").y) / 2 - shY));
+      return dist(P("la"), P("ra")) / Math.max(.05, dist(P("lh"), P("rh"))) > 1.5 ? (shY - wrY) / t : -1;
+    }
+  }
+  return 0;
+}
+const CHK = {
+  none: () => [],
+  squat(v) {
+    const o = [];
+    if (v < 150 && vis(side + "s") && leanDeg() > 62) o.push({ p: "Thân người", t: "Ngực đang gập quá nhiều, hãy ngẩng ngực và giữ lưng tự nhiên.", pr: 2 });
+    if (v < 140 && ["lk", "rk", "la", "ra"].every(vis)) { const kd = dist(P("lk"), P("rk")), ad = dist(P("la"), P("ra")); if (ad > .08 && kd < ad * .75) o.push({ p: "Đầu gối", t: "Đầu gối đang đổ vào trong, hãy đẩy gối theo hướng ngón chân.", pr: 3 }); }
+    if (v < 150 && ["ls", "rs", "lh", "rh"].every(vis) && dist(P("ls"), P("rs")) > .1 && Math.abs(P("lh").y - P("rh").y) > .045) o.push({ p: "Hông", t: "Trọng lượng đang dồn lệch một bên, hãy dàn đều hai chân.", pr: 2 });
+    return o;
+  },
+  lunge(v) { return v < 150 && vis(side + "s") && vis(side + "h") && leanDeg() > 35 ? [{ p: "Thân người", t: "Giữ thân người thẳng đứng hơn khi hạ xuống.", pr: 2 }] : []; },
+  line(v, c) {
+    const end = c.chk.split(":")[1], o = [], s = Sd("s"), e = Sd(end), h = Sd("h");
+    const dx = Math.abs(e.x - s.x) * AR, dy = Math.abs(e.y - s.y);
+    if (dx < dy * 1.6) return [{ p: "Thân người", t: "Hãy quay nghiêng người so với camera và vào tư thế chống để AI nhìn rõ.", pr: 1, block: 1 }];
+    const L = Math.hypot(dx, dy), lineY = s.y + (e.y - s.y) * ((h.x - s.x) / ((e.x - s.x) || 1)), off = (h.y - lineY) / L;
+    if (off > .07) o.push({ p: "Hông", t: "Hông đang võng, hãy siết bụng và nâng hông lên.", pr: 3 });
+    else if (off < -.07) o.push({ p: "Hông", t: "Hông đang nhô cao, hạ hông nhẹ xuống để thân thẳng hơn.", pr: 3 });
+    return o;
+  },
+  swing() { return base.lean != null && Math.abs(leanDeg() - base.lean) > 14 ? [{ p: "Thân người", t: "Đừng đung đưa thân người, hãy siết bụng và giữ thân cố định.", pr: 2 }] : []; },
+  curl(v, c) {
+    const o = CHK.swing(v, c), el = Sd("e"), h = Sd("h");
+    if (Math.abs(el.x - h.x) * AR > .55 * dist(Sd("s"), h)) o.push({ p: "Khuỷu tay", t: "Giữ khuỷu tay sát thân người.", pr: 2 });
+    return o;
+  },
+  posture() {
+    const sx = (P("ls").x + P("rs").x) / 2, sw = Math.max(.05, Math.abs(P("ls").x - P("rs").x)), o = [];
+    if (Math.abs(P("nose").x - sx) > sw * .45) o.push({ p: "Đầu", t: "Đầu đang lệch khỏi trục hai vai, hãy đưa đầu về giữa.", pr: 2 });
+    if (Math.abs(P("ls").y - P("rs").y) > sw * .18) o.push({ p: "Vai", t: "Hai vai đang lệch độ cao, hãy hạ vai bên cao xuống.", pr: 2 });
+    return o;
+  }
+};
+const runChk = (v, c) => { const f = CHK[c.chk.split(":")[0]]; return f ? f(v, c) : []; };
+
+function say(m, pr = 1) {
+  const n = performance.now();
+  if (m === fb.m) { fb.t = n; return; }
+  if (n - fb.t < 2200 && pr < fb.p) return;
+  fb = { m, p: pr, t: n }; feedbackText = m;
+  if (pr >= 3 && n - lastWarnBeep > 4000) { lastWarnBeep = n; beep(300, .2); }
+  const e = $("#fb"); if (e) e.textContent = m;
+}
+function beep(f = 880, d = .12) {
+  if (!soundOn) return;
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = f; g.gain.value = .07; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d); } catch (e) {}
+}
+const STATUS = { OFF: "CAMERA TẮT", WAITING: "ĐANG TÌM CƠ THỂ", CALIBRATING: "ĐANG CĂN CHỈNH", READY: "SẴN SÀNG", EXERCISING: "ĐANG TẬP", WARN: "CẦN SỬA FORM", PAUSED: "TẠM DỪNG", COMPLETED: "HOÀN THÀNH", MANUAL: "CHƯA HỖ TRỢ ĐẾM AI" };
+function setStatus(k) {
+  statusKey = k; const t = $("#camStatus"), d = $("#camDot");
+  if (t) t.textContent = STATUS[k]; if (d) d.style.background = k === "OFF" ? "#ff4757" : k === "WARN" ? "#ffb454" : "#d8f61d";
+}
+const liveVal = () => itemOf()?.u === "sec" ? Math.floor(S.hold) : S.count;
+function updateCounter() {
+  const it = itemOf(); if (!it) return;
+  const n = $("#cNum"), l = $("#cLbl"), s = $("#cSub"), f = $("#fb"), sec = it.u === "sec";
+  const saved = Math.max(progVal(todayStr(), cur.key), liveVal());
+  if (n) n.textContent = liveVal() + (sec ? "s" : "");
+  if (l) l.textContent = sec ? "Thời gian giữ (phiên này)" : "Số reps (phiên này)";
+  if (s) s.textContent = "Đã lưu hôm nay: " + saved + (sec ? "s" : " reps") + (todayGoal[cur.key] ? " / mục tiêu " + todayGoal[cur.key].goal : "");
+  if (f) f.textContent = feedbackText;
+}
+function renderForm(issues, c) {
+  const el = $("#formBox"); if (!el) return;
+  const n = performance.now(); if (n - lastFormAt < 250) return; lastFormAt = n;
+  if (!issues || !c) { el.innerHTML = '<p class="muted" style="font-size:13px">Chưa nhận diện đủ cơ thể để phân tích form.</p>'; return; }
+  const need = c.both ? c.n : c.n.map(x => side + x), groups = {};
+  need.forEach(x => { const p = partOf(x); (groups[p] = groups[p] || []).push(x); });
+  if (/^(squat|lunge|line|swing|curl)/.test(c.chk) && !groups["Thân người"]) groups["Thân người"] = [side + "s", side + "h"];
+  el.innerHTML = '<table class="ft">' + Object.entries(groups).map(([p, ns]) => {
+    const ok = ns.every(vis), bad = issues.some(i => i.p === p);
+    return `<tr><td>${p}</td><td class="${!ok ? "s-na" : bad ? "s-warn" : "s-ok"}">${!ok ? "Không đủ dữ liệu" : bad ? "Cần điều chỉnh" : "Tốt"}</td></tr>`;
+  }).join("") + "</table>";
+}
+function resetPhase() { phase = "rest"; best = 0; }
+function resetSession() {
+  S = { count: 0, hold: 0, goalDone: false }; resetPhase(); calibrated = false; visSince = 0; lastPersisted = 0; paused = false;
+  clearInterval(manualTimer); manualTimer = null;
+  feedbackText = "Đã đặt lại bộ đếm phiên về 0 (dữ liệu đã lưu trong ngày vẫn giữ nguyên)."; fb = { m: "", p: 0, t: 0 };
+}
+function checkGoal() {
+  const g = todayGoal[cur.key]; if (!g || S.goalDone || Math.max(progVal(todayStr(), cur.key), liveVal()) < g.goal) return;
+  S.goalDone = true; setStatus("COMPLETED"); beep(990, .3); say("Hoàn thành mục tiêu hôm nay cho bài này!", 3);
+}
+function step(v, c, now) {
+  const act = c.dir === "low" ? v < c.act : v > c.act, rest = c.dir === "low" ? v > c.rest : v < c.rest;
+  if (phase === "rest") { if (act) { phase = "act"; actAt = now; best = v; } return; }
+  best = c.dir === "low" ? Math.min(best, v) : Math.max(best, v);
+  if (!rest) return;
+  if (now - actAt >= c.min && now - lastCount >= 500) {
+    S.count++; lastCount = now; beep(); persist();
+    const shallow = c.gm && (c.dir === "low" ? best > c.good : best < c.good);
+    say(shallow ? c.gm : "Hoàn thành rep " + S.count + ". Tốt lắm!", 2); checkGoal();
+  } else say("Động tác quá nhanh, hãy kiểm soát chuyển động.", 1);
+  phase = "rest";
+}
+function analyze(raw, now) {
+  smoothFrame(raw); pickSide();
+  const c = cfgOf(), dt = Math.min(.25, (now - (lastT || now)) / 1000); lastT = now;
+  if (!c) { setStatus("MANUAL"); say("Bài này chưa hỗ trợ nhận diện AI — hãy dùng nút đếm tay hoặc bấm giờ. Camera chỉ giúp bạn xem lại tư thế.", 1); renderForm(null); return; }
+  const need = c.both ? c.n : c.n.map(x => side + x), miss = need.filter(n => !vis(n));
+  if (miss.length) {
+    visSince = 0; resetPhase(); setStatus("WAITING");
+    say("Camera chưa nhìn rõ: " + [...new Set(miss.map(n => partOf(n).toLowerCase()))].join(", ") + ". Hãy lùi ra hoặc đổi góc để thấy rõ.", 1); renderForm(null); return;
+  }
+  if (!visSince) visSince = now;
+  if (now - visSince < 1200) { setStatus("CALIBRATING"); say("Giữ nguyên vị trí, đang căn chỉnh…", 1); renderForm([], c); return; }
+  if (!calibrated) { calibrated = true; base.lean = vis(side + "s") && vis(side + "h") ? leanDeg() : null; beep(660); say("Đã sẵn sàng! Bắt đầu tập.", 1); }
+  if (paused) { setStatus("PAUSED"); return; }
+  const hold = c.m === "hold", v = hold ? 0 : metricVal(c), issues = runChk(v, c);
+  if (hold) { if (!issues.some(i => i.pr >= 2 || i.block)) { S.hold += dt; persist(); checkGoal(); } }
+  else if (!issues.some(i => i.block)) step(v, c, now);
+  if (issues.length) { const top = issues.reduce((a, b) => b.pr > a.pr ? b : a); say(top.t, top.pr + 1); setStatus("WARN"); }
+  else {
+    setStatus(S.goalDone ? "COMPLETED" : (phase === "act" || S.count > 0 || S.hold > 0) ? "EXERCISING" : "READY");
+    if (hold && S.hold > 0) say("Tư thế tốt! Đã giữ " + Math.floor(S.hold) + "s.", 0);
+  }
+  renderForm(issues, c); updateCounter();
+}
+function noBody() {
+  SM = []; visSince = 0; resetPhase(); setStatus("WAITING");
+  say("Chưa thấy cơ thể trong khung hình. Hãy lùi ra xa để thấy rõ cơ thể.", 1); renderForm(null);
+}
+function drawSkeleton(ctx, w, h) {
+  const conn = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+  ctx.lineWidth = Math.max(3, w / 320); ctx.strokeStyle = "#d8f61d";
+  for (const [i, j] of conn) { const a = SM[i], b = SM[j]; if (a && b && a.v > .5 && b.v > .5) { ctx.beginPath(); ctx.moveTo(a.x * w, a.y * h); ctx.lineTo(b.x * w, b.y * h); ctx.stroke(); } }
+  const c = cfgOf(), focus = new Set(c ? (c.both ? c.n : c.n.map(x => side + x)).map(n => J[n]) : []);
+  for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
+    const p = SM[i]; if (!p || p.v <= .5) continue;
+    ctx.fillStyle = focus.has(i) ? "#d8f61d" : "#ffffff"; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, focus.has(i) ? w / 150 : w / 260, 0, 7); ctx.fill();
+  }
+}
+function loop() {
+  if (!isDetecting) return;
+  const v = $("#camVideo"), cv = $("#camCanvas");
+  if (v && cv && v.readyState >= 2 && v.videoWidth) {
+    if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
+    AR = v.videoWidth / v.videoHeight;
+    const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (poseLandmarker && v.currentTime !== lastVideoTime) {
+      lastVideoTime = v.currentTime;
+      let res = null; try { res = poseLandmarker.detectForVideo(v, performance.now()); } catch (e) {}
+      const lm = res?.landmarks?.[0];
+      if (lm?.length) { analyze(lm, performance.now()); drawSkeleton(ctx, cv.width, cv.height); } else noBody();
+    }
+  }
+  animId = requestAnimationFrame(loop);
+}
+async function ensurePose() {
+  if (poseLandmarker || poseLoading) return poseLandmarker;
+  poseLoading = true; feedbackText = "Đang tải mô hình nhận diện chuyển động…"; updateCounter();
+  const base1 = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  try {
+    let vision; try { vision = await import(base1 + "/vision_bundle.mjs"); } catch (e) { vision = await import(base1); }
+    const fileset = await vision.FilesetResolver.forVisionTasks(base1 + "/wasm");
+    const mk = delegate => vision.PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate }, runningMode: "VIDEO", numPoses: 1 });
+    try { poseLandmarker = await mk("GPU"); } catch (e) { poseLandmarker = await mk("CPU"); }
+    feedbackText = "Sẵn sàng nhận diện! Đứng vào khung hình để căn chỉnh."; updateCounter();
+  } catch (err) { feedbackText = "Không tải được mô hình AI (kiểm tra mạng hoặc trình duyệt)."; updateCounter(); }
+  poseLoading = false; return poseLandmarker;
+}
+async function startCamera() {
+  if (isDetecting) return;
+  if (!navigator.mediaDevices?.getUserMedia) return toast("Trình duyệt này không hỗ trợ camera.");
+  try { cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+  catch (err) { return toast(err.name === "NotAllowedError" ? "Bạn chưa cấp quyền camera. Hãy cho phép camera trong cài đặt trình duyệt." : "Không thể mở camera: " + (err.message || "kiểm tra thiết bị")); }
+  const v = $("#camVideo"); if (!v) { stopStream(); return; }
+  cameraStream.getVideoTracks()[0].onended = () => { stopCamera(); toast("Camera đã bị ngắt hoặc mất quyền truy cập."); };
+  v.srcObject = cameraStream; await v.play().catch(() => {});
+  isDetecting = true; SM = []; visSince = 0; calibrated = false; lastT = performance.now(); setStatus("WAITING");
+  await ensurePose(); if (isDetecting) animId = requestAnimationFrame(loop);
+}
+function stopStream() { if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } }
+function stopCamera() {
+  if (isDetecting && liveVal() > 0) persist(true);
+  isDetecting = false; if (animId) { cancelAnimationFrame(animId); animId = null; } stopStream();
+  const v = $("#camVideo"); if (v) v.srcObject = null;
+  const cv = $("#camCanvas"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+  SM = []; setStatus("OFF");
+}
+function stopAll() { stopCamera(); clearInterval(manualTimer); manualTimer = null; }
+
+async function persist(force = false) {
+  const it = itemOf(), v = liveVal(), now = Date.now(), td = todayStr();
+  if (!it || (!force && (v <= lastPersisted || now - lastPersistAt < 1200))) return;
+  lastPersistAt = now; lastPersisted = Math.max(lastPersisted, v);
+  await saveRecord({ id: `prog_${td}_${cur.key}`, kind: "daily_progress", mode: cur.mode, exerciseKey: cur.key, exerciseName: it.n, unit: it.u, value: Math.max(v, progVal(td, cur.key)), date: td, updatedAt: now }, true);
+  const tb = $("#targetsBox"); if (tb) tb.innerHTML = targetsInner();
+}
+function snapshot(maxW = 720, q = .72) {
+  const v = $("#camVideo"), ov = $("#camCanvas"); if (!v || v.readyState < 2 || !v.videoWidth) return "";
+  const sc = v.videoWidth > maxW ? maxW / v.videoWidth : 1, w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc);
+  const o = document.createElement("canvas"); o.width = w; o.height = h; const x = o.getContext("2d");
+  x.translate(w, 0); x.scale(-1, 1); x.drawImage(v, 0, 0, w, h); if (ov.width) x.drawImage(ov, 0, 0, w, h);
+  return o.toDataURL("image/jpeg", q);
+}
+async function saveSession() {
+  const it = itemOf(), value = liveVal();
+  if (value <= 0) return toast("Chưa có số reps hoặc giây nào để lưu.");
+  await persist(true);
+  const img = snapshot(), td = todayStr(), tm = nowTimeStr(), unit = it.u;
+  await saveRecord({ id: uid(), kind: "session", mode: cur.mode, exerciseKey: cur.key, exerciseName: it.n, value, unit, feedback: feedbackText, snapshot: img, date: td, time: tm, createdAt: Date.now() }, true);
+  sendMail({
+    subject: `🏋️ [LEVEL UP] Hoàn thành ${it.n}: ${value} ${unit}`, title: `BÁO CÁO ${cur.mode === "posture" ? "TƯ THẾ AI" : "VẬN ĐỘNG AI"}`,
+    message: `<b>Tài khoản:</b> ${esc(currentUser?.email || LEGACY_SPACE)}<br><b>Bài tập:</b> ${esc(it.n)}<br><b>Kết quả:</b> <span style="color:#d8f61d;font-size:18px;font-weight:bold;">${value} ${esc(unit)}</span><br><b>Nhận xét AI:</b> ${esc(feedbackText)}<br><b>Thời gian:</b> ${tm} · ${td}`,
+    imageDataUrl: img
+  });
+  toast("Đã lưu phiên & gửi báo cáo vào Gmail!");
+}
+
+/* ---------- ĐĂNG NHẬP GOOGLE & QUẢN LÝ HỒ SƠ ---------- */
+function renderAuthBox() {
+  const box = $("#authArea"); if (!box) return;
+  if (!currentUser) {
+    box.innerHTML = `<button type="button" class="volt mini" data-act="loginGoogle">Đăng nhập Gmail</button>`;
+    return;
+  }
+  box.innerHTML = `<div class="upill"><img src="${esc(currentUser.photoURL || "")}" alt=""><span><b>${esc(currentUser.displayName || "User")}</b>${isAdminUser ? ' <span style="color:var(--volt)">[ADMIN]</span>' : ""}</span><button type="button" class="ghost mini" style="padding:4px 9px" data-act="logout">Thoát</button></div>`;
+}
+
+async function syncUserDoc(user) {
+  if (!db || !user) return;
+  const uRef = doc(db, "users", user.uid);
+  const snap = await getDoc(uRef);
+  const baseInfo = {
+    uid: user.uid,
+    email: user.email || "",
+    name: user.displayName || user.email || "Người dùng",
+    photoURL: user.photoURL || "",
+    lastLoginAt: Date.now()
+  };
+  if (!snap.exists()) {
+    await setDoc(uRef, { ...baseInfo, createdAt: Date.now(), surveyStatus: "pending", surveyAnswers: {}, planDsl: "" });
+  } else {
+    await setDoc(uRef, baseInfo, { merge: true });
+  }
+}
+
+function attachUserListeners(space) {
+  if (userUnsub) { userUnsub(); userUnsub = null; }
+  if (adminUsersUnsub) { adminUsersUnsub(); adminUsersUnsub = null; }
+  if (!db) return;
+
+  setDb("Đang kết nối Firestore…");
+  let lastSig = "";
+  const col = recordsColFor(space);
+  const unsubRec = onSnapshot(query(col, where("kind", "in", KINDS)), snap => {
+    const items = []; snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+    const sig = items.length + ":" + items.reduce((m, r) => Math.max(m, r.updatedAt || r.createdAt || 0), 0);
+    rebuild(items); setDb("Đã đồng bộ (" + items.length + ")");
+    if (sig !== lastSig) { lastSig = sig; if (page === "overall") refreshHome(); }
+  }, () => setDb("Đang dùng cache cục bộ"));
+
+  let unsubProf = () => {};
+  if (currentUser) {
+    unsubProf = onSnapshot(doc(db, "users", currentUser.uid), snap => {
+      userProfile = snap.exists() ? snap.data() : null;
+      render();
+    });
+  } else {
+    userProfile = null;
+  }
+
+  userUnsub = () => { unsubRec(); unsubProf(); };
+
+  // Nếu là Admin, lắng nghe toàn bộ danh sách users để nhận câu trả lời và gán mã DSL
+  if (isAdminUser) {
+    adminUsersUnsub = onSnapshot(collection(db, "users"), snap => {
+      const arr = [];
+      snap.forEach(d => arr.push({ uid: d.id, ...d.data() }));
+      arr.sort((a, b) => (b.surveySubmittedAt || b.lastLoginAt || 0) - (a.surveySubmittedAt || a.lastLoginAt || 0));
+      adminUsersList = arr;
+      if (!selectedAdminUid && arr.length) selectedAdminUid = arr[0].uid;
+      if (page === "admin") render();
+    });
+  }
+}
+
+if (auth) {
+  onAuthStateChanged(auth, async user => {
+    currentUser = user;
+    isAdminUser = !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
+    $("#navAdmin")?.classList.toggle("hidden", !isAdminUser);
+    renderAuthBox();
+    if (user) {
+      await syncUserDoc(user);
+      attachUserListeners(user.uid);
+      if (!isAdminUser && page === "overall") {
+        // Nếu người dùng mới chưa gửi khảo sát, nhắc nhẹ hoặc dẫn sang khảo sát
+      }
+    } else {
+      isAdminUser = false;
+      $("#navAdmin")?.classList.add("hidden");
+      attachUserListeners(LEGACY_SPACE);
+    }
+    render();
+  });
+}
+
+// Lắng nghe bộ câu hỏi tùy chỉnh của Admin
+if (db) {
+  adminQuestionsUnsub = onSnapshot(doc(db, "system_config", "survey_questions"), snap => {
+    customQuestions = snap.exists() && Array.isArray(snap.data().items) ? snap.data().items : [];
+    if (page === "survey" || page === "admin") render();
+  });
+}
+
+/* ---------- GIAO DIỆN CHUNG ---------- */
+const pageHead = (k, t, tag) => `<div class="topline"><div><div class="eyebrow">${esc(k)}</div><h1 class="pt">${esc(t)}</h1></div>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`;
+const unitTxt = u => u === "sec" ? "s" : " reps";
+
+function targetsInner() {
+  const td = todayStr(), plan = dailyPlan(td);
+  if (plan.rest) return '<p class="muted">Hôm nay là ngày nghỉ phục hồi theo lịch. Bạn vẫn có thể tập nhẹ hoặc kiểm tra tư thế.</p>';
+  return '<div class="tgrid">' + plan.t.map(t => {
+    const dv = progVal(td, t.key), pct = Math.min(100, Math.round(dv / Math.max(1, t.goal) * 100));
+    return `<div class="titem ${pct >= 100 ? "done" : ""}" data-act="goEx" data-k="${t.key}"><div class="ttop"><span>${esc(t.name)}</span><span>${dv}/${t.goal}${unitTxt(t.unit)}</span></div><div class="tsub">${esc(t.note)}</div><div class="mbar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("") + "</div>";
+}
+function statsHTML() {
+  const td = todayStr(), plan = dailyPlan(td), done = plan.t.filter(t => progVal(td, t.key) >= t.goal).length, pct = plan.t.length ? Math.round(done / plan.t.length * 100) : 0;
+  return `<div class="stats"><div class="stat"><b>${plan.rest ? "NGHỈ" : done + "/" + plan.t.length}</b><span>Mục tiêu tập hôm nay${plan.rest ? "" : " (" + pct + "%)"}</span></div>` +
+    `<div class="stat"><b>NGÀY ${journeyDay(td)}</b><span>Ngày thực hiện (từ ${esc(startDate())})</span></div><div class="stat"><b>${streak()} NGÀY</b><span>Chuỗi ngày có tập luyện</span></div></div><div class="progress"><i style="width:${pct}%"></i></div>`;
+}
+const logHTML = () => data.sessions.length ? data.sessions.slice(0, 6).map(s => `<div class="log"><div><b>${esc(s.exerciseName)}</b><br><small>${esc(s.date)} · ${esc(s.time || "")}</small></div><span class="badge ${s.mode === "posture" ? "p" : ""}">${esc(s.value)} ${esc(s.unit)}</span></div>`).join("") : '<p class="muted">Chưa có phiên tập nào được lưu.</p>';
+function refreshHome() { const a = $("#homeStats"), b = $("#homeLog"), c = $("#targetsBox"); if (a) a.innerHTML = statsHTML(); if (b) b.innerHTML = logHTML(); if (c) c.innerHTML = targetsInner(); }
+
+/* ---------- HIỂN THỊ LỊCH 7 NGÀY TRONG 1 TUẦN (HẾT LẠI TIẾP) ---------- */
+function renderWeeklyScheduleBox() {
+  const customDays = userDslDays();
+  const hasDsl = customDays.length > 0;
+  const sd = startDate();
+  const baseWeek = Math.floor((journeyDay(todayStr()) - 1) / 7);
+  const curWeek = Math.max(0, baseWeek + weekOffset);
+  const td = todayStr();
+
+  let cards = "";
+  for (let i = 0; i < 7; i++) {
+    const dayIndex = curWeek * 7 + i; // 0-based liên tục: tuần 1 (0..6), tuần 2 (7..13), hết lại tiếp
+    const ds = addDays(sd, dayIndex);
+    const pl = dailyPlan(ds);
+    const items = pl.rest
+      ? ["Nghỉ phục hồi"]
+      : pl.t.map(t => `${t.name}: ${t.goal}${t.unit === "sec" ? "s" : ""}`);
+    cards += `<div class="cd ${ds === td ? "today" : ""} ${pl.rest ? "rest" : ""}">
+      <div>
+        <div class="h"><span>N${dayIndex + 1} · ${esc(pl.dayName)}</span><span>${ds.slice(5)}</span></div>
+        <div class="t">${esc(pl.title)}</div>
+        <div class="l">${items.map(x => "• " + esc(x)).join("<br>")}</div>
+      </div>
+      ${!pl.rest && pl.t[0] ? `<button type="button" class="ghost mini" style="margin-top:8px;width:100%" data-act="goEx" data-k="${esc(pl.t[0].key)}">Vào tập</button>` : ""}
+    </div>`;
+  }
+
+  return `<div class="card">
+    <div class="topline">
+      <div>
+        <div class="eyebrow">Lịch luyện tập 7 ngày / tuần (tự động nối tiếp)</div>
+        <h3 style="margin:4px 0 0">Tuần ${curWeek + 1} (Ngày ${curWeek * 7 + 1} – Ngày ${curWeek * 7 + 7})</h3>
+      </div>
+      <div class="row">
+        <span class="tag ${hasDsl ? "gr" : ""}">${hasDsl ? "Giáo án riêng từ Admin (" + customDays.length + " ngày)" : "Giáo án mẫu mặc định"}</span>
+        <button type="button" class="ghost mini" data-act="prevWeek">← Tuần trước</button>
+        <button type="button" class="ghost mini" data-act="curWeek">Tuần hiện tại</button>
+        <button type="button" class="volt mini" data-act="nextWeek">Tuần sau →</button>
+      </div>
+    </div>
+    ${userProfile?.adminNote ? `<div class="sb" style="margin-bottom:12px"><b>Nhận xét từ Admin</b><p>${esc(userProfile.adminNote)}</p></div>` : ""}
+    <div class="cal">${cards}</div>
+  </div>`;
+}
+
+function renderHome() {
+  const th = data.theme || {}, bg = th.heroBg || DEFAULT_HERO_BG, c1 = th.card1Img || DEFAULT_CARD1, c2 = th.card2Img || DEFAULT_CARD2, plan = dailyPlan(todayStr());
+  const displayTitle = currentUser ? esc(currentUser.displayName || currentUser.email) : "PHẠM NHẬT MINH";
+  const surveyBanner = !currentUser
+    ? `<div class="card" style="border-color:var(--volt)"><div class="topline"><div><div class="eyebrow">Tài khoản cá nhân</div><h3 style="margin:4px 0">Đăng nhập bằng Gmail để gửi khảo sát &amp; nhận giáo án riêng</h3><p class="muted">Sau khi bạn trả lời câu hỏi, Admin sẽ lập trình giáo án riêng và đồng bộ thẳng về tài khoản của bạn.</p></div><button type="button" class="volt" data-act="loginGoogle">Đăng nhập với Google</button></div></div>`
+    : (userProfile?.surveyStatus !== "submitted" && !isAdminUser)
+      ? `<div class="card" style="border-color:var(--volt)"><div class="topline"><div><div class="eyebrow">Bước tiếp theo</div><h3 style="margin:4px 0">Bạn chưa gửi bảng trả lời khảo sát cho Admin</h3><p class="muted">Hoàn thành các câu hỏi để Admin thiết kế lịch tập 7 ngày/tuần phù hợp với bạn.</p></div><button type="button" class="volt" data-nav="survey">Trả lời khảo sát ngay</button></div></div>`
+      : "";
+
+  return `<section class="hero" style="background-image:url('${esc(bg)}')"><div class="hero-tools"><button type="button" class="ghost mini" data-act="pickBg" data-target="heroBg">Đổi ảnh nền</button></div>
+  <div class="hero-in"><p class="hero-k">BUILT FOR ${displayTitle}</p><h1 class="hero-t">LET’S GO</h1>
+  <p class="hero-s">Hệ thống theo dõi tập luyện &amp; tư thế bằng camera AI — cá nhân hóa theo tài khoản Gmail và đồng bộ giáo án từ Admin.</p>
+  <div class="row" style="justify-content:center"><button type="button" class="volt" data-nav="fitness">Mở bản đồ cơ thể &amp; Camera AI</button><button type="button" data-nav="survey">Khảo sát cá nhân</button>${isAdminUser ? `<button type="button" class="ghost" data-nav="admin">Mở bảng Admin DSL</button>` : ""}</div></div>
+  <div class="promo"><div class="pcard"><img src="${esc(c1)}" alt="Tập luyện"><div><b>START WORKOUT</b><div class="row" style="gap:6px"><button type="button" class="volt mini" data-nav="fitness">Tập ngay</button><button type="button" class="ghost mini" style="color:#111215;border-color:#11121544" data-act="pickBg" data-target="card1Img">Ảnh</button></div></div></div>
+  <div class="pcard"><img src="${esc(c2)}" alt="Tư thế"><div><b>POSTURE LAB</b><div class="row" style="gap:6px"><button type="button" class="volt mini" data-nav="posture">Kiểm tra</button><button type="button" class="ghost mini" style="color:#111215;border-color:#11121544" data-act="pickBg" data-target="card2Img">Ảnh</button></div></div></div></div></section>
+  <div class="main">${surveyBanner}<div class="card"><div id="homeStats">${statsHTML()}</div><div class="row" style="margin-top:10px;justify-content:flex-end"><button type="button" class="ghost mini" data-act="setStart">Đổi ngày bắt đầu hành trình</button></div></div>
+  ${renderWeeklyScheduleBox()}
+  <div class="grid"><div class="card"><div class="eyebrow">Hôm nay · ${esc(plan.dayName)}</div><h3 style="margin:6px 0 4px">${esc(plan.title)}${plan.dur !== "—" ? " · " + esc(plan.dur) : ""}</h3><div id="targetsBox">${targetsInner()}</div></div>
+  <div class="card"><div class="eyebrow">Nhật ký gần đây</div><h3 style="margin:6px 0 12px">Phiên tập &amp; tư thế</h3><div id="homeLog">${logHTML()}</div></div></div></div>`;
+}
+
+/* ---------- TRANG KHẢO SÁT NGƯỜI DÙNG (GỬI CÂU TRẢ LỜI CHO ADMIN) ---------- */
+function renderSurveyPage() {
+  if (!currentUser) {
+    return `<div class="main">${pageHead("Khảo sát cá nhân", "Đăng nhập Gmail để bắt đầu", "Yêu cầu tài khoản")}
+    <div class="card"><p style="margin-bottom:14px">Mỗi tài khoản Gmail có hồ sơ câu trả lời và giáo án riêng biệt. Hãy đăng nhập để trả lời câu hỏi và gửi về cho Admin.</p>
+    <button type="button" class="volt" data-act="loginGoogle">Đăng nhập bằng Google (Gmail)</button></div></div>`;
+  }
+  const savedAns = userProfile?.surveyAnswers || {};
+  const qs = allQuestions();
+  const statusTag = userProfile?.surveyStatus === "submitted" ? "Đã gửi cho Admin" : "Chưa gửi";
+
+  const qHtml = qs.map((q, idx) => {
+    const val = savedAns[q.id];
+    if (q.type === "choice") {
+      return `<div class="qbox" data-qid="${esc(q.id)}" data-qtype="choice">
+        <div class="qhead"><b>Câu ${idx + 1}. ${esc(q.title)}</b><span class="tg">Chọn 1</span></div>
+        <div class="opts">${(q.options || []).map(o => `<div class="opt ${val === o ? "on" : ""}" data-act="pickOpt" data-val="${esc(o)}">${esc(o)}</div>`).join("")}</div>
+      </div>`;
+    }
+    if (q.type === "multi") {
+      const arr = Array.isArray(val) ? val : [];
+      return `<div class="qbox" data-qid="${esc(q.id)}" data-qtype="multi">
+        <div class="qhead"><b>Câu ${idx + 1}. ${esc(q.title)}</b><span class="tg">Chọn nhiều</span></div>
+        <div class="opts">${(q.options || []).map(o => `<div class="opt ${arr.includes(o) ? "on" : ""}" data-act="pickOpt" data-val="${esc(o)}">${esc(o)}</div>`).join("")}</div>
+      </div>`;
+    }
+    return `<div class="qbox" data-qid="${esc(q.id)}" data-qtype="text">
+      <div class="qhead"><b>Câu ${idx + 1}. ${esc(q.title)}</b><span class="tg">Tự luận</span></div>
+      <input type="text" class="qinp" value="${esc(typeof val === "string" ? val : "")}" placeholder="${esc(q.placeholder || "Nhập câu trả lời của bạn…")}">
+    </div>`;
+  }).join("");
+
+  return `<div class="main">${pageHead("Khảo sát người dùng", "Trả lời câu hỏi gửi Admin", statusTag)}
+  <div class="card">
+    <p class="muted" style="margin-bottom:14px">Tài khoản đang gửi: <b style="color:var(--tx)">${esc(currentUser.email)}</b>. Sau khi bạn bấm <b>Gửi câu trả lời cho Admin</b>, Admin sẽ đọc câu trả lời và viết giáo án riêng cho tài khoản của bạn.</p>
+    <div id="surveyForm">${qHtml}</div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="volt" data-act="submitSurvey">Gửi câu trả lời cho Admin</button>
+      <button type="button" class="ghost" data-nav="overall">Quay lại Tổng quan</button>
+    </div>
+  </div></div>`;
+}
+
+/* ---------- TRANG ADMIN: TẠO CÂU HỎI + XEM TRẢ LỜI + VIẾT MÃ DSL CHO TỪNG GMAIL ---------- */
+function renderAdminPage() {
+  if (!isAdminUser) {
+    return `<div class="main">${pageHead("Truy cập bị từ chối", "Khu vực dành riêng cho Admin", "403")}
+    <div class="card"><p>Bạn cần đăng nhập bằng tài khoản Gmail Admin để sử dụng chức năng này.</p></div></div>`;
+  }
+  const targetUser = adminUsersList.find(u => u.uid === selectedAdminUid) || adminUsersList[0] || null;
+  if (targetUser && !selectedAdminUid) selectedAdminUid = targetUser.uid;
+
+  const userItems = adminUsersList.length ? adminUsersList.map(u => {
+    const hasPlan = !!(u.planDsl && u.planDsl.trim());
+    const hasSurvey = u.surveyStatus === "submitted";
+    return `<div class="uitem ${targetUser?.uid === u.uid ? "on" : ""}" data-act="adminSelUser" data-uid="${esc(u.uid)}">
+      <div style="font-weight:800;font-size:13px">${esc(u.name || "User")}</div>
+      <div style="font-size:12px;color:var(--cy);word-break:break-all">${esc(u.email || u.uid)}</div>
+      <div class="tags" style="margin-top:6px">
+        <span class="tg ${hasSurvey ? "v" : ""}">${hasSurvey ? "Đã gửi trả lời" : "Chưa khảo sát"}</span>
+        <span class="tg ${hasPlan ? "ai" : ""}">${hasPlan ? "Đã có lịch DSL" : "Chưa có lịch"}</span>
+      </div>
+    </div>`;
+  }).join("") : '<p class="muted">Chưa có người dùng nào đăng nhập.</p>';
+
+  const qs = allQuestions();
+  let answersHtml = '<p class="muted">Người dùng này chưa gửi câu trả lời.</p>';
+  if (targetUser && targetUser.surveyAnswers && Object.keys(targetUser.surveyAnswers).length) {
+    answersHtml = qs.map((q, idx) => {
+      const a = targetUser.surveyAnswers[q.id];
+      const txt = Array.isArray(a) ? a.join(", ") : (a || "—");
+      return `<div class="log" style="align-items:flex-start;flex-direction:column;gap:4px">
+        <small style="color:var(--volt);font-weight:700">Câu ${idx + 1}: ${esc(q.title)}</small>
+        <div>${esc(txt)}</div>
+      </div>`;
+    }).join("");
+  }
+
+  const currentDsl = targetUser?.planDsl || "";
+  const previewDays = parseDslProgram(currentDsl);
+
+  const codeChips = Object.entries(DSL_CODES).map(([code, info]) =>
+    `<span class="codechip" data-act="insertCode" data-code="${esc(code)}">${esc(code)} = ${esc(info.name)}</span>`
+  ).join("");
+
+  const customQList = customQuestions.map((q, idx) =>
+    `<div class="log"><div><b>${esc(q.title)}</b> <small>(${esc(q.type)})</small></div><button type="button" class="danger mini" data-act="delCustomQ" data-idx="${idx}">Xóa</button></div>`
+  ).join("") || '<p class="muted" style="font-size:13px">Chưa có câu hỏi tạo thêm nào.</p>';
+
+  return `<div class="main">${pageHead("Admin Control Center", "Quản lý câu hỏi & lập trình giáo án DSL", esc(currentUser?.email || ""))}
+
+  <div class="card">
+    <div class="eyebrow">1. Tạo thêm câu hỏi gửi tới người dùng</div>
+    <h3 style="margin:4px 0 10px">Bộ câu hỏi khảo sát (${qs.length} câu đang hoạt động)</h3>
+    <div class="grid">
+      <div>
+        <label class="fld">Nội dung câu hỏi mới</label>
+        <input type="text" id="newQTitle" placeholder="VD: Bạn có bị đau cổ tay khi chống đẩy không?">
+        <label class="fld">Loại câu trả lời</label>
+        <select id="newQType">
+          <option value="text">Tự luận ngắn (nhập chữ)</option>
+          <option value="choice">Trắc nghiệm chọn 1</option>
+          <option value="multi">Trắc nghiệm chọn nhiều</option>
+        </select>
+        <label class="fld">Các lựa chọn (cách nhau bằng dấu phẩy, nếu chọn trắc nghiệm)</label>
+        <input type="text" id="newQOpts" placeholder="VD: Không đau, Đau nhẹ, Đau nhiều">
+        <div style="margin-top:12px"><button type="button" class="volt" data-act="addCustomQ">+ Thêm câu hỏi vào form User</button></div>
+      </div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:6px">Câu hỏi Admin đã tạo thêm</div>
+        ${customQList}
+      </div>
+    </div>
+  </div>
+
+  <div class="eyebrow" style="margin:18px 0 8px">2. Nhận câu trả lời &amp; viết mã DSL dán vào tài khoản Gmail của người dùng</div>
+  <div class="adgrid">
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom:8px">Danh sách tài khoản Gmail (${adminUsersList.length})</div>
+      ${userItems}
+    </div>
+    <div>
+      ${targetUser ? `
+      <div class="card">
+        <div class="topline">
+          <div>
+            <div class="eyebrow">Hồ sơ đang chọn</div>
+            <h3 style="margin:2px 0">${esc(targetUser.name || "User")} — <span style="color:var(--cy)">${esc(targetUser.email || targetUser.uid)}</span></h3>
+          </div>
+          <span class="tag">${targetUser.surveyStatus === "submitted" ? "Đã nộp câu trả lời" : "Chưa nộp"}</span>
+        </div>
+        ${answersHtml}
+      </div>
+
+      <div class="card">
+        <div class="topline">
+          <div>
+            <div class="eyebrow">Biên soạn ngôn ngữ lập trình riêng (DSL)</div>
+            <h3 style="margin:2px 0">Gán lịch trực tiếp cho ${esc(targetUser.email || targetUser.uid)}</h3>
+          </div>
+          <button type="button" class="ghost mini" data-act="fillSampleDsl">Chèn mẫu DSL</button>
+        </div>
+        <p class="muted" style="font-size:13px;margin-bottom:8px">Cú pháp: <code>month 1;</code> rồi xuống dòng <code>day 1: 1&amp;2&amp;3</code> (hoặc kèm số reps/giây trong ngoặc: <code>1(25)&amp;5(60)</code>, ngày nghỉ ghi <code>0</code> hoặc <code>blank</code>). Bấm vào mã bên dưới để chèn nhanh:</p>
+        <div class="codehelp">${codeChips}</div>
+        <label class="fld">Đoạn lệnh DSL cho người dùng này</label>
+        <textarea id="adminDslInput" rows="11" placeholder="month 1;&#10;day 1: 1&amp;2&amp;3&#10;day 2: 2&amp;3&amp;4&#10;day 3: 0">${esc(currentDsl)}</textarea>
+        <div class="grid" style="margin-top:8px">
+          <div>
+            <label class="fld">Ngày bắt đầu lịch (YYYY-MM-DD)</label>
+            <input type="text" id="adminStartInput" value="${esc(targetUser.planStartDate || todayStr())}">
+          </div>
+          <div>
+            <label class="fld">Ghi chú của Admin gửi kèm</label>
+            <input type="text" id="adminNoteInput" value="${esc(targetUser.adminNote || "")}" placeholder="VD: Tuần 1 tập nhẹ để làm quen kỹ thuật">
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="volt" data-act="publishDsl">Xuất bản lịch lên web của người dùng này</button>
+          <span class="muted" style="font-size:12px">Biên dịch hiện tại: <b>${previewDays.length} ngày</b> (${Math.ceil(previewDays.length / 7)} tuần)</span>
+        </div>
+      </div>` : '<div class="card"><p class="muted">Chọn một tài khoản bên trái để xem và lập trình lịch.</p></div>'}
+    </div>
+  </div></div>`;
+}
+
+/* ---------- BẢN ĐỒ CƠ THỂ ---------- */
+const nameOf = s => s ? (s.t === "m" ? MI[s.id] : BI[s.id]).n : "";
+function exRow(k) {
+  const e = EX[k], ai = !!AI[k];
+  return `<div class="exrow" data-act="exOpen" data-k="${k}"><div><b>${e.n}</b><small>${e.e}</small></div><div class="tags">${todayGoal[k] ? '<span class="tg v">Giáo án hôm nay</span>' : '<span class="tg">Tham khảo</span>'}<span class="tg">${LV[e.l]}</span><span class="tg ${ai ? "ai" : ""}">${ai ? "Camera AI" : e.u === "sec" ? "Bấm giờ" : "Đếm tay"}</span></div></div>`;
+}
+function panelHTML() {
+  if (exOpen && EX[exOpen]) return exDetail(exOpen);
+  if (!sel) {
+    const plan = computeToday();
+    return `<div class="eyebrow">Bản đồ cơ thể</div><h2 class="pt">Chạm vào một vùng</h2><p class="muted">Chạm vào cơ hoặc xương trên hình để xem chức năng và các bài tập tương ứng. Dùng nút “Mặt sau” để xem lưng và chân sau; “Xương” để xem bộ khung.</p>` +
+      (plan.rest ? '<p class="note">Hôm nay là ngày nghỉ phục hồi.</p>' : `<div class="eyebrow" style="margin-top:14px">Vùng cơ giáo án hôm nay · ${esc(plan.title)}</div><div class="chips">${[...todayM].map(id => `<button type="button" class="chip" data-act="selM" data-id="${id}">${MI[id].n}</button>`).join("")}</div><p class="muted" style="font-size:12px">Các vùng này được tô sáng viền xanh trên hình.</p>`);
+  }
+  if (sel.t === "b") {
+    const b = BI[sel.id];
+    return `<div class="eyebrow">Xương</div><h2 class="pt">${b.n}</h2><small>${b.e}</small><p>${b.f}</p><div class="eyebrow">Cơ liên quan</div><div class="chips">${b.rel.map(id => `<button type="button" class="chip" data-act="selM" data-id="${id}">${MI[id].n}</button>`).join("")}</div>`;
+  }
+  const m = MI[sel.id], list = Object.keys(EX).filter(k => EX[k].p.includes(sel.id)).sort((a, b) => (todayGoal[b] ? 1 : 0) - (todayGoal[a] ? 1 : 0));
+  const lv = [...new Set(list.map(k => LV[EX[k].l]))].join(" · "), q = [...new Set(list.map(k => EX[k].q))].join(", ");
+  return `<div class="eyebrow">${todayM.has(sel.id) ? "Có trong giáo án hôm nay" : "Nhóm cơ"}</div><h2 class="pt">${m.n}</h2><small>${m.e}</small><p>${m.f}</p>
+  <div class="kv"><div><span>Cơ phụ</span>${m.s}</div><div><span>Cấp độ</span>${lv || "—"}</div><div><span>Dụng cụ</span>${q || "—"}</div></div>
+  <div class="eyebrow">Bài tập (${list.length})</div>${list.map(exRow).join("") || '<p class="muted">Chưa có bài tập cho vùng này.</p>'}`;
+}
+function exDetail(k) {
+  const e = EX[k], c = AI[k], tg = todayGoal[k];
+  return `<button type="button" class="ghost mini" data-act="exBack">← Quay lại</button><h2 class="pt" style="margin-top:10px">${e.n}</h2><small>${e.e}</small>
+  <div class="tags" style="margin:8px 0"><span class="tg">${LV[e.l]}</span><span class="tg">${esc(e.q)}</span><span class="tg">${e.u === "sec" ? "Tính theo thời gian" : "Tính theo reps"}</span><span class="tg ${c ? "ai" : ""}">${c ? "Camera AI" : "Không đếm AI"}</span></div>
+  ${tg ? `<p class="note">Giáo án hôm nay: ${tg.goal}${tg.unit === "sec" ? " giây" : " reps"} · ${esc(tg.note)}</p>` : '<p class="muted" style="font-size:13px">Bài tham khảo — không nằm trong giáo án hôm nay.</p>'}
+  <div class="chips">${e.p.map(id => `<button type="button" class="chip" data-act="selM" data-id="${id}">${MI[id].n}</button>`).join("") || '<span class="muted">Toàn thân</span>'}</div>
+  <div class="sb"><b>Cách thực hiện</b><ol>${e.g.split("|").map(x => `<li>${x}</li>`).join("")}</ol></div>
+  <div class="sb"><b>Lỗi thường gặp &amp; cách sửa</b><ul>${e.m.split("|").map(x => { const [a, b] = x.split("~"); return `<li><b>${a}.</b> ${b}.</li>`; }).join("")}</ul></div>
+  <div class="sb"><b>Camera AI</b><p>${c ? `Hỗ trợ ${e.u === "sec" ? "tính thời gian giữ hợp lệ" : "đếm reps"} và sửa form theo thời gian thực. ${c.cam}` : `Bài này chưa hỗ trợ nhận diện AI vì khó xác định chính xác từ camera 2D. Bạn vẫn bật camera để xem lại tư thế và dùng ${e.u === "sec" ? "bấm giờ" : "nút đếm tay"}.`}</p></div>
+  <button type="button" class="volt" data-act="goCam" data-k="${k}">Tập với camera</button>`;
+}
+function refreshMap() {
+  document.querySelectorAll(".bm,.bn").forEach(g => {
+    const isM = g.classList.contains("bm");
+    g.classList.toggle("sel", !!sel && sel.t === (isM ? "m" : "b") && sel.id === g.dataset.id);
+    g.classList.toggle("today", isM && todayM.has(g.dataset.id));
+  });
+  const p = $("#panel"); if (p) p.innerHTML = panelHTML();
+  const h = $("#hname"); if (h) h.textContent = sel ? nameOf(sel) : "Chạm vào một vùng cơ hoặc xương";
+  document.querySelectorAll("[data-act=view]").forEach(b => b.classList.toggle("on", b.dataset.v === mapView));
+  document.querySelectorAll("[data-act=layer]").forEach(b => b.classList.toggle("on", b.dataset.l === mapLayer));
+}
+function setView(v) { mapView = v; const h = $("#mapHost"); if (h) h.innerHTML = mapSVG(v); }
+
+function renderFitnessMap() {
+  const plan = computeToday();
+  return `<div class="main">${pageHead("Workout AI", "Bản đồ cơ thể & bài tập", plan.dayName + " · " + plan.title)}
+  <div class="card"><div class="eyebrow">Mục tiêu hôm nay</div><div id="targetsBox">${targetsInner()}</div></div>
+  <div class="toolbar"><div class="seg"><button type="button" data-act="view" data-v="front">Mặt trước</button><button type="button" data-act="view" data-v="back">Mặt sau</button></div>
+  <div class="seg"><button type="button" data-act="layer" data-l="m">Cơ</button><button type="button" data-act="layer" data-l="b">Xương</button><button type="button" data-act="layer" data-l="mb">Cơ + xương</button></div></div>
+  <div class="mapwrap"><div class="figure"><div id="mapHost" class="L-${mapLayer}">${mapSVG(mapView)}</div><div class="hname" id="hname"></div></div><div class="panel" id="panel"></div></div>
+  <div style="margin-top:16px">${renderWeeklyScheduleBox()}</div></div>`;
+}
+function stageHTML() {
+  const it = itemOf(), c = cfgOf(), sec = it.u === "sec";
+  return `<div class="card stage"><div class="row" style="margin-bottom:12px;gap:8px"><button type="button" class="volt" data-act="startCam">Bật camera</button><button type="button" class="ghost" data-act="pause">Tạm dừng</button><button type="button" class="ghost" data-act="stopCam">Tắt</button><button type="button" class="ghost" data-act="fs">Toàn màn hình</button><button type="button" class="ghost" data-act="reset">Đặt lại</button><button type="button" class="ghost" data-act="sound">Âm thanh: ${soundOn ? "bật" : "tắt"}</button><button type="button" class="ghost" data-act="save">Lưu phiên &amp; gửi Gmail</button></div>
+  ${c ? "" : `<div class="row" style="margin-bottom:12px">${sec ? '<button type="button" class="volt" data-act="timer">Bắt đầu / dừng bấm giờ</button>' : '<button type="button" class="volt" data-act="plus">+1 rep</button><button type="button" class="ghost" data-act="minus">−1</button>'}<small>Bài này chưa hỗ trợ đếm AI — ghi nhận thủ công.</small></div>`}
+  <div class="camwrap" id="camBox"><video id="camVideo" playsinline muted></video><canvas id="camCanvas"></canvas>
+  <div class="ov"><div class="cb"><i id="camDot"></i><span id="camStatus">${STATUS[statusKey]}</span></div><div class="cb">${esc(it.n)}</div></div>
+  <div class="cnt"><b id="cNum">0</b><span id="cLbl"></span><small id="cSub"></small></div></div>
+  <div class="fb" id="fb">${esc(feedbackText)}</div>
+  <div class="tips"><div class="sb"><b>Phân tích form hiện tại</b><div id="formBox"><p class="muted" style="font-size:13px">Bật camera để bắt đầu phân tích.</p></div></div>
+  <div class="sb"><b>Hướng dẫn kỹ thuật</b><ol>${it.g.split("|").map(x => `<li>${x}</li>`).join("")}</ol></div>
+  <div class="sb"><b>Lỗi thường gặp &amp; cách sửa</b><ul>${it.m.split("|").map(x => { const [a, b] = x.split("~"); return `<li><b>${a}.</b> ${b}.</li>`; }).join("")}</ul></div></div>
+  <p class="muted" style="font-size:12px;margin-top:10px">${c ? "Góc đặt camera: " + esc(c.cam) + " " : ""}Ngưỡng góc là thông số khởi tạo cho tham khảo, không phải tiêu chuẩn y tế. Video được xử lý ngay trên thiết bị, không tự động tải lên.</p></div>`;
+}
+function renderFitnessCam() {
+  const it = itemOf(); computeToday();
+  return `<div class="main"><div class="row" style="margin-bottom:10px"><button type="button" class="ghost mini" data-act="camBack">← Bản đồ cơ thể</button></div>${pageHead("Workout AI", it.n, it.e)}${stageHTML()}</div>`;
+}
+function renderPosture() {
+  computeToday(); const td = todayStr();
+  return `<div class="main">${pageHead("Posture Lab AI", "Kiểm tra & giữ tư thế", itemOf().n)}
+  <div class="card"><div class="eyebrow">Mục tiêu mặc định mỗi ngày</div><div class="tgrid">${Object.entries(POSTURES).map(([k, p]) => {
+    const dv = progVal(td, k), pct = Math.min(100, Math.round(dv / p.base * 100));
+    return `<div class="titem ${pct >= 100 ? "done" : ""} ${cur.key === k ? "act" : ""}" data-act="postSel" data-k="${k}"><div class="ttop"><span>${p.n}</span><span>${dv}s / ${p.base}s</span></div><div class="tsub">${p.disp} · ${pct}%</div><div class="mbar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("")}</div></div>${stageHTML()}
+  <p class="muted" style="font-size:12px">Tư thế AI chỉ gợi ý tham khảo, không chẩn đoán gù hay vẹo cột sống. Nếu bạn đau kéo dài, hãy gặp chuyên viên y tế.</p></div>`;
+}
+
+function render() {
+  stopAll();
+  renderAuthBox();
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === page));
+  const root = $("#app"); if (!root) return;
+  if (page === "overall") { computeToday(); root.innerHTML = renderHome(); }
+  else if (page === "survey") { root.innerHTML = renderSurveyPage(); }
+  else if (page === "admin") { root.innerHTML = renderAdminPage(); }
+  else if (page === "fitness") {
+    if (cur.mode !== "fitness") cur = { mode: "fitness", key: "squat" };
+    if (fitView === "cam") { root.innerHTML = renderFitnessCam(); updateCounter(); setStatus("OFF"); }
+    else { root.innerHTML = renderFitnessMap(); refreshMap(); }
+  } else {
+    if (cur.mode !== "posture") { cur = { mode: "posture", key: "chin_tuck" }; resetSession(); }
+    root.innerHTML = renderPosture(); updateCounter(); setStatus("OFF");
+  }
+}
+
+/* ---------- sự kiện ---------- */
+function openExercise(k, cam) {
+  const e = EX[k]; if (!e) return;
+  navKeep = true;
+  if (cam) { cur = { mode: "fitness", key: k }; resetSession(); fitView = "cam"; }
+  else { sel = e.p[0] ? { t: "m", id: e.p[0] } : null; exOpen = k; fitView = "map"; if (sel && !inView(mapView, "m", sel.id)) mapView = inView("front", "m", sel.id) ? "front" : "back"; }
+  if (page !== "fitness") navigateTo("fitness"); else { navKeep = false; render(); }
+}
+function selectMuscle(id) {
+  sel = { t: "m", id }; exOpen = null;
+  if (!inView(mapView, "m", id)) setView(inView("front", "m", id) ? "front" : "back");
+  refreshMap();
+}
+
+document.addEventListener("click", async e => {
+  const nav = e.target.closest("[data-nav]");
+  if (nav) { navigateTo(nav.dataset.nav); return; }
+  const g = e.target.closest(".bm,.bn");
+  if (g && $("#mapHost")?.contains(g)) { sel = { t: g.classList.contains("bm") ? "m" : "b", id: g.dataset.id }; exOpen = null; refreshMap(); return; }
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const a = t.dataset.act, k = t.dataset.k;
+
+  switch (a) {
+    case "enter": $("#intro").classList.add("hide"); try { sessionStorage.setItem("lu_intro", "1"); } catch (x) {} break;
+    case "loginGoogle": {
+      if (!auth) return toast("Chưa khởi tạo Firebase Auth.");
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await signInWithPopup(auth, provider);
+        toast("Đăng nhập thành công!");
+      } catch (err) { toast("Không thể đăng nhập: " + (err.message || "đã hủy")); }
+      break;
+    }
+    case "logout": {
+      if (auth) await signOut(auth);
+      toast("Đã đăng xuất.");
+      navigateTo("overall");
+      break;
+    }
+    case "pickOpt": {
+      const box = t.closest(".qbox"); if (!box) break;
+      if (box.dataset.qtype === "choice") {
+        box.querySelectorAll(".opt").forEach(o => o.classList.remove("on"));
+        t.classList.add("on");
+      } else {
+        t.classList.toggle("on");
+      }
+      break;
+    }
+    case "submitSurvey": {
+      if (!currentUser || !db) return toast("Hãy đăng nhập Gmail trước.");
+      const answers = {};
+      document.querySelectorAll("#surveyForm .qbox").forEach(box => {
+        const qid = box.dataset.qid, qtype = box.dataset.qtype;
+        if (qtype === "choice") {
+          const on = box.querySelector(".opt.on");
+          answers[qid] = on ? on.dataset.val : "";
+        } else if (qtype === "multi") {
+          answers[qid] = [...box.querySelectorAll(".opt.on")].map(o => o.dataset.val);
+        } else {
+          answers[qid] = box.querySelector(".qinp")?.value?.trim() || "";
+        }
+      });
+      await setDoc(doc(db, "users", currentUser.uid), {
+        surveyAnswers: answers,
+        surveyStatus: "submitted",
+        surveySubmittedAt: Date.now()
+      }, { merge: true });
+      sendMail({
+        subject: `📋 [LEVEL UP] Khảo sát mới từ ${currentUser.email}`,
+        title: "HỒ SƠ KHẢO SÁT NGƯỜI DÙNG MỚI",
+        message: `<b>Tài khoản:</b> ${esc(currentUser.displayName)} (${esc(currentUser.email)})<br><b>Số câu trả lời:</b> ${Object.keys(answers).length} câu.<br>Hãy mở tab <b>Admin DSL</b> trên web để xem chi tiết và dán giáo án cho tài khoản này.`
+      });
+      toast("Đã gửi câu trả lời cho Admin! Đang chờ Admin lên lịch.");
+      navigateTo("overall");
+      break;
+    }
+    case "addCustomQ": {
+      if (!isAdminUser || !db) return;
+      const title = $("#newQTitle")?.value?.trim();
+      const type = $("#newQType")?.value || "text";
+      const optsRaw = $("#newQOpts")?.value || "";
+      if (!title) return toast("Nhập nội dung câu hỏi trước.");
+      const options = optsRaw.split(",").map(x => x.trim()).filter(Boolean);
+      if (type !== "text" && options.length < 2) return toast("Câu trắc nghiệm cần ít nhất 2 lựa chọn (cách nhau dấu phẩy).");
+      const next = [...customQuestions, { id: "cq_" + Date.now(), title, type, options, placeholder: "Nhập câu trả lời…" }];
+      await setDoc(doc(db, "system_config", "survey_questions"), { items: next, updatedAt: Date.now() });
+      toast("Đã thêm câu hỏi mới cho người dùng!");
+      break;
+    }
+    case "delCustomQ": {
+      if (!isAdminUser || !db) return;
+      const idx = Number(t.dataset.idx);
+      const next = customQuestions.filter((_, i) => i !== idx);
+      await setDoc(doc(db, "system_config", "survey_questions"), { items: next, updatedAt: Date.now() });
+      toast("Đã xóa câu hỏi.");
+      break;
+    }
+    case "adminSelUser": {
+      selectedAdminUid = t.dataset.uid;
+      render();
+      break;
+    }
+    case "insertCode": {
+      const ta = $("#adminDslInput"); if (!ta) break;
+      const code = t.dataset.code;
+      const sep = ta.value && !ta.value.endsWith("
+") && !ta.value.endsWith(":") && !ta.value.endsWith("&") ? "&" : "";
+      ta.value += sep + code;
+      ta.focus();
+      break;
+    }
+    case "fillSampleDsl": {
+      const ta = $("#adminDslInput"); if (ta) ta.value = SAMPLE_DSL;
+      break;
+    }
+    case "publishDsl": {
+      if (!isAdminUser || !db || !selectedAdminUid) return;
+      const dsl = $("#adminDslInput")?.value || "";
+      const sd = $("#adminStartInput")?.value?.trim() || todayStr();
+      const note = $("#adminNoteInput")?.value?.trim() || "";
+      const parsed = parseDslProgram(dsl);
+      await setDoc(doc(db, "users", selectedAdminUid), {
+        planDsl: dsl,
+        planStartDate: /^\d{4}-\d{2}-\d{2}$/.test(sd) ? sd : todayStr(),
+        adminNote: note,
+        planUpdatedAt: Date.now()
+      }, { merge: true });
+      toast(`Đã xuất bản lịch (${parsed.length} ngày) lên tài khoản người dùng!`);
+      render();
+      break;
+    }
+    case "prevWeek": weekOffset--; render(); break;
+    case "nextWeek": weekOffset++; render(); break;
+    case "curWeek": weekOffset = 0; render(); break;
+    case "pickBg": bgTarget = t.dataset.target || "heroBg"; $("#bgPicker").click(); break;
+    case "setStart": {
+      const v = prompt("Nhập ngày bắt đầu (YYYY-MM-DD):", startDate());
+      if (v && /^\d{4}-\d{2}-\d{2}$/.test(v.trim())) {
+        const th = data.theme?.id === "site_theme" ? data.theme : { id: "site_theme", kind: "theme" };
+        await saveRecord({ ...th, startDate: v.trim(), updatedAt: Date.now() });
+        if (currentUser && db) await setDoc(doc(db, "users", currentUser.uid), { planStartDate: v.trim() }, { merge: true });
+        toast("Đã cập nhật ngày bắt đầu: " + v.trim());
+      }
+      break;
+    }
+    case "view": setView(t.dataset.v); refreshMap(); break;
+    case "layer": mapLayer = t.dataset.l; $("#mapHost").className = "L-" + mapLayer; refreshMap(); break;
+    case "selM": selectMuscle(t.dataset.id); break;
+    case "exOpen": exOpen = k; refreshMap(); break;
+    case "exBack": exOpen = null; refreshMap(); break;
+    case "goEx": openExercise(k, false); break;
+    case "goCam": openExercise(k, true); break;
+    case "camBack": fitView = "map"; render(); break;
+    case "postSel": cur = { mode: "posture", key: k }; resetSession(); render(); break;
+    case "startCam": startCamera(); break;
+    case "stopCam": stopCamera(); break;
+    case "pause": paused = !paused; if (!paused) { visSince = 0; calibrated = false; } t.textContent = paused ? "Tiếp tục" : "Tạm dừng"; toast(paused ? "Đã tạm dừng đếm." : "Tiếp tục tập — đang căn chỉnh lại."); break;
+    case "fs": try { document.fullscreenElement ? await document.exitFullscreen() : await $("#camBox").requestFullscreen(); } catch (x) { toast("Không thể bật toàn màn hình trên thiết bị này."); } break;
+    case "reset": resetSession(); updateCounter(); break;
+    case "sound": soundOn = !soundOn; t.textContent = "Âm thanh: " + (soundOn ? "bật" : "tắt"); break;
+    case "save": saveSession(); break;
+    case "plus": S.count++; persist(); updateCounter(); checkGoal(); break;
+    case "minus": S.count = Math.max(0, S.count - 1); updateCounter(); break;
+    case "timer":
+      if (manualTimer) { clearInterval(manualTimer); manualTimer = null; persist(true); toast("Đã dừng bấm giờ."); }
+      else manualTimer = setInterval(() => { S.hold += .25; updateCounter(); persist(); checkGoal(); }, 250);
+      break;
+  }
+});
+
+document.addEventListener("pointerover", e => {
+  if (e.pointerType !== "mouse") return;
+  const g = e.target.closest(".bm,.bn"), h = $("#hname"); if (!h) return;
+  h.textContent = g ? (g.classList.contains("bm") ? MI : BI)[g.dataset.id].n : (sel ? nameOf(sel) : "Chạm vào một vùng cơ hoặc xương");
+});
+let bgTarget = "heroBg";
+$("#bgPicker").onchange = async ev => {
+  const f = ev.target.files?.[0]; if (!f) return;
+  toast("Đang tối ưu và đồng bộ ảnh…");
+  try {
+    const url = await new Promise((res, rej) => {
+      const r = new FileReader(); r.onerror = rej;
+      r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+        const mw = bgTarget === "heroBg" ? 1400 : 600, sc = Math.min(1, mw / im.width), c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+        const x = c.getContext("2d"); x.filter = "grayscale(100%) contrast(1.12)"; x.drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", .72)); }; im.src = r.result; };
+      r.readAsDataURL(f);
+    });
+    const th = data.theme?.id === "site_theme" ? data.theme : { id: "site_theme", kind: "theme" };
+    await saveRecord({ ...th, [bgTarget]: url, updatedAt: Date.now() }); toast("Đã cập nhật & đồng bộ ảnh!");
+  } catch (err) { toast("Không xử lý được ảnh này."); }
+  ev.target.value = "";
+};
+
+window.addEventListener("popstate", () => {
+  page = pageFromUrl();
+  if (!navKeep) { fitView = "map"; exOpen = null; }
+  navKeep = false;
+  render();
+});
+window.addEventListener("hashchange", () => {
+  page = pageFromUrl();
+  render();
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopCamera(); });
+window.addEventListener("pagehide", stopAll);
+
+try { if (sessionStorage.getItem("lu_intro")) $("#intro").classList.add("hide"); } catch (e) {}
+setTimeout(() => $("#intro")?.classList.add("hide"), 3500);
+attachUserListeners(LEGACY_SPACE);
+render();
+</script>
+</body>
+</html>
