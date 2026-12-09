@@ -225,7 +225,7 @@ table.ft td:last-child{text-align:right;font-weight:800}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, getDocFromServer, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, linkWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -311,7 +311,7 @@ async function refreshAccessState() {
     accessReason = typeof a.reason === "string" ? a.reason : "";
     if (accessStatus === "approved") {
       // Người dùng thường dùng vùng dữ liệu riêng. Tài khoản quản trị giữ nguyên dữ liệu cũ.
-      const isOwner = (currentUser.email || "").toLowerCase() === "minhnhatminh760@gmail.com";
+      const isOwner = isAdmin();
       recordsCol = collection(db, "users", isOwner ? USER_SPACE : currentUser.uid, "records");
       CACHE_KEY = "levelup_cache_" + (isOwner ? USER_SPACE : currentUser.uid);
       try { const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); if (Array.isArray(cached)) rebuild(cached); } catch (e) {}
@@ -515,6 +515,76 @@ const STAGES = [
 const stageFor = d => STAGES[Math.min(5, Math.max(0, Math.floor((journeyDay(d) - 1) / 30)))];
 
 
+/* ---------- LỊCH: lưu/đọc Firestore (Firestore KHÔNG cho mảng lồng mảng) ---------- */
+const monthKey = i => "m" + (i + 1);
+function monthsToStore(arr) { const o = {}; arr.forEach((m, i) => { o[monthKey(i)] = m; }); return o; }
+function monthsFromStore(v) {
+  if (Array.isArray(v)) return v;
+  if (v && typeof v === "object") {
+    const out = [];
+    for (let i = 0; i < 6; i++) { const m = v[monthKey(i)]; if (!Array.isArray(m)) return null; out.push(m); }
+    return out;
+  }
+  return null;
+}
+const _planViews = new WeakMap();
+function planView(wp) {
+  if (!wp || typeof wp !== "object") return null;
+  let v = _planViews.get(wp);
+  if (!v) { v = { ...wp, months: monthsFromStore(wp.months) }; _planViews.set(wp, v); }
+  return v;
+}
+function planStartDate() {
+  const p = planView(profileData?.workoutPlan);
+  return (p?.adminEditedAt ? p.startDate : sharedWorkoutPlan?.startDate) || p?.startDate || startDate();
+}
+let adminSaveMsg = "", adminSaveOk = false, adminSaving = false;
+function commitAdminInputs() {
+  document.querySelectorAll("[data-admin-change]").forEach(el => { if (el.dataset.adminChange !== "rest") updateAdminPlanField(el); });
+}
+async function saveAdminPlan() {
+  if (adminSaving || !isAdmin() || (!adminEditingUid && !adminEditingShared)) return;
+  adminSaving = true; adminSaveOk = true; adminSaveMsg = "Đang lưu…"; renderAdminPlanEditor();
+  try {
+    commitAdminInputs();
+    adminPlanMonths[adminMonthIndex] = adminPlanDraft;
+    const normalized = JSON.parse(JSON.stringify(adminPlanMonths.map(month => month.map((d, i) => ({
+      ...d, dayNumber: i + 1, title: String(d.title || "Buổi tập").slice(0, 100),
+      dur: d.rest ? "—" : String(d.dur || "30 phút"), rest: !!d.rest,
+      t: d.rest ? [] : (d.t || []).map(t => ({ ...t, name: EX[t.key]?.n || t.name || t.key, goal: Math.max(1, Number(t.goal) || 1), unit: t.unit === "sec" ? "sec" : "reps", note: String(t.note || "").slice(0, 180) }))
+    })))));
+    const prev = adminEditingProfile?.workoutPlan || {};
+    const stamp = new Date().toISOString();
+    const workoutPlan = JSON.parse(JSON.stringify({
+      ...prev, startDate: prev.startDate || todayStr(),
+      months: monthsToStore(normalized), adminEditedAt: stamp, adminEditedBy: currentUser.email || "admin"
+    }));
+    if (!adminEditingShared) {
+      if (!workoutPlan.weekly) workoutPlan.weekly = JSON.parse(JSON.stringify(buildPersonalizedPlan(adminEditingProfile?.survey || {})));
+      if (workoutPlan.surveyVersion == null) workoutPlan.surveyVersion = adminEditingProfile?.survey?.version || 1;
+    }
+    const ref = adminEditingShared ? doc(db, "system_config", "shared_workout_plan") : profileRef(adminEditingUid);
+    if (adminEditingShared) await setDoc(ref, { workoutPlan, updatedAt: serverTimestamp(), updatedBy: currentUser.email || "admin" });
+    else await updateDoc(ref, { workoutPlan, updatedAt: serverTimestamp() });
+    // Đọc lại từ SERVER để xác nhận dữ liệu thật sự đã ghi
+    const back = await getDocFromServer(ref);
+    const w = back.data()?.workoutPlan, m = monthsFromStore(w?.months);
+    if (!m || m.length !== 6 || m.some(x => !Array.isArray(x) || x.length !== 30) || w.adminEditedAt !== stamp)
+      throw new Error("Đọc lại từ Firestore không khớp với dữ liệu vừa lưu.");
+    if (adminEditingShared) sharedWorkoutPlan = planView(w);
+    toast(adminEditingShared ? "Đã lưu & xác nhận lịch chung 180 ngày trên Firestore." : "Đã lưu & xác nhận lịch riêng 180 ngày trên Firestore.");
+    adminSaveMsg = ""; adminEditingShared = false; adminEditingUid = null; adminEditingProfile = null; adminPlanDraft = null; adminPlanMonths = [];
+    adminSaving = false; await renderAdmin(); return;
+  } catch (err) {
+    console.error("Admin save error:", err);
+    const hint = err.code === "permission-denied" ? " — Firestore Rules đang từ chối: hãy deploy firestore.rules mới và đăng nhập đúng Google Admin." : "";
+    adminSaveOk = false; adminSaveMsg = "LƯU THẤT BẠI (" + (err.code || err.name || "lỗi") + "): " + (err.message || "") + hint;
+    toast("Lưu lịch thất bại — xem thông báo đỏ trong trang chỉnh sửa.");
+    if (adminPlanDraft) renderAdminPlanEditor();
+  }
+  adminSaving = false;
+}
+
 /* ---------- GIÁO ÁN CÁ NHÂN THEO KHẢO SÁT ---------- */
 function buildPersonalizedPlan(sv) {
   const days = Math.max(2, Math.min(5, Number(sv.daysPerWeek || 3)));
@@ -627,7 +697,7 @@ async function ensurePersonalizedPlan(force = false) {
   if (!currentUser || !db || !profileData?.survey) return;
   const survey = profileData.survey;
   const existing = profileData.workoutPlan;
-  if (!force && existing?.weekly && existing?.surveyVersion === survey.version) return;
+  if (!force && (existing?.adminEditedAt || (existing?.weekly && existing?.surveyVersion === survey.version))) return;
   const weekly = buildPersonalizedPlan(survey);
   const workoutPlan = {
     surveyVersion: survey.version || 1,
@@ -679,7 +749,7 @@ function renderBasicHome() {
 
 function dailyPlan(dateKey) {
   const dow = dateFromStr(dateKey).getDay();
-  const personalPlan = profileData?.workoutPlan;
+  const personalPlan = planView(profileData?.workoutPlan);
   const personalIsAdminCustomized = !!personalPlan?.adminEditedAt;
   const planStart = (personalIsAdminCustomized ? personalPlan?.startDate : sharedWorkoutPlan?.startDate) || personalPlan?.startDate || startDate();
   const elapsed = Math.max(0, daysDiff(planStart, dateKey));
@@ -1279,7 +1349,7 @@ function refreshMap() {
 function setView(v) { mapView = v; const h = $("#mapHost"); if (h) h.innerHTML = mapSVG(v); }
 
 function renderSixMonth() {
-  const st = STAGES[monthIdx], td = todayStr(), sd = startDate(); let days = "";
+  const st = STAGES[monthIdx], td = todayStr(), sd = planStartDate(); let days = "";
   for (let i = 0; i < 30; i++) {
     const off = monthIdx * 30 + i, ds = addDays(sd, off), pl = dailyPlan(ds);
     const items = pl.rest ? ["Nghỉ phục hồi"] : pl.t.slice(0, 3).map(t => `${t.name}: ${t.goal}${t.unit === "sec" ? "s" : ""}`);
@@ -1327,7 +1397,7 @@ function renderPosture() {
 
 /* ---------- ADMIN PANEL: chỉ tài khoản chủ website ---------- */
 function isAdmin() {
-  return (currentUser?.email || "").toLowerCase() === TARGET_GMAIL.toLowerCase();
+  return (currentUser?.email || "").toLowerCase() === TARGET_GMAIL.toLowerCase() && currentUser?.emailVerified === true;
 }
 async function renderAdmin() {
   const root = $("#app"); if (!root) return;
@@ -1374,26 +1444,26 @@ function renderAdminPlanEditor() {
       <label style="display:grid;gap:7px;margin-bottom:12px">Tên buổi tập<input data-admin-change="title" value="${esc(selected.title||"")}" placeholder="Ví dụ: Toàn thân nhẹ"></label>
       <label class="gate-check"><input type="checkbox" data-admin-change="rest" ${selected.rest?"checked":""}> Đây là ngày nghỉ / phục hồi</label>
       ${!selected.rest?`<div class="admin-task-head"><span>Bài tập</span><span>Mục tiêu</span><span>Đơn vị</span><span>Ghi chú</span><span></span></div>${(selected.t||[]).map((t,j)=>`<div class="admin-task"><select data-admin-change="key" data-index="${j}">${opts(t.key)}</select><input type="number" min="1" max="10000" data-admin-change="goal" data-index="${j}" value="${esc(t.goal||1)}"><select data-admin-change="unit" data-index="${j}"><option value="reps" ${t.unit==="reps"?"selected":""}>Lần</option><option value="sec" ${t.unit==="sec"?"selected":""}>Giây</option></select><input data-admin-change="note" data-index="${j}" value="${esc(t.note||"")}" placeholder="Ghi chú"><button class="ghost mini" data-act="adminRemoveTask" data-index="${j}">Xóa</button></div>`).join("")}<button class="ghost mini" data-act="adminAddTask">+ Thêm bài tập</button>`:`<p class="muted" style="font-size:12px;margin-top:10px">Ngày nghỉ phục hồi. Bỏ chọn nếu muốn thêm bài tập.</p>`}
-      <div class="row" style="margin-top:14px"><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.max(0,adminDayIndex-1)}" ${adminDayIndex===0?"disabled":""}>Ngày trước</button><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.min(29,adminDayIndex+1)}" ${adminDayIndex===29?"disabled":""}>Ngày tiếp</button><button class="volt" data-act="adminSavePlan">${adminEditingShared?"Phát hành lịch chung":"Lưu lịch riêng 6 tháng"}</button><button class="ghost" data-act="adminBack">Hủy</button></div>
+      ${adminSaveMsg?`<div class="${adminSaveOk?"gate-success":"gate-error"}">${esc(adminSaveMsg)}</div>`:""}<div class="row" style="margin-top:14px"><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.max(0,adminDayIndex-1)}" ${adminDayIndex===0?"disabled":""}>Ngày trước</button><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.min(29,adminDayIndex+1)}" ${adminDayIndex===29?"disabled":""}>Ngày tiếp</button><button class="volt" data-act="adminSavePlan">${adminEditingShared?"Phát hành lịch chung":"Lưu lịch riêng 6 tháng"}</button><button class="ghost" data-act="adminBack">Hủy</button></div>
       <p class="muted" style="font-size:11px;margin-top:10px">${adminEditingShared?"Lịch chung được lưu vào system_config và đồng bộ tới người dùng.":"Lịch lưu riêng cho tài khoản này. Tiến độ và nhật ký cũ không bị xóa."}</p>
     </div></div>`;
 }
 async function openAdminSharedPlan() {
   if(!isAdmin()) return;
   const snap=await getDoc(doc(db,"system_config","shared_workout_plan"));
-  const existing=snap.exists()?(snap.data().workoutPlan||null):null;
+  const existing=snap.exists()?planView(snap.data().workoutPlan||null):null;
   const base=existing?.weekly || buildPersonalizedPlan({goal:"general",level:"beginner",activityLevel:"medium",equipment:"bodyweight",daysPerWeek:3,sessionMinutes:30});
   if(Array.isArray(existing?.months)&&existing.months.length===6&&existing.months.every(m=>Array.isArray(m)&&m.length===30)) adminPlanMonths=JSON.parse(JSON.stringify(existing.months));
   else adminPlanMonths=Array.from({length:6},()=>Array.from({length:30},(_,i)=>JSON.parse(JSON.stringify(base[i%7]))));
   for(const month of adminPlanMonths) for(let i=0;i<30;i++) { if(!month[i]) month[i]={title:"Nghỉ & phục hồi",dur:"—",rest:true,t:[]}; month[i].dayNumber=i+1; if(month[i].rest==null) month[i].rest=!(month[i].t||[]).length; if(!month[i].t) month[i].t=[]; }
-  adminEditingShared=true; adminEditingUid=null; adminEditingProfile={displayName:"Lịch chung"}; adminMonthIndex=0; adminDayIndex=0; adminPlanDraft=adminPlanMonths[0]; renderAdminPlanEditor();
+  adminEditingShared=true; adminEditingUid=null; adminEditingProfile={displayName:"Lịch chung",workoutPlan:existing}; adminMonthIndex=0; adminDayIndex=0; adminPlanDraft=adminPlanMonths[0]; renderAdminPlanEditor();
 }
 async function openAdminPlan(uid) {
   if(!isAdmin()) return;
   const snap=await getDoc(profileRef(uid));
   if(!snap.exists()) { toast("Không tìm thấy hồ sơ người dùng."); return; }
   adminEditingShared=false; adminEditingUid=uid; adminEditingProfile=snap.data()||{};
-  const existing=adminEditingProfile.workoutPlan||{};
+  const existing=planView(adminEditingProfile.workoutPlan)||{};
   const base=existing.weekly || buildPersonalizedPlan(adminEditingProfile.survey||{});
   if(Array.isArray(existing.months)&&existing.months.length===6&&existing.months.every(m=>Array.isArray(m)&&m.length===30)) {
     adminPlanMonths=JSON.parse(JSON.stringify(existing.months));
@@ -1410,7 +1480,7 @@ async function openAdminPlan(uid) {
   }
   adminMonthIndex=0; adminDayIndex=0; adminPlanDraft=adminPlanMonths[0]; renderAdminPlanEditor();
 }
-async function saveAdminPlan() {
+async function saveAdminPlanOld_unused() {
   if(!isAdmin()||(!adminEditingUid&&!adminEditingShared)||!adminPlanMonths.length) return;
   adminPlanMonths[adminMonthIndex]=adminPlanDraft;
   const normalized=adminPlanMonths.map(month=>month.map((d,i)=>({
@@ -1639,10 +1709,10 @@ if (auth) {
     // Lịch chung của Admin: đọc realtime để mọi tài khoản nhận cập nhật ngay.
     sharedPlanUnsub = onSnapshot(doc(db,"system_config","shared_workout_plan"), snap => {
       const next = snap.exists() ? (snap.data().workoutPlan || null) : null;
-      const changed = JSON.stringify(next) !== JSON.stringify(sharedWorkoutPlan);
-      sharedWorkoutPlan = next;
+      const changed = JSON.stringify(planView(next)) !== JSON.stringify(sharedWorkoutPlan);
+      sharedWorkoutPlan = planView(next);
       if(changed && accessStatus === "approved") render();
-    }, err => console.warn("Shared workout plan sync:",err));
+    }, err => { console.warn("Shared workout plan sync:",err); toast("Không đọc được lịch chung: "+(err.code||err.message)); });
     // Theo dõi trạng thái duyệt realtime: Admin duyệt/tạm khóa thì giao diện tự cập nhật.
     accessUnsub = onSnapshot(accessRef(currentUser.uid), snap => {
       const a = snap.exists() ? snap.data() : {};
