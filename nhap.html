@@ -408,6 +408,7 @@ function renderGate() {
   document.querySelector(".topbar")?.classList.add("hidden");
   const err = gateError ? `<div class="gate-error">${esc(gateError)}</div>` : "";
   const facebook = "https://www.facebook.com/profile.php?id=100095349503723";
+  if (currentUser && ["pending", "rejected"].includes(accessStatus)) { render(); return; }
   if (!authReady || accessStatus === "checking") {
     root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><h1>Đang kiểm tra tài khoản</h1><p>Vui lòng chờ trong giây lát…</p><div class="gate-loader"></div></div></section>`; return;
   }
@@ -715,6 +716,25 @@ async function ensurePersonalizedPlan(force = false) {
   profileData = { ...profileData, workoutPlan };
 }
 
+const FB_LINK = "https://www.facebook.com/profile.php?id=100095349503723";
+let basicDays = new Set();
+function basicStreak() { const td = todayStr(); let c = basicDays.has(td) ? td : addDays(td, -1), n = 0; while (basicDays.has(c) && n < 365) { n++; c = addDays(c, -1); } return n; }
+function basicJourneyDay() { const s = profileData?.survey?.completedAt; return s ? Math.max(1, daysDiff(fmt(new Date(s)), todayStr()) + 1) : 1; }
+async function loadBasicCompletion() {
+  await loadBasicCompletionOld();
+  if (!currentUser || !db) return;
+  try { const s = await getDocs(collection(db, "users", currentUser.uid, "basicDays")); basicDays = new Set(); s.forEach(d => { if ((d.data().done || []).length) basicDays.add(d.id); }); } catch (e) { console.warn("basicDays:", e); }
+  setDb("Đã đăng nhập · " + (currentUser.displayName || currentUser.email || "LEVEL UP"));
+}
+function renderBasicHome() {
+  const locked = (t, d) => `<section class="card"><div class="eyebrow">🔒 CHỈ BẢN ĐẦY ĐỦ</div><h3 style="margin:5px 0">${t}</h3><p class="muted" style="font-size:12px">${d}</p><button class="volt mini" style="margin-top:12px" data-act="unlockFb">Liên hệ mở khóa</button></section>`;
+  return `<div class="main">${pageHead("LEVEL UP · BẢN FREE", "Tổng quan", "Đăng nhập Google")}
+  <div class="card"><div class="stats"><div class="stat"><b>NGÀY ${basicJourneyDay()}</b><span>Ngày đồng hành cùng LEVEL UP</span></div><div class="stat"><b>${basicStreak()} NGÀY</b><span>Chuỗi ngày có vận động</span></div><div class="stat"><b>${basicCompleted.size}/10</b><span>Bài đã đánh dấu hôm nay</span></div></div><div class="progress"><i style="width:${basicCompleted.size * 10}%"></i></div></div>
+  <div class="card"><div class="eyebrow">NÂNG CẤP</div><h3 style="margin:5px 0">Mở khóa 50+ động tác kèm lịch 180 ngày do chuyên gia thiết kế</h3><p class="muted" style="font-size:13px">Bản free cho bạn biết động tác tên gì và tập thế nào. Bản đầy đủ có lịch từng ngày cá nhân hóa, Camera AI đếm reps và sửa form theo thời gian thực, nhật ký và báo cáo.</p><button class="volt" style="margin-top:12px" data-act="unlockFb">Liên hệ Admin qua Facebook để mở khóa</button></div>
+  <div class="eyebrow" style="margin:6px 0">10 ĐỘNG TÁC CƠ BẢN</div>
+  <div class="tgrid">${BASIC_EXERCISES.map(x => { const done = basicCompleted.has(x.key), ex = EX[x.key]; return `<section class="card"><div class="eyebrow">${esc(x.group)}</div><h3 style="margin:5px 0">${esc(x.title)}</h3><p class="muted" style="font-size:12px">${esc(x.note)}</p><p style="font-size:11px;margin-top:7px;color:var(--volt)">Dụng cụ: ${esc(ex?.q || "Không cần")}</p><div class="sb"><b>Cách thực hiện</b><ol>${(ex?.g || "").split("|").map(s => `<li>${s}</li>`).join("")}</ol></div><div class="sb"><b>Lỗi thường gặp</b><ul>${(ex?.m || "").split("|").map(s => { const [a, b] = s.split("~"); return `<li><b>${a}.</b> ${b || ""}.</li>`; }).join("")}</ul></div><button class="${done ? "ghost" : "volt"} mini" data-act="basicDone" data-k="${x.key}">${done ? "Đã hoàn thành · Bỏ đánh dấu" : "Đánh dấu hoàn thành"}</button></section>`; }).join("")}
+  ${locked("Lịch tập từng ngày", "Biết hôm nay tập gì, bao nhiêu hiệp, tăng tiến theo 6 tháng.")}${locked("Camera AI", "Tự đếm reps, nhắc sửa form khi tập.")}${locked("50+ động tác", "Ngực, lưng, vai, tay, chân, bụng, tư thế… kèm bản đồ cơ thể.")}</div></div>`;
+}
 const BASIC_EXERCISES = [
   {key:"incline_pushup", group:"Ngực", title:"Chống đẩy vào tường / bục", note:"Chọn mặt tựa chắc chắn; giữ thân thẳng."},
   {key:"bird_dog", group:"Lưng", title:"Bird Dog", note:"Duỗi tay và chân đối diện, không xoay hông."},
@@ -727,7 +747,7 @@ const BASIC_EXERCISES = [
   {key:"calf_raise", group:"Bắp chân", title:"Nhón gót", note:"Có thể vịn tường để giữ thăng bằng."},
   {key:"wrist_curl", group:"Cẳng tay", title:"Cuốn cổ tay nhẹ", note:"Chỉ dùng vật nhẹ; dừng nếu cổ tay khó chịu."}
 ];
-async function loadBasicCompletion() {
+async function loadBasicCompletionOld() {
   if (!currentUser || !db) return;
   try { const snap=await getDoc(doc(db,"users",currentUser.uid,"basicDays",todayStr())); basicCompleted=new Set(snap.exists()?(snap.data().done||[]):[]); }
   catch(e) { console.warn("Basic progress load:",e); }
@@ -735,12 +755,12 @@ async function loadBasicCompletion() {
 async function toggleBasicDone(key) {
   if (!currentUser || !db) return;
   const next=new Set(basicCompleted); next.has(key)?next.delete(key):next.add(key);
-  basicCompleted=next;
+  basicCompleted=next; next.size ? basicDays.add(todayStr()) : basicDays.delete(todayStr());
   try { await setDoc(doc(db,"users",currentUser.uid,"basicDays",todayStr()),{done:[...next],updatedAt:serverTimestamp()},{merge:true}); }
   catch(e) { toast("Không đồng bộ được tiến độ. Kiểm tra Firestore Rules."); }
   render();
 }
-function renderBasicHome() {
+function renderBasicHomeOld() {
   return `<div class="main">${pageHead("LEVEL UP · BASIC","10 bài tập cơ bản","Đăng nhập Google · Không có camera AI")}
     <div class="card"><div class="topline"><div><div class="eyebrow">TIẾN ĐỘ HÔM NAY</div><h3>${basicCompleted.size}/10 bài đã đánh dấu</h3></div><span class="tag">Bản cơ bản</span></div><div class="progress"><i style="width:${basicCompleted.size*10}%"></i></div><p class="muted" style="font-size:12px;margin-top:10px">Đánh dấu sau khi hoàn thành ở mức thoải mái. Không cần cố tập đủ cả 10 bài trong một ngày.</p></div>
     <div class="tgrid">${BASIC_EXERCISES.map(x=>{const done=basicCompleted.has(x.key),ex=EX[x.key];return `<section class="card"><div class="eyebrow">${esc(x.group)}</div><h3 style="margin:5px 0">${esc(x.title)}</h3><p class="muted" style="font-size:12px">${esc(x.note)}</p><p style="font-size:11px;margin-top:7px;color:var(--volt)">Dụng cụ: ${esc(ex?.q||"Không cần")}</p><p style="font-size:12px;margin-top:9px">${esc(ex?.g?.split("|")[0]||"")}</p><button class="${done?"ghost":"volt"} mini" style="margin-top:12px" data-act="basicDone" data-k="${x.key}">${done?"Đã hoàn thành · Bỏ đánh dấu":"Đánh dấu hoàn thành"}</button></section>`;}).join("")}</div>
@@ -1017,6 +1037,13 @@ const AI = {
   hammer_curl: { n: ["s", "e", "w", "h"], m: "elbow", dir: "low", rest: 145, act: 75, good: 60, min: 300, chk: "curl", gm: "Cuốn tay cao hơn để co cơ đầy đủ.", cam: "Đứng nghiêng ngang camera, thấy tay và thân." },
   band_face_pull: { n: ["s", "e", "w"], m: "elbow", dir: "low", rest: 150, act: 100, min: 250, chk: "none", cam: "Đứng nghiêng ngang camera, thấy vai, khuỷu tay và cổ tay." },
   glute_bridge: { n: ["s", "h", "k"], m: "hipang", dir: "high", rest: 135, act: 165, good: 170, min: 350, chk: "none", gm: "Đẩy hông cao hơn và siết mông ở đỉnh.", cam: "Nằm nghiêng ngang camera, thấy vai, hông và đầu gối." },
+  wide_pushup: { n: ["s", "e", "w", "h", "a"], m: "elbow", dir: "low", rest: 155, act: 100, good: 85, min: 300, chk: "line:a", gm: "Hạ ngực thấp hơn để đủ biên độ.", cam: "Đặt camera ngang sàn, quay nghiêng người." },
+  pike_pushup: { n: ["s", "e", "w", "h"], m: "elbow", dir: "low", rest: 150, act: 100, good: 85, min: 300, chk: "none", gm: "Hạ đầu thấp hơn về phía sàn.", cam: "Đứng nghiêng ngang camera, thấy tay và thân." },
+  split_squat: { n: ["lh", "lk", "la", "rh", "rk", "ra"], both: 1, m: "kneeMin", dir: "low", rest: 155, act: 112, good: 100, min: 350, chk: "lunge", gm: "Hạ gối sau thấp hơn nếu thoải mái.", cam: "Đứng nghiêng ngang camera, thấy cả hai chân." },
+  hip_thrust: { n: ["s", "h", "k"], m: "hipang", dir: "high", rest: 135, act: 165, good: 170, min: 350, chk: "none", gm: "Đẩy hông cao hơn và siết mông.", cam: "Đứng nghiêng ngang camera, thấy vai, hông, gối." },
+  band_pulldown: { n: ["s", "e", "w", "h"], m: "elbow", dir: "low", rest: 150, act: 90, good: 75, min: 250, chk: "swing", gm: "Kéo xuống thấp hơn và ép bả vai.", cam: "Đứng nghiêng ngang camera." },
+  tri_ext: { n: ["s", "e", "w", "h"], m: "elbow", dir: "high", rest: 90, act: 150, good: 165, min: 300, chk: "swing", gm: "Duỗi thẳng tay hơn ở đỉnh.", cam: "Đứng nghiêng ngang camera." },
+  side_plank: { n: ["s", "h", "a"], m: "hold", chk: "line:a", cam: "Đặt camera ngang sàn, quay chính diện thân." },
   lateral_raise: { n: ["s", "e", "w", "h"], m: "lat", dir: "high", rest: -.55, act: -.1, min: 250, chk: "swing", cam: "Đứng chính diện hoặc chéo, thấy cả tay và thân." }
 };
 const PC = Object.fromEntries(Object.keys(POSTURES).map(k => [k, { n: ["nose", "ls", "rs"], both: 1, m: "hold", chk: "posture", cam: "Ngồi hoặc đứng thẳng, chính diện camera, thấy đầu và hai vai." }]));
@@ -1033,10 +1060,25 @@ const vis = n => (P(n)?.v || 0) >= .55;
 const Sd = k => P(side + k);
 const dist = (a, b) => Math.hypot((a.x - b.x) * AR, a.y - b.y);
 function ang(a, b, c) {
+  if (a.wx != null && b.wx != null && c.wx != null) { // góc 3D từ world landmarks: ít phụ thuộc góc đặt camera
+    const ax = a.wx - b.wx, ay = a.wy - b.wy, az = a.wz - b.wz, cx = c.wx - b.wx, cy = c.wy - b.wy, cz = c.wz - b.wz, m = Math.hypot(ax, ay, az) * Math.hypot(cx, cy, cz);
+    return m ? Math.acos(Math.max(-1, Math.min(1, (ax * cx + ay * cy + az * cz) / m))) * 180 / Math.PI : 180;
+  }
+  return ang2d(a, b, c);
+}
+function ang2d(a, b, c) {
   const ax = (a.x - b.x) * AR, ay = a.y - b.y, cx = (c.x - b.x) * AR, cy = c.y - b.y, m = Math.hypot(ax, ay) * Math.hypot(cx, cy);
   return m ? Math.acos(Math.max(-1, Math.min(1, (ax * cx + ay * cy) / m))) * 180 / Math.PI : 180;
 }
-function smoothFrame(raw) {
+function smoothFrame(raw, world) { // làm mượt thích ứng: chậm khi đứng yên (hết rung), nhanh khi chuyển động
+  if (!SM.length) SM = raw.map((p, i) => ({ x: p.x, y: p.y, v: p.visibility ?? 1, wx: world?.[i]?.x, wy: world?.[i]?.y, wz: world?.[i]?.z }));
+  else raw.forEach((p, i) => {
+    const s = SM[i], k = Math.min(.75, Math.max(.25, .25 + Math.hypot(p.x - s.x, p.y - s.y) * 12)), w = world?.[i];
+    s.x += (p.x - s.x) * k; s.y += (p.y - s.y) * k; s.v += ((p.visibility ?? 1) - s.v) * .5;
+    if (w) { s.wx = s.wx == null ? w.x : s.wx + (w.x - s.wx) * k; s.wy = s.wy == null ? w.y : s.wy + (w.y - s.wy) * k; s.wz = s.wz == null ? w.z : s.wz + (w.z - s.wz) * k; }
+  });
+}
+function smoothFrame2d(raw) {
   if (!SM.length) SM = raw.map(p => ({ x: p.x, y: p.y, v: p.visibility ?? 1 }));
   else raw.forEach((p, i) => { const s = SM[i]; s.x += (p.x - s.x) * .45; s.y += (p.y - s.y) * .45; s.v += ((p.visibility ?? 1) - s.v) * .5; });
 }
@@ -1153,8 +1195,8 @@ function step(v, c, now) {
   } else say("Động tác quá nhanh, hãy kiểm soát chuyển động.", 1);
   phase = "rest";
 }
-function analyze(raw, now) {
-  smoothFrame(raw); pickSide();
+function analyze(raw, now, world) {
+  smoothFrame(raw, world); pickSide();
   const c = cfgOf(), dt = Math.min(.25, (now - (lastT || now)) / 1000); lastT = now;
   if (!c) { setStatus("MANUAL"); say("Bài này chưa hỗ trợ nhận diện AI — hãy dùng nút đếm tay hoặc bấm giờ. Camera chỉ giúp bạn xem lại tư thế.", 1); renderForm(null); return; }
   const need = c.both ? c.n : c.n.map(x => side + x), miss = need.filter(n => !vis(n));
@@ -1201,7 +1243,7 @@ function loop() {
       lastVideoTime = v.currentTime;
       let res = null; try { res = poseLandmarker.detectForVideo(v, performance.now()); } catch (e) {}
       const lm = res?.landmarks?.[0];
-      if (lm?.length) { analyze(lm, performance.now()); drawSkeleton(ctx, cv.width, cv.height); } else noBody();
+      if (lm?.length) { analyze(lm, performance.now(), res?.worldLandmarks?.[0]); drawSkeleton(ctx, cv.width, cv.height); } else noBody();
     }
   }
   animId = requestAnimationFrame(loop);
@@ -1213,7 +1255,7 @@ async function ensurePose() {
   try {
     let vision; try { vision = await import(base1 + "/vision_bundle.mjs"); } catch (e) { vision = await import(base1); }
     const fileset = await vision.FilesetResolver.forVisionTasks(base1 + "/wasm");
-    const mk = delegate => vision.PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate }, runningMode: "VIDEO", numPoses: 1 });
+    const mk = delegate => vision.PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task", delegate }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: .6, minPosePresenceConfidence: .6, minTrackingConfidence: .6 });
     try { poseLandmarker = await mk("GPU"); } catch (e) { poseLandmarker = await mk("CPU"); }
     feedbackText = "Sẵn sàng nhận diện! Đứng vào khung hình để căn chỉnh."; updateCounter();
   } catch (err) { feedbackText = "Không tải được mô hình AI (kiểm tra mạng hoặc trình duyệt)."; updateCounter(); }
@@ -1523,14 +1565,14 @@ async function setUserAccess(uid, status) {
 }
 
 function render() {
-  if (!authReady || !currentUser || accessStatus !== "approved") { renderGate(); return; }
+  if (!authReady || !currentUser || !["approved", "pending", "rejected"].includes(accessStatus)) { renderGate(); return; }
   document.querySelector(".topbar")?.classList.remove("hidden");
   stopAll();
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === page));
   const nav = document.querySelector(".nav");
   if (nav) nav.innerHTML = hasFullAccess()
     ? `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="fitness">Vận động AI</button><button type="button" data-nav="posture">Tư thế AI</button>${isAdmin()?'<button type="button" data-nav="admin">ADMIN PANEL</button>':''}`
-    : `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="basic">10 bài tập cơ bản</button><button type="button" data-act="facebookLogin">Mở khóa Facebook</button>`;
+    : `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="basic">10 bài tập cơ bản</button><button type="button" data-act="unlockFb">Mở khóa bản đầy đủ</button>`;
   const root = $("#app"); if (!root) return;
   if (page === "admin") { if (!isAdmin()) { page = "home"; location.hash = "home"; return; } renderAdmin(); return; }
   if (!hasFullAccess() && ["fitness","posture","admin"].includes(page)) { page="home"; location.hash="home"; }
@@ -1568,6 +1610,7 @@ document.addEventListener("click", async e => {
   const a = t.dataset.act, k = t.dataset.k;
   switch (a) {
     case "googleLogin": await loginGoogle(); break;
+    case "unlockFb": window.open(FB_LINK, "_blank", "noopener"); break;
     case "facebookLogin": await loginFacebook(); break;
     case "continueBasic": page="home"; location.hash="home"; render(); break;
     case "basicDone": await toggleBasicDone(k); break;
