@@ -243,7 +243,8 @@ const KINDS = ["session", "daily_progress", "theme"];
 
 let appFirebase = null, db = null, auth = null, recordsCol = null;
 let currentUser = null, authReady = false, accessStatus = "checking", accessReason = "", profileData = null;
-let accessUnsub = null, profileUnsub = null;
+let accessUnsub = null, profileUnsub = null, sharedPlanUnsub = null;
+let sharedWorkoutPlan = null, adminEditingShared = false;
 let gateError = "", surveyDraft = null, gateBusy = false, surveyStep = 0;
 let adminEditingUid = null, adminEditingProfile = null, adminPlanDraft = null, adminPlanMonths = [], adminMonthIndex = 0, adminDayIndex = 0;
 let basicCompleted = new Set(), basicSelectedKey = null;
@@ -678,11 +679,17 @@ function renderBasicHome() {
 
 function dailyPlan(dateKey) {
   const dow = dateFromStr(dateKey).getDay();
-  const planStart = profileData?.workoutPlan?.startDate || startDate();
+  const personalPlan = profileData?.workoutPlan;
+  const personalIsAdminCustomized = !!personalPlan?.adminEditedAt;
+  const planStart = (personalIsAdminCustomized ? personalPlan?.startDate : sharedWorkoutPlan?.startDate) || personalPlan?.startDate || startDate();
   const elapsed = Math.max(0, daysDiff(planStart, dateKey));
   const elapsedMonth = Math.min(5, Math.floor(elapsed/30));
   const dayInMonth = elapsed % 30;
-  const personal = profileData?.workoutPlan?.months?.[elapsedMonth]?.[dayInMonth] || profileData?.workoutPlan?.weekly?.[dow];
+  const shared = sharedWorkoutPlan?.months?.[elapsedMonth]?.[dayInMonth] || sharedWorkoutPlan?.weekly?.[dow];
+  // Lịch riêng do Admin chỉnh được ưu tiên; nếu chưa có, dùng lịch chung do Admin phát hành.
+  const personal = personalIsAdminCustomized
+    ? (personalPlan?.months?.[elapsedMonth]?.[dayInMonth] || personalPlan?.weekly?.[dow])
+    : (shared || personalPlan?.months?.[elapsedMonth]?.[dayInMonth] || personalPlan?.weekly?.[dow]);
   if (personal) return {...personal, dayName:["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][dow]};
   const st = stageFor(dateKey), b = st.b, sc = n => Math.round(n * st.mult);
   const T = (key, name, goal, unit, note) => ({ key, name, goal: sc(goal), unit, note });
@@ -1325,7 +1332,7 @@ function isAdmin() {
 async function renderAdmin() {
   const root = $("#app"); if (!root) return;
   if (!isAdmin()) { page = "home"; location.hash = "home"; return; }
-  if (adminEditingUid && adminEditingProfile && adminPlanDraft) { renderAdminPlanEditor(); return; }
+  if ((adminEditingUid || adminEditingShared) && adminEditingProfile && adminPlanDraft) { renderAdminPlanEditor(); return; }
   root.innerHTML = `<div class="main">${pageHead("ADMIN", "Quản lý tài khoản", "Chỉ chủ website")}<div class="card"><p class="muted">Đang tải danh sách tài khoản và khảo sát…</p></div></div>`;
   try {
     const snap = await getDocs(collection(db, "users"));
@@ -1337,7 +1344,8 @@ async function renderAdmin() {
     rows.sort((a,b)=>a.email.localeCompare(b.email));
     const statusLabel = st => st === "approved" ? "Đã duyệt" : st === "rejected" ? "Từ chối" : st === "suspended" ? "Tạm khóa" : "Chờ duyệt";
     root.innerHTML = `<div class="main">${pageHead("ADMIN", "Quản lý tài khoản", `${rows.length} hồ sơ`)}
-      <div class="card"><div class="row" style="justify-content:space-between"><div><b>Danh sách người dùng</b><p class="muted" style="font-size:12px">Mở từng hồ sơ để xem khảo sát và chỉnh lịch 7 ngày riêng cho người đó.</p></div><button class="ghost mini" data-act="adminRefresh">Làm mới</button></div></div>
+      <div class="card"><div class="row" style="justify-content:space-between"><div><b>Lịch tập chung · 6 tháng</b><p class="muted" style="font-size:12px">Tạo lịch mặc định áp dụng cho tất cả người dùng. Lịch riêng do Admin chỉnh trong hồ sơ sẽ được ưu tiên.</p></div><button class="volt mini" data-act="adminEditSharedPlan">Tạo / sửa lịch chung</button></div><p class="muted" style="font-size:11px;margin-top:8px">${sharedWorkoutPlan?.months?.length===6?"Đã có lịch chung 180 ngày.":"Chưa có lịch chung; người dùng đang dùng lịch cá nhân tự tạo."}</p></div>
+      <div class="card"><div class="row" style="justify-content:space-between"><div><b>Danh sách người dùng</b><p class="muted" style="font-size:12px">Mở từng hồ sơ để xem khảo sát và chỉnh lịch 180 ngày riêng cho người đó.</p></div><button class="ghost mini" data-act="adminRefresh">Làm mới</button></div></div>
       ${rows.map(u=>`<section class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(u.name)}</b><div class="muted" style="font-size:12px">${esc(u.email)}</div></div><span class="tag">${statusLabel(u.status)}</span></div>
         <div class="kv"><div><span>Tuổi</span>${esc(u.survey.age||"—")}</div><div><span>Mục tiêu</span>${esc(u.survey.goal||"—")}</div><div><span>Hoạt động</span>${esc(u.survey.activityLevel||"—")}</div><div><span>Kinh nghiệm</span>${esc(u.survey.level||"—")}</div><div><span>Số buổi/tuần</span>${esc(u.survey.daysPerWeek||"—")}</div><div><span>Thời lượng</span>${esc(u.survey.sessionMinutes||"—")} phút</div><div><span>Dụng cụ</span>${esc(u.survey.equipment||"—")}</div><div><span>Lịch tập</span>${u.hasPlan?"Đã có lịch":"Chưa tạo lịch"}</div></div>
         ${u.survey.preferredMode?`<p class="muted" style="font-size:12px">Ưu tiên: ${esc(u.survey.preferredMode)}</p>`:""}${u.survey.limitations?`<div class="sb"><b>Lưu ý khi tập</b><p>${esc(u.survey.limitations)}</p></div>`:""}${u.reason?`<p class="muted" style="font-size:12px">Ghi chú: ${esc(u.reason)}</p>`:""}
@@ -1355,25 +1363,36 @@ function renderAdminPlanEditor() {
   const monthTabs=adminPlanMonths.map((_,i)=>`<button class="${i===adminMonthIndex?"on":"ghost"} mini" data-act="adminMonth" data-month="${i}">Tháng ${i+1}</button>`).join("");
   const calendar=adminPlanDraft.map((d,i)=>`<button type="button" class="cd ${d.rest?"rest":""} ${i===adminDayIndex?"today":""}" data-act="adminSelectDay" data-day="${i}" style="text-align:left"><div class="h"><span>Ngày ${i+1}</span><span>${d.rest?"Nghỉ":"Tập"}</span></div><div class="t">${esc(d.title||"Chưa đặt tên")}</div><div class="l">${d.rest?"Nghỉ phục hồi":(d.t||[]).slice(0,2).map(x=>esc(x.name||EX[x.key]?.n||x.key)).join("<br>")}</div></button>`).join("");
   const sixTables=adminPlanMonths.map((month,mi)=>`<section class="card"><div class="topline"><div><div class="eyebrow">BẢNG LỊCH THÁNG ${mi+1}</div><h3>${month.filter(d=>!d.rest).length} ngày có lịch tập / 30 ngày</h3></div><button class="ghost mini" data-act="adminMonth" data-month="${mi}">Chỉnh tháng ${mi+1}</button></div><div style="overflow-x:auto"><table class="ft"><thead><tr><td>Ngày</td><td>Loại ngày</td><td>Nội dung</td><td></td></tr></thead><tbody>${month.map((d,di)=>`<tr><td>Ngày ${di+1}</td><td>${d.rest?"Nghỉ":"Tập"}</td><td>${esc(d.title||"—")}<br><small>${d.rest?"Nghỉ phục hồi":(d.t||[]).map(x=>esc(x.name||EX[x.key]?.n||x.key)).join(" · ")}</small></td><td><button class="ghost mini" data-act="adminSelectMonthDay" data-month="${mi}" data-day="${di}">Sửa</button></td></tr>`).join("")}</tbody></table></div></section>`).join("");
-  root.innerHTML=`<div class="main">${pageHead("ADMIN / HỒ SƠ", "Cá nhân hóa lịch tập", adminEditingProfile.email||adminEditingUid)}
-    <div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(adminEditingProfile.displayName||"Người dùng")}</b><p class="muted" style="font-size:12px">${esc(adminEditingProfile.email||"")} · Lịch chỉ áp dụng cho tài khoản này.</p></div><button class="ghost mini" data-act="adminBack">Quay lại danh sách</button></div>
-    <div class="kv"><div><span>Mục tiêu</span>${esc(adminEditingProfile.survey?.goal||"—")}</div><div><span>Tuổi</span>${esc(adminEditingProfile.survey?.age||"—")}</div><div><span>Khả năng chống đẩy</span>${esc(adminEditingProfile.survey?.pushups??"—")}</div><div><span>Plank</span>${esc(adminEditingProfile.survey?.plankSeconds??"—")} giây</div></div>
-    ${adminEditingProfile.survey?.limitations?`<div class="sb"><b>Lưu ý cần đọc trước khi chỉnh lịch</b><p>${esc(adminEditingProfile.survey.limitations)}</p></div>`:""}</div>
-    <div class="card"><div class="eyebrow">BẢNG LỊCH 30 NGÀY</div><p class="muted" style="font-size:12px;margin:5px 0 12px">Chọn một ngày bất kỳ để chỉnh riêng ngày đó. Mỗi ngày có thể có bài tập khác nhau.</p><div class="mtabs">${monthTabs}</div><div class="cal">${calendar}</div></div>
+  const editorTitle = adminEditingShared ? "Lịch tập chung" : "Cá nhân hóa lịch tập";
+  const editorSubtitle = adminEditingShared ? "Áp dụng mặc định cho tất cả tài khoản chưa có lịch riêng." : `${esc(adminEditingProfile?.email||"")} · Lịch riêng của tài khoản này.`;
+  root.innerHTML=`<div class="main">${pageHead("ADMIN / LỊCH TẬP", editorTitle, editorSubtitle)}
+    <div class="card"><div class="row" style="justify-content:space-between"><div><b>${adminEditingShared?"Lịch mặc định toàn hệ thống":esc(adminEditingProfile.displayName||"Người dùng")}</b><p class="muted" style="font-size:12px">${editorSubtitle}</p></div><button class="ghost mini" data-act="adminBack">Quay lại danh sách</button></div>
+    ${!adminEditingShared?`<div class="kv"><div><span>Mục tiêu</span>${esc(adminEditingProfile.survey?.goal||"—")}</div><div><span>Tuổi</span>${esc(adminEditingProfile.survey?.age||"—")}</div><div><span>Khả năng chống đẩy</span>${esc(adminEditingProfile.survey?.pushups??"—")}</div><div><span>Plank</span>${esc(adminEditingProfile.survey?.plankSeconds??"—")} giây</div></div>${adminEditingProfile.survey?.limitations?`<div class="sb"><b>Lưu ý cần đọc trước khi chỉnh lịch</b><p>${esc(adminEditingProfile.survey.limitations)}</p></div>`:""}`:""}</div>
+    <div class="card"><div class="eyebrow">BẢNG LỊCH 30 NGÀY</div><p class="muted" style="font-size:12px;margin:5px 0 12px">${adminEditingShared?"Chỉnh lịch mẫu chung; người dùng chưa có lịch riêng sẽ nhận lịch này.":"Chọn một ngày bất kỳ để chỉnh riêng ngày đó. Mỗi ngày có thể có bài tập khác nhau."}</p><div class="mtabs">${monthTabs}</div><div class="cal">${calendar}</div></div>
     <div class="eyebrow">SÁU BẢNG LỊCH · 180 NGÀY</div>${sixTables}
     <div class="card"><div class="topline"><div><div class="eyebrow">ĐANG CHỈNH SỬA</div><h3>Tháng ${adminMonthIndex+1} · Ngày ${adminDayIndex+1}</h3></div><span class="tag">Chỉnh từng ngày</span></div>
       <label style="display:grid;gap:7px;margin-bottom:12px">Tên buổi tập<input data-admin-change="title" value="${esc(selected.title||"")}" placeholder="Ví dụ: Toàn thân nhẹ"></label>
       <label class="gate-check"><input type="checkbox" data-admin-change="rest" ${selected.rest?"checked":""}> Đây là ngày nghỉ / phục hồi</label>
       ${!selected.rest?`<div class="admin-task-head"><span>Bài tập</span><span>Mục tiêu</span><span>Đơn vị</span><span>Ghi chú</span><span></span></div>${(selected.t||[]).map((t,j)=>`<div class="admin-task"><select data-admin-change="key" data-index="${j}">${opts(t.key)}</select><input type="number" min="1" max="10000" data-admin-change="goal" data-index="${j}" value="${esc(t.goal||1)}"><select data-admin-change="unit" data-index="${j}"><option value="reps" ${t.unit==="reps"?"selected":""}>Lần</option><option value="sec" ${t.unit==="sec"?"selected":""}>Giây</option></select><input data-admin-change="note" data-index="${j}" value="${esc(t.note||"")}" placeholder="Ghi chú"><button class="ghost mini" data-act="adminRemoveTask" data-index="${j}">Xóa</button></div>`).join("")}<button class="ghost mini" data-act="adminAddTask">+ Thêm bài tập</button>`:`<p class="muted" style="font-size:12px;margin-top:10px">Ngày nghỉ phục hồi. Bỏ chọn nếu muốn thêm bài tập.</p>`}
-      <div class="row" style="margin-top:14px"><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.max(0,adminDayIndex-1)}" ${adminDayIndex===0?"disabled":""}>Ngày trước</button><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.min(29,adminDayIndex+1)}" ${adminDayIndex===29?"disabled":""}>Ngày tiếp</button><button class="volt" data-act="adminSavePlan">Lưu lịch 6 tháng</button><button class="ghost" data-act="adminBack">Hủy</button></div>
-      <p class="muted" style="font-size:11px;margin-top:10px">Lịch lưu theo từng ngày cho đúng tài khoản này. Tiến độ và nhật ký cũ không bị xóa.</p>
+      <div class="row" style="margin-top:14px"><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.max(0,adminDayIndex-1)}" ${adminDayIndex===0?"disabled":""}>Ngày trước</button><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.min(29,adminDayIndex+1)}" ${adminDayIndex===29?"disabled":""}>Ngày tiếp</button><button class="volt" data-act="adminSavePlan">${adminEditingShared?"Phát hành lịch chung":"Lưu lịch riêng 6 tháng"}</button><button class="ghost" data-act="adminBack">Hủy</button></div>
+      <p class="muted" style="font-size:11px;margin-top:10px">${adminEditingShared?"Lịch chung được lưu vào system_config và đồng bộ tới người dùng.":"Lịch lưu riêng cho tài khoản này. Tiến độ và nhật ký cũ không bị xóa."}</p>
     </div></div>`;
+}
+async function openAdminSharedPlan() {
+  if(!isAdmin()) return;
+  const snap=await getDoc(doc(db,"system_config","shared_workout_plan"));
+  const existing=snap.exists()?(snap.data().workoutPlan||null):null;
+  const base=existing?.weekly || buildPersonalizedPlan({goal:"general",level:"beginner",activityLevel:"medium",equipment:"bodyweight",daysPerWeek:3,sessionMinutes:30});
+  if(Array.isArray(existing?.months)&&existing.months.length===6&&existing.months.every(m=>Array.isArray(m)&&m.length===30)) adminPlanMonths=JSON.parse(JSON.stringify(existing.months));
+  else adminPlanMonths=Array.from({length:6},()=>Array.from({length:30},(_,i)=>JSON.parse(JSON.stringify(base[i%7]))));
+  for(const month of adminPlanMonths) for(let i=0;i<30;i++) { if(!month[i]) month[i]={title:"Nghỉ & phục hồi",dur:"—",rest:true,t:[]}; month[i].dayNumber=i+1; if(month[i].rest==null) month[i].rest=!(month[i].t||[]).length; if(!month[i].t) month[i].t=[]; }
+  adminEditingShared=true; adminEditingUid=null; adminEditingProfile={displayName:"Lịch chung"}; adminMonthIndex=0; adminDayIndex=0; adminPlanDraft=adminPlanMonths[0]; renderAdminPlanEditor();
 }
 async function openAdminPlan(uid) {
   if(!isAdmin()) return;
   const snap=await getDoc(profileRef(uid));
   if(!snap.exists()) { toast("Không tìm thấy hồ sơ người dùng."); return; }
-  adminEditingUid=uid; adminEditingProfile=snap.data()||{};
+  adminEditingShared=false; adminEditingUid=uid; adminEditingProfile=snap.data()||{};
   const existing=adminEditingProfile.workoutPlan||{};
   const base=existing.weekly || buildPersonalizedPlan(adminEditingProfile.survey||{});
   if(Array.isArray(existing.months)&&existing.months.length===6&&existing.months.every(m=>Array.isArray(m)&&m.length===30)) {
@@ -1392,7 +1411,7 @@ async function openAdminPlan(uid) {
   adminMonthIndex=0; adminDayIndex=0; adminPlanDraft=adminPlanMonths[0]; renderAdminPlanEditor();
 }
 async function saveAdminPlan() {
-  if(!isAdmin()||!adminEditingUid||!adminPlanMonths.length) return;
+  if(!isAdmin()||(!adminEditingUid&&!adminEditingShared)||!adminPlanMonths.length) return;
   adminPlanMonths[adminMonthIndex]=adminPlanDraft;
   const normalized=adminPlanMonths.map(month=>month.map((d,i)=>({
     ...d,dayNumber:i+1,title:String(d.title||"Buổi tập").slice(0,100),
@@ -1400,10 +1419,16 @@ async function saveAdminPlan() {
     rest:!!d.rest,
     t:d.rest?[]:(d.t||[]).map(t=>({...t,name:EX[t.key]?.n||t.name||t.key,goal:Math.max(1,Number(t.goal)||1),unit:t.unit==="sec"?"sec":"reps",note:String(t.note||"").slice(0,180)}))
   })));
-  const workoutPlan={...(adminEditingProfile.workoutPlan||{}),startDate:adminEditingProfile.workoutPlan?.startDate||todayStr(),months:normalized,weekly:normalized[0].slice(0,7),adminEditedAt:new Date().toISOString(),adminEditedBy:currentUser.email||"admin"};
-  await setDoc(profileRef(adminEditingUid),{workoutPlan,updatedAt:serverTimestamp()},{merge:true});
-  toast("Đã lưu lịch 180 ngày riêng cho người dùng này.");
-  adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[];
+  const workoutPlan={...(adminEditingProfile?.workoutPlan||{}),startDate:adminEditingProfile?.workoutPlan?.startDate||todayStr(),months:normalized,weekly:normalized[0].slice(0,7),adminEditedAt:new Date().toISOString(),adminEditedBy:currentUser.email||"admin"};
+  if(adminEditingShared) {
+    await setDoc(doc(db,"system_config","shared_workout_plan"),{workoutPlan,updatedAt:serverTimestamp(),updatedBy:currentUser.email||"admin"},{merge:true});
+    sharedWorkoutPlan=workoutPlan;
+    toast("Đã phát hành lịch chung 180 ngày cho người dùng.");
+  } else {
+    await setDoc(profileRef(adminEditingUid),{workoutPlan,updatedAt:serverTimestamp()},{merge:true});
+    toast("Đã lưu lịch 180 ngày riêng cho người dùng này.");
+  }
+  adminEditingShared=false; adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[];
   await renderAdmin();
 }
 function updateAdminPlanField(el) {
@@ -1481,11 +1506,12 @@ document.addEventListener("click", async e => {
     case "adminSelectMonthDay": adminPlanMonths[adminMonthIndex]=adminPlanDraft; adminMonthIndex=Math.max(0,Math.min(5,Number(t.dataset.month)||0)); adminDayIndex=Math.max(0,Math.min(29,Number(t.dataset.day)||0)); adminPlanDraft=adminPlanMonths[adminMonthIndex]; renderAdminPlanEditor(); break;
     case "editSurvey": surveyStep = 0; surveyDraft = null; try { localStorage.removeItem(SURVEY_KEY); } catch (x) {} gateError = ""; renderGate(); break;
     case "checkAccess": await refreshAccessState(); break;
-    case "adminRefresh": adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[]; await renderAdmin(); break;
+    case "adminRefresh": adminEditingShared=false; adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[]; await renderAdmin(); break;
     case "surveyNext": moveSurvey(1); break;
     case "surveyPrev": moveSurvey(-1); break;
     case "adminEditPlan": await openAdminPlan(t.dataset.uid); break;
-    case "adminBack": adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[]; await renderAdmin(); break;
+    case "adminEditSharedPlan": await openAdminSharedPlan(); break;
+    case "adminBack": adminEditingShared=false; adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[]; await renderAdmin(); break;
     case "adminAddTask": { const d=adminPlanDraft?.[adminDayIndex]; if(d){ d.rest=false; d.t=d.t||[]; d.t.push({key:"squat",name:EX.squat?.n||"Squat",goal:8,unit:"reps",note:""}); adminPlanMonths[adminMonthIndex]=adminPlanDraft; renderAdminPlanEditor(); } break; }
     case "adminRemoveTask": { const d=adminPlanDraft?.[adminDayIndex]; if(d){ d.t.splice(Number(t.dataset.index),1); adminPlanMonths[adminMonthIndex]=adminPlanDraft; renderAdminPlanEditor(); } break; }
     case "adminSavePlan": await saveAdminPlan(); break;
@@ -1603,12 +1629,20 @@ if (auth) {
   onAuthStateChanged(auth, async user => {
     accessUnsub?.(); accessUnsub = null;
     profileUnsub?.(); profileUnsub = null;
+    sharedPlanUnsub?.(); sharedPlanUnsub = null; sharedWorkoutPlan = null;
     currentUser = user || null; authReady = true; gateError = ""; basicCompleted = new Set();
     if (!currentUser) {
       recordsUnsub?.(); recordsUnsub = null; accessStatus = "signed_out"; profileData = null; document.querySelector(".topbar")?.classList.add("hidden"); renderGate();
       return;
     }
     await refreshAccessState();
+    // Lịch chung của Admin: đọc realtime để mọi tài khoản nhận cập nhật ngay.
+    sharedPlanUnsub = onSnapshot(doc(db,"system_config","shared_workout_plan"), snap => {
+      const next = snap.exists() ? (snap.data().workoutPlan || null) : null;
+      const changed = JSON.stringify(next) !== JSON.stringify(sharedWorkoutPlan);
+      sharedWorkoutPlan = next;
+      if(changed && accessStatus === "approved") render();
+    }, err => console.warn("Shared workout plan sync:",err));
     // Theo dõi trạng thái duyệt realtime: Admin duyệt/tạm khóa thì giao diện tự cập nhật.
     accessUnsub = onSnapshot(accessRef(currentUser.uid), snap => {
       const a = snap.exists() ? snap.data() : {};
