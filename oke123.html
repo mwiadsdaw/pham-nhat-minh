@@ -154,6 +154,31 @@ table.ft td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
 table.ft td:last-child{text-align:right;font-weight:800}
 .s-ok{color:var(--gr)}.s-warn{color:#ffb454}.s-na{color:var(--mu)}
 
+
+/* SURVEY WIZARD — từng câu như một slide */
+.survey-progress{height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:16px 0 22px}
+.survey-progress i{display:block;height:100%;background:var(--volt);width:0;transition:width .25s}
+.survey-step{display:none;min-height:270px;animation:surveyIn .22s ease}
+.survey-step.active{display:block}
+.survey-step h2{font-family:'Anton',sans-serif;font-size:clamp(25px,4vw,34px);letter-spacing:.5px;margin:8px 0}
+.survey-step .question-hint{color:var(--mu);font-size:13px;margin-bottom:20px}
+.survey-step label{display:grid;gap:8px;color:#e8ebf3;font-size:13px;font-weight:800;margin:14px 0}
+.survey-step input:not([type=checkbox]),.survey-step select,.survey-step textarea{width:100%;padding:14px;border-radius:13px;border:1px solid rgba(255,255,255,.17);background:#191b21;color:#fff;font:inherit;font-size:15px;outline:none}
+.survey-step input:focus,.survey-step select:focus,.survey-step textarea:focus{border-color:var(--volt)}
+.survey-step option{background:#191b21}
+.survey-step .survey-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.survey-controls{display:flex;gap:10px;margin-top:20px}
+.survey-controls button{flex:1;min-height:46px}
+.survey-count{font-size:11px;letter-spacing:1px;color:var(--volt);font-weight:900}
+@keyframes surveyIn{from{opacity:.3;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:560px){.survey-step .survey-grid{grid-template-columns:1fr}.survey-step{min-height:300px}}
+.admin-task{display:grid;grid-template-columns:minmax(150px,1.4fr) 90px 90px minmax(130px,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.admin-task input,.admin-task select,.admin-day input,.admin-day select{min-width:0;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--ln);background:#191b21;color:#fff;font:inherit;font-size:12px}
+.admin-day{border:1px solid var(--ln);border-radius:16px;padding:14px;margin:12px 0;background:rgba(0,0,0,.18)}
+.admin-day-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.admin-task-head{display:grid;grid-template-columns:minmax(150px,1.4fr) 90px 90px minmax(130px,1fr) auto;gap:8px;color:var(--mu);font-size:10px;margin-top:12px}
+.month-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:720px){.admin-task,.admin-task-head{grid-template-columns:1fr 1fr}.admin-task input[data-admin-change="note"]{grid-column:1/-1}.admin-task button{grid-column:1/-1}.admin-task-head{display:none}}
+
 /* AUTH + SURVEY */
 .topbar.hidden{display:none!important}
 .gate{min-height:100vh;display:grid;place-items:center;padding:24px 14px;background:radial-gradient(circle at 50% 0%,rgba(216,246,29,.10),transparent 42%),#111215}
@@ -201,7 +226,7 @@ table.ft td:last-child{text-align:right;font-weight:800}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, linkWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1O0rlybpLzv5aX2otgGPZdJc1l5pASyo",
@@ -218,7 +243,9 @@ const KINDS = ["session", "daily_progress", "theme"];
 
 let appFirebase = null, db = null, auth = null, recordsCol = null;
 let currentUser = null, authReady = false, accessStatus = "checking", accessReason = "", profileData = null;
-let gateError = "", surveyDraft = null, gateBusy = false;
+let gateError = "", surveyDraft = null, gateBusy = false, surveyStep = 0;
+let adminEditingUid = null, adminEditingProfile = null, adminPlanDraft = null, adminPlanMonths = [], adminMonthIndex = 0, adminDayIndex = 0;
+let basicCompleted = new Set(), basicSelectedKey = null;
 const SURVEY_KEY = "levelup_survey_draft_v1";
 try {
   appFirebase = initializeApp(firebaseConfig);
@@ -234,6 +261,10 @@ const DEFAULT_CARD2 = "https://images.unsplash.com/photo-1583454110551-21f2fa2af
 /* ---------- đăng nhập, khảo sát và duyệt tài khoản ---------- */
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
+const facebookProvider = new FacebookAuthProvider();
+facebookProvider.addScope("email");
+const isFacebookUser = user => !!user?.providerData?.some(p => p.providerId === "facebook.com");
+const hasFullAccess = () => isAdmin() || isFacebookUser(currentUser);
 const profileRef = uid => doc(db, "users", uid);
 const accessRef = uid => doc(db, "access", uid);
 function readSurveyDraft() {
@@ -273,7 +304,8 @@ async function refreshAccessState() {
     }
     if (!profileData?.survey) { accessStatus = "needs_survey"; renderGate(); return; }
     const a = accessSnap.exists() ? accessSnap.data() : {};
-    accessStatus = ["approved", "rejected", "suspended"].includes(a.status) ? a.status : "pending";
+    accessStatus = ["rejected", "suspended"].includes(a.status) ? a.status : "approved";
+    await loadBasicCompletion();
     accessReason = typeof a.reason === "string" ? a.reason : "";
     if (accessStatus === "approved") {
       // Người dùng thường dùng vùng dữ liệu riêng. Tài khoản quản trị giữ nguyên dữ liệu cũ.
@@ -301,10 +333,73 @@ async function loginGoogle() {
   catch (err) { console.error(err); gateError = err.code === "auth/popup-closed-by-user" ? "Bạn đã đóng cửa sổ đăng nhập." : "Đăng nhập Google chưa thành công: " + (err.message || err.code || "lỗi không xác định"); }
   gateBusy = false; renderGate();
 }
+async function loginFacebook() {
+  if (!auth || gateBusy) return;
+  if (!surveyDraft && !currentUser) { gateError = "Hãy hoàn thành khảo sát trước khi đăng nhập."; renderGate(); return; }
+  gateBusy = true; gateError = ""; renderGate();
+  try {
+    const result = (currentUser && !isFacebookUser(currentUser))
+      ? await linkWithPopup(currentUser, facebookProvider)
+      : await signInWithPopup(auth, facebookProvider);
+    currentUser = result.user || auth.currentUser;
+    await refreshAccessState();
+    if (hasFullAccess()) toast("Đã mở khóa các tính năng nâng cao.");
+  } catch (err) {
+    console.error(err);
+    if (["auth/account-exists-with-different-credential","auth/credential-already-in-use"].includes(err.code)) gateError = "Tài khoản Facebook này đang gắn với một tài khoản Firebase khác. Hãy đăng nhập bằng đúng tài khoản đã dùng trước đó; nếu muốn gộp tài khoản, cần xử lý liên kết trong Firebase Authentication.";
+    else gateError = err.code === "auth/popup-closed-by-user" ? "Bạn đã đóng cửa sổ Facebook." : "Đăng nhập Facebook chưa thành công: " + (err.message || err.code || "lỗi không xác định");
+  }
+  gateBusy = false; renderGate();
+}
 async function logoutGoogle() {
   if (!auth) return;
   stopAll(); await signOut(auth); currentUser = null; accessStatus = "checking"; renderGate();
 }
+function surveyMarkup() {
+  const steps = [
+    `<div class="survey-step active" data-step="0"><div class="survey-count">CÂU 01 / 10</div><h2>Bạn bao nhiêu tuổi?</h2><p class="question-hint">Độ tuổi giúp điều chỉnh mức vận động phù hợp.</p><label>Tuổi của bạn<input name="age" type="number" min="10" max="100" placeholder="Ví dụ: 16" value="${esc(surveyDraft?.age || "")}" data-required="1"></label></div>`,
+    `<div class="survey-step" data-step="1"><div class="survey-count">CÂU 02 / 10</div><h2>Mục tiêu chính của bạn?</h2><p class="question-hint">Chọn mục tiêu bạn muốn ưu tiên nhất.</p><label>Mục tiêu<select name="goal" data-required="1"><option value="">Chọn mục tiêu</option><option value="strength">Tăng sức mạnh</option><option value="fitness">Cải thiện thể lực tổng thể</option><option value="posture">Cải thiện thói quen tư thế</option><option value="mobility">Tăng độ linh hoạt</option><option value="general">Duy trì vận động lành mạnh</option></select></label></div>`,
+    `<div class="survey-step" data-step="2"><div class="survey-count">CÂU 03 / 10</div><h2>Hiện tại bạn vận động thế nào?</h2><p class="question-hint">Chọn mức gần đúng với sinh hoạt thường ngày.</p><label>Mức độ hoạt động<select name="activityLevel" data-required="1"><option value="">Chọn một mức</option><option value="low">Ít vận động, ngồi nhiều</option><option value="medium">Có đi bộ/chơi thể thao đôi lúc</option><option value="high">Vận động hoặc chơi thể thao thường xuyên</option></select></label></div>`,
+    `<div class="survey-step" data-step="3"><div class="survey-count">CÂU 04 / 10</div><h2>Kinh nghiệm tập luyện?</h2><p class="question-hint">Không cần chọn mức cao; hãy chọn đúng khả năng hiện tại.</p><label>Kinh nghiệm<select name="level" data-required="1"><option value="">Chọn mức độ</option><option value="beginner">Mới bắt đầu</option><option value="some">Đã tập một thời gian</option><option value="regular">Tập tương đối thường xuyên</option></select></label></div>`,
+    `<div class="survey-step" data-step="4"><div class="survey-count">CÂU 05 / 10</div><h2>Khả năng hiện tại của bạn?</h2><p class="question-hint">Nhập số lần hoặc thời gian bạn làm được với kỹ thuật thoải mái. Có thể để 0.</p><div class="survey-grid"><label>Chống đẩy liên tục<input name="pushups" type="number" min="0" max="100" value="${esc(surveyDraft?.pushups ?? 0)}"></label><label>Plank (giây)<input name="plankSeconds" type="number" min="0" max="600" value="${esc(surveyDraft?.plankSeconds ?? 0)}"></label></div></div>`,
+    `<div class="survey-step" data-step="5"><div class="survey-count">CÂU 06 / 10</div><h2>Bạn có dụng cụ gì?</h2><p class="question-hint">Chỉ chọn dụng cụ bạn thực sự có thể sử dụng.</p><label>Dụng cụ<select name="equipment" data-required="1"><option value="bodyweight">Không có dụng cụ</option><option value="band">Dây kháng lực</option><option value="dumbbell">Tạ tay</option><option value="bar">Xà đơn</option><option value="mixed">Có nhiều loại dụng cụ</option></select></label></div>`,
+    `<div class="survey-step" data-step="6"><div class="survey-count">CÂU 07 / 10</div><h2>Lịch của bạn có thể sắp xếp thế nào?</h2><p class="question-hint">Chọn số ngày và thời lượng thực tế để dễ duy trì.</p><div class="survey-grid"><label>Số ngày/tuần<select name="days"><option value="2">2 ngày</option><option value="3" selected>3 ngày</option><option value="4">4 ngày</option><option value="5">5 ngày</option></select></label><label>Thời gian/buổi<select name="duration"><option value="15">15 phút</option><option value="30" selected>30 phút</option><option value="45">45 phút</option><option value="60">60 phút</option></select></label></div></div>`,
+    `<div class="survey-step" data-step="7"><div class="survey-count">CÂU 08 / 10</div><h2>Bạn thích hình thức vận động nào?</h2><p class="question-hint">Để lịch tập có những hoạt động bạn dễ theo lâu dài.</p><label>Ưu tiên<select name="preferredMode" data-required="1"><option value="mixed">Kết hợp nhiều loại</option><option value="home">Tập tại nhà</option><option value="cardio">Đi bộ, chạy nhẹ, đạp xe hoặc bơi</option><option value="strength">Bài tập sức mạnh</option><option value="mobility">Giãn cơ và vận động linh hoạt</option></select></label></div>`,
+    `<div class="survey-step" data-step="8"><div class="survey-count">CÂU 09 / 10</div><h2>Có điều gì cần tránh không?</h2><p class="question-hint">Hãy ghi rõ động tác gây khó chịu, chấn thương hoặc giới hạn vận động. Có thể để trống.</p><label>Lưu ý<textarea name="limitations" rows="4" placeholder="Ví dụ: đau khi squat sâu, không có chỗ tập rộng…">${esc(surveyDraft?.limitations || "")}</textarea></label></div>`,
+    `<div class="survey-step" data-step="9"><div class="survey-count">CÂU 10 / 10</div><h2>Kiểm tra và gửi khảo sát</h2><p class="question-hint">Thông tin sẽ được lưu vào tài khoản của bạn để Admin xem và điều chỉnh lịch tập.</p><label class="gate-check"><input name="consent" type="checkbox" data-required="1"><span>Tôi xác nhận thông tin đã khai là đúng và hiểu đây là gợi ý vận động, không thay thế tư vấn y tế.</span></label><p class="muted" style="font-size:12px">Sau khi gửi khảo sát, chọn Google để dùng bản cơ bản hoặc Facebook để mở khóa tính năng AI.</p></div>`
+  ];
+  return `<form id="surveyForm" class="survey-form" novalidate><div class="survey-progress"><i id="surveyProgress" style="width:${(surveyStep+1)*10}%"></i></div>${steps.join("")}<div class="survey-controls"><button type="button" class="ghost" data-act="surveyPrev" ${surveyStep===0?"disabled":""}>Quay lại</button>${surveyStep<9?`<button type="button" class="volt" data-act="surveyNext">Tiếp theo</button>`:`<button class="volt" type="submit">Gửi khảo sát</button>`}</div></form>`;
+}
+function validateSurveyStep() {
+  const box = document.querySelector(`.survey-step[data-step="${surveyStep}"]`);
+  if (!box) return true;
+  for (const el of box.querySelectorAll("[data-required]")) {
+    const ok = el.type === "checkbox" ? el.checked : String(el.value || "").trim() !== "";
+    if (!ok) { el.focus(); toast("Bạn hãy trả lời câu hỏi này trước khi tiếp tục."); return false; }
+    if (el.name === "age" && (Number(el.value) < 10 || Number(el.value) > 100)) { el.focus(); toast("Hãy nhập độ tuổi hợp lệ."); return false; }
+  }
+  return true;
+}
+function moveSurvey(delta) {
+  if (delta > 0 && !validateSurveyStep()) return;
+  surveyStep = Math.max(0, Math.min(9, surveyStep + delta));
+  const form = $("#surveyForm");
+  if (form) {
+    form.querySelectorAll(".survey-step").forEach((el,i)=>el.classList.toggle("active", i===surveyStep));
+    const bar = $("#surveyProgress"); if (bar) bar.style.width = ((surveyStep+1)*10)+"%";
+    const prev = form.querySelector('[data-act="surveyPrev"]'); if (prev) prev.disabled = surveyStep===0;
+    const next = form.querySelector('[data-act="surveyNext"]');
+    if (next && surveyStep===9) { next.remove(); }
+    if (surveyStep===9 && !form.querySelector('button[type="submit"]')) {
+      const b=document.createElement("button"); b.type="submit"; b.className="volt"; b.textContent="Gửi khảo sát"; form.querySelector(".survey-controls").appendChild(b);
+    }
+    if (surveyStep<9) {
+      const submit=form.querySelector('button[type="submit"]'); if(submit) submit.remove();
+      if(!form.querySelector('[data-act="surveyNext"]')) { const b=document.createElement("button"); b.type="button"; b.className="volt"; b.dataset.act="surveyNext"; b.textContent="Tiếp theo"; form.querySelector(".survey-controls").appendChild(b); }
+    }
+  }
+}
+
 function renderGate() {
   const root = $("#app"); if (!root) return;
   $("#intro")?.classList.add("hide");
@@ -317,31 +412,12 @@ function renderGate() {
   if (!currentUser) {
     const hasSurvey = !!surveyDraft;
     root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><div class="eyebrow">BƯỚC 1 · KHẢO SÁT CÁ NHÂN</div><h1>Thiết lập lộ trình tập luyện</h1><p class="gate-sub">Trả lời các câu hỏi để hệ thống chọn bài tập phù hợp. Khảo sát được lưu tạm trên thiết bị này trước khi đăng nhập.</p>${err}
-      ${hasSurvey ? `<div class="gate-success"><b>Đã lưu khảo sát trên thiết bị này.</b><p>Bước tiếp theo là đăng nhập Google để gắn khảo sát với tài khoản và gửi yêu cầu xét duyệt.</p><button class="volt gate-btn" type="button" data-act="googleLogin" ${gateBusy ? "disabled" : ""}>${gateBusy ? "Đang mở Google…" : "Đăng nhập bằng Google"}</button><button class="ghost gate-btn" type="button" data-act="editSurvey">Chỉnh sửa khảo sát</button></div>` : `<form id="surveyForm" class="survey-form">
-        <label>Độ tuổi<input name="age" type="number" min="10" max="100" required placeholder="Ví dụ: 16"></label>
-        <label>Mục tiêu chính<select name="goal" required><option value="">Chọn mục tiêu</option><option value="strength">Tăng sức mạnh</option><option value="fitness">Cải thiện thể lực tổng thể</option><option value="posture">Cải thiện thói quen tư thế</option><option value="mobility">Tăng độ linh hoạt</option><option value="general">Duy trì vận động lành mạnh</option></select></label>
-        <label>Mức độ hiện tại<select name="level" required><option value="">Chọn mức độ</option><option value="beginner">Mới bắt đầu</option><option value="some">Đã tập một thời gian</option><option value="regular">Tập tương đối thường xuyên</option></select></label>
-        <div class="survey-grid"><label>Chống đẩy liên tục<input name="pushups" type="number" min="0" max="100" value="0"></label><label>Plank giữ được (giây)<input name="plankSeconds" type="number" min="0" max="600" value="0"></label></div>
-        <label>Dụng cụ hiện có<select name="equipment" required><option value="bodyweight">Không có dụng cụ</option><option value="band">Dây kháng lực</option><option value="dumbbell">Tạ tay</option><option value="bar">Xà đơn</option><option value="mixed">Có nhiều loại dụng cụ</option></select></label>
-        <div class="survey-grid"><label>Số ngày có thể vận động/tuần<select name="days"><option value="2">2 ngày</option><option value="3" selected>3 ngày</option><option value="4">4 ngày</option><option value="5">5 ngày</option><option value="6">6 ngày</option></select></label><label>Thời gian mỗi buổi<select name="duration"><option value="15">Khoảng 15 phút</option><option value="30" selected>Khoảng 30 phút</option><option value="45">Khoảng 45 phút</option><option value="60">Khoảng 60 phút</option></select></label></div>
-        <label>Điều cần lưu ý khi vận động<textarea name="limitations" rows="3" placeholder="Ví dụ: động tác nào gây khó chịu, chấn thương cũ hoặc điều bạn muốn hệ thống tránh. Có thể để trống."></textarea></label>
-        <label class="gate-check"><input name="consent" type="checkbox" required><span>Tôi xác nhận thông tin trên là đúng và hiểu rằng đây là gợi ý vận động, không thay thế tư vấn y tế.</span></label>
-        <button class="volt gate-btn" type="submit">Lưu khảo sát và tiếp tục</button>
-      </form>`}</div></section>`;
+      ${hasSurvey ? `<div class="gate-success"><b>Đã lưu khảo sát trên thiết bị này.</b><p>Bước tiếp theo là đăng nhập để gắn khảo sát với tài khoản. Google mở bản cơ bản; Facebook mở khóa các tính năng AI.</p><button class="volt gate-btn" type="button" data-act="googleLogin" ${gateBusy ? "disabled" : ""}>${gateBusy ? "Đang mở Google…" : "Tiếp tục với Google · Bản cơ bản"}</button><button class="ghost gate-btn" type="button" data-act="facebookLogin" ${gateBusy ? "disabled" : ""}>Đăng nhập Facebook · Mở khóa đầy đủ</button><button class="ghost gate-btn" type="button" data-act="editSurvey">Chỉnh sửa khảo sát</button></div>` : `${surveyMarkup()}`}</div></section>`;
     return;
   }
   const email = esc(currentUser.email || "");
   if (accessStatus === "needs_survey") {
-    root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><div class="eyebrow">BƯỚC 1 · KHẢO SÁT CÁ NHÂN</div><h1>Hoàn tất hồ sơ tập luyện</h1><p class="gate-sub">Tài khoản ${email} chưa có khảo sát. Hoàn thành biểu mẫu dưới đây để gửi yêu cầu xét duyệt.</p>${err}<form id="surveyForm" class="survey-form">
-      <label>Độ tuổi<input name="age" type="number" min="10" max="100" required placeholder="Ví dụ: 16"></label>
-      <label>Mục tiêu chính<select name="goal" required><option value="">Chọn mục tiêu</option><option value="strength">Tăng sức mạnh</option><option value="fitness">Cải thiện thể lực tổng thể</option><option value="posture">Cải thiện thói quen tư thế</option><option value="mobility">Tăng độ linh hoạt</option><option value="general">Duy trì vận động lành mạnh</option></select></label>
-      <label>Mức độ hiện tại<select name="level" required><option value="">Chọn mức độ</option><option value="beginner">Mới bắt đầu</option><option value="some">Đã tập một thời gian</option><option value="regular">Tập tương đối thường xuyên</option></select></label>
-      <div class="survey-grid"><label>Chống đẩy liên tục<input name="pushups" type="number" min="0" max="100" value="0"></label><label>Plank giữ được (giây)<input name="plankSeconds" type="number" min="0" max="600" value="0"></label></div>
-      <label>Dụng cụ hiện có<select name="equipment"><option value="bodyweight">Không có dụng cụ</option><option value="band">Dây kháng lực</option><option value="dumbbell">Tạ tay</option><option value="bar">Xà đơn</option><option value="mixed">Có nhiều loại dụng cụ</option></select></label>
-      <div class="survey-grid"><label>Số ngày có thể vận động/tuần<select name="days"><option value="2">2 ngày</option><option value="3" selected>3 ngày</option><option value="4">4 ngày</option><option value="5">5 ngày</option><option value="6">6 ngày</option></select></label><label>Thời gian mỗi buổi<select name="duration"><option value="15">Khoảng 15 phút</option><option value="30" selected>Khoảng 30 phút</option><option value="45">Khoảng 45 phút</option><option value="60">Khoảng 60 phút</option></select></label></div>
-      <label>Điều cần lưu ý khi vận động<textarea name="limitations" rows="3" placeholder="Động tác gây khó chịu, chấn thương cũ hoặc điều cần tránh. Có thể để trống."></textarea></label>
-      <label class="gate-check"><input name="consent" type="checkbox" required><span>Tôi xác nhận thông tin trên là đúng và hiểu đây là gợi ý vận động, không thay thế tư vấn y tế.</span></label>
-      <button class="volt gate-btn" type="submit">Lưu khảo sát và gửi yêu cầu</button></form><button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`; return;
+    root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><div class="eyebrow">BƯỚC 1 · KHẢO SÁT CÁ NHÂN</div><h1>Hoàn tất hồ sơ tập luyện</h1><p class="gate-sub">Tài khoản ${email} chưa có khảo sát. Hoàn thành biểu mẫu dưới đây để gửi yêu cầu xét duyệt.</p>${err}${surveyMarkup()}<button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`; return;
   }
   if (accessStatus === "pending") {
     root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><div class="gate-status">ĐANG CHỜ DUYỆT</div><h1>Yêu cầu đã được ghi nhận</h1><p>Tài khoản <b>${email}</b> đã đăng nhập và gửi khảo sát. Quyền truy cập sẽ được mở sau khi Admin xác nhận.</p><p>Hãy liên hệ Admin qua Facebook để trao đổi về việc đăng ký:</p><a class="gate-link" href="${facebook}" target="_blank" rel="noopener">Liên hệ Admin trên Facebook</a><button class="ghost gate-btn" data-act="checkAccess">Kiểm tra lại trạng thái</button><button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`; return;
@@ -351,6 +427,10 @@ function renderGate() {
   }
   if (accessStatus === "error") {
     root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><h1>Không thể xác minh quyền truy cập</h1><p>${esc(accessReason)}</p><button class="ghost gate-btn" data-act="checkAccess">Thử lại</button><button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`; return;
+  }
+  if (currentUser && !hasFullAccess()) {
+    root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><div class="eyebrow">BẢN CƠ BẢN</div><h1>Chào mừng ${esc(currentUser.displayName || "bạn")}</h1><p>Bạn đang dùng bản cơ bản với 10 bài tập đơn giản. Muốn mở khóa Vận động AI và Tư thế AI, hãy liên kết tài khoản Facebook.</p>${err}<button class="volt gate-btn" data-act="facebookLogin" ${gateBusy ? "disabled" : ""}>Mở khóa bằng Facebook</button><button class="ghost gate-btn" data-act="continueBasic">Tiếp tục dùng bản cơ bản</button><button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`;
+    return;
   }
   document.querySelector(".topbar")?.classList.remove("hidden");
 }
@@ -550,9 +630,10 @@ async function ensurePersonalizedPlan(force = false) {
   const workoutPlan = {
     surveyVersion: survey.version || 1,
     generatedAt: new Date().toISOString(),
+    startDate: existing?.startDate || todayStr(),
     weekly,
     summary: {
-      goal: survey.goal, level: survey.level, daysPerWeek: survey.daysPerWeek,
+      goal: survey.goal, level: survey.level, activityLevel: survey.activityLevel, preferredMode: survey.preferredMode, daysPerWeek: survey.daysPerWeek,
       sessionMinutes: survey.sessionMinutes, equipment: survey.equipment
     }
   };
@@ -562,10 +643,46 @@ async function ensurePersonalizedPlan(force = false) {
   profileData = { ...profileData, workoutPlan };
 }
 
+const BASIC_EXERCISES = [
+  {key:"incline_pushup", group:"Ngực", title:"Chống đẩy vào tường / bục", note:"Chọn mặt tựa chắc chắn; giữ thân thẳng."},
+  {key:"bird_dog", group:"Lưng", title:"Bird Dog", note:"Duỗi tay và chân đối diện, không xoay hông."},
+  {key:"wall_angel_r", group:"Vai", title:"Wall Angel", note:"Di chuyển trong biên độ thoải mái."},
+  {key:"band_biceps_curl", group:"Tay trước", title:"Cuốn tay trước", note:"Chỉ dùng dây kháng lực nhẹ nếu có; không giật."},
+  {key:"tri_ext", group:"Tay sau", title:"Duỗi tay sau", note:"Dùng lực nhẹ, không cố quá tầm."},
+  {key:"dead_bug", group:"Bụng", title:"Dead Bug", note:"Giữ lưng ổn định, thực hiện chậm."},
+  {key:"glute_bridge", group:"Mông", title:"Nâng hông", note:"Nâng vừa tầm, không ưỡn lưng quá mức."},
+  {key:"squat", group:"Đùi trước", title:"Squat nông đến vừa", note:"Giữ gối hướng theo mũi chân; vịn ghế nếu cần."},
+  {key:"calf_raise", group:"Bắp chân", title:"Nhón gót", note:"Có thể vịn tường để giữ thăng bằng."},
+  {key:"wrist_curl", group:"Cẳng tay", title:"Cuốn cổ tay nhẹ", note:"Chỉ dùng vật nhẹ; dừng nếu cổ tay khó chịu."}
+];
+async function loadBasicCompletion() {
+  if (!currentUser || !db) return;
+  try { const snap=await getDoc(doc(db,"users",currentUser.uid,"basicDays",todayStr())); basicCompleted=new Set(snap.exists()?(snap.data().done||[]):[]); }
+  catch(e) { console.warn("Basic progress load:",e); }
+}
+async function toggleBasicDone(key) {
+  if (!currentUser || !db) return;
+  const next=new Set(basicCompleted); next.has(key)?next.delete(key):next.add(key);
+  basicCompleted=next;
+  try { await setDoc(doc(db,"users",currentUser.uid,"basicDays",todayStr()),{done:[...next],updatedAt:serverTimestamp()},{merge:true}); }
+  catch(e) { toast("Không đồng bộ được tiến độ. Kiểm tra Firestore Rules."); }
+  render();
+}
+function renderBasicHome() {
+  return `<div class="main">${pageHead("LEVEL UP · BASIC","10 bài tập cơ bản","Đăng nhập Google · Không có camera AI")}
+    <div class="card"><div class="topline"><div><div class="eyebrow">TIẾN ĐỘ HÔM NAY</div><h3>${basicCompleted.size}/10 bài đã đánh dấu</h3></div><span class="tag">Bản cơ bản</span></div><div class="progress"><i style="width:${basicCompleted.size*10}%"></i></div><p class="muted" style="font-size:12px;margin-top:10px">Đánh dấu sau khi hoàn thành ở mức thoải mái. Không cần cố tập đủ cả 10 bài trong một ngày.</p></div>
+    <div class="tgrid">${BASIC_EXERCISES.map(x=>{const done=basicCompleted.has(x.key),ex=EX[x.key];return `<section class="card"><div class="eyebrow">${esc(x.group)}</div><h3 style="margin:5px 0">${esc(x.title)}</h3><p class="muted" style="font-size:12px">${esc(x.note)}</p><p style="font-size:11px;margin-top:7px;color:var(--volt)">Dụng cụ: ${esc(ex?.q||"Không cần")}</p><p style="font-size:12px;margin-top:9px">${esc(ex?.g?.split("|")[0]||"")}</p><button class="${done?"ghost":"volt"} mini" style="margin-top:12px" data-act="basicDone" data-k="${x.key}">${done?"Đã hoàn thành · Bỏ đánh dấu":"Đánh dấu hoàn thành"}</button></section>`;}).join("")}</div>
+  </div>`;
+}
+
 function dailyPlan(dateKey) {
   const dow = dateFromStr(dateKey).getDay();
-  const personal = profileData?.workoutPlan?.weekly?.[dow];
-  if (personal) return personal;
+  const planStart = profileData?.workoutPlan?.startDate || startDate();
+  const elapsed = Math.max(0, daysDiff(planStart, dateKey));
+  const elapsedMonth = Math.min(5, Math.floor(elapsed/30));
+  const dayInMonth = elapsed % 30;
+  const personal = profileData?.workoutPlan?.months?.[elapsedMonth]?.[dayInMonth] || profileData?.workoutPlan?.weekly?.[dow];
+  if (personal) return {...personal, dayName:["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][dow]};
   const st = stageFor(dateKey), b = st.b, sc = n => Math.round(n * st.mult);
   const T = (key, name, goal, unit, note) => ({ key, name, goal: sc(goal), unit, note });
   const P = {
@@ -790,7 +907,7 @@ function mapSVG(view) {
 const inView = (v, t, id) => { const sh = v === "front" ? FR : BK; return t === "m" ? sh.m.some(x => x[0] === id) : [...COMMON_B, ...sh.b].some(x => x[0] === id); };
 
 /* ---------- trạng thái giao diện ---------- */
-const PAGES = ["home", "fitness", "posture", "admin"];
+const PAGES = ["home", "basic", "fitness", "posture", "admin"];
 let page = PAGES.includes((location.hash || "").slice(1)) ? location.hash.slice(1) : "home";
 let navKeep = false;
 let fitView = "map", mapView = "front", mapLayer = "mb", sel = null, exOpen = null, monthIdx = 0;
@@ -1094,6 +1211,7 @@ const logHTML = () => data.sessions.length ? data.sessions.slice(0, 6).map(s => 
 function refreshHome() { const a = $("#homeStats"), b = $("#homeLog"), c = $("#targetsBox"); if (a) a.innerHTML = statsHTML(); if (b) b.innerHTML = logHTML(); if (c) c.innerHTML = targetsInner(); }
 
 function renderHome() {
+  if (!hasFullAccess()) return renderBasicHome();
   const th = data.theme || {}, bg = th.heroBg || DEFAULT_HERO_BG, c1 = th.card1Img || DEFAULT_CARD1, c2 = th.card2Img || DEFAULT_CARD2, plan = dailyPlan(todayStr());
   return `<section class="hero" style="background-image:url('${esc(bg)}')"><div class="hero-tools"><button type="button" class="ghost mini" data-act="pickBg" data-target="heroBg">Đổi ảnh nền</button></div>
   <div class="hero-in"><p class="hero-k">BUILT FOR PHẠM NHẬT MINH</p><h1 class="hero-t">LET’S GO</h1>
@@ -1204,49 +1322,103 @@ function isAdmin() {
   return (currentUser?.email || "").toLowerCase() === TARGET_GMAIL.toLowerCase();
 }
 async function renderAdmin() {
-  const root = $("#app");
-  if (!root) return;
+  const root = $("#app"); if (!root) return;
   if (!isAdmin()) { page = "home"; location.hash = "home"; return; }
-  root.innerHTML = `<div class="main">${pageHead("ADMIN", "Quản lý tài khoản", "Chỉ chủ website")}
-    <div class="card"><p class="muted">Đang tải danh sách tài khoản và khảo sát…</p></div></div>`;
+  if (adminEditingUid && adminEditingProfile && adminPlanDraft) { renderAdminPlanEditor(); return; }
+  root.innerHTML = `<div class="main">${pageHead("ADMIN", "Quản lý tài khoản", "Chỉ chủ website")}<div class="card"><p class="muted">Đang tải danh sách tài khoản và khảo sát…</p></div></div>`;
   try {
     const snap = await getDocs(collection(db, "users"));
     const rows = await Promise.all(snap.docs.map(async d => {
-      const u = d.data() || {};
-      let a = {};
+      const u = d.data() || {}; let a = {};
       try { const as = await getDoc(accessRef(d.id)); if (as.exists()) a = as.data() || {}; } catch (e) {}
-      return { uid: d.id, name: u.displayName || "Chưa có tên", email: u.email || "—",
-        survey: u.survey || {}, status: a.status || "pending", reason: a.reason || "" };
+      return { uid:d.id, name:u.displayName||"Chưa có tên", email:u.email||"—", survey:u.survey||{}, status:a.status||"pending", reason:a.reason||"", hasPlan:!!u.workoutPlan?.weekly };
     }));
-    rows.sort((a,b) => a.email.localeCompare(b.email));
+    rows.sort((a,b)=>a.email.localeCompare(b.email));
     const statusLabel = st => st === "approved" ? "Đã duyệt" : st === "rejected" ? "Từ chối" : st === "suspended" ? "Tạm khóa" : "Chờ duyệt";
     root.innerHTML = `<div class="main">${pageHead("ADMIN", "Quản lý tài khoản", `${rows.length} hồ sơ`)}
-      <div class="card"><div class="row" style="justify-content:space-between"><div><b>Danh sách người dùng</b><p class="muted" style="font-size:12px">Dữ liệu khảo sát và quyền truy cập từng tài khoản.</p></div><button class="ghost mini" data-act="adminRefresh">Làm mới</button></div></div>
-      ${rows.map(u => `<section class="card">
-        <div class="row" style="justify-content:space-between"><div><b>${esc(u.name)}</b><div class="muted" style="font-size:12px">${esc(u.email)}</div></div><span class="tag">${statusLabel(u.status)}</span></div>
-        <div class="kv">
-          <div><span>Tuổi</span>${esc(u.survey.age || "—")}</div>
-          <div><span>Mục tiêu</span>${esc(u.survey.goal || "—")}</div>
-          <div><span>Kinh nghiệm</span>${esc(u.survey.level || "—")}</div>
-          <div><span>Số buổi/tuần</span>${esc(u.survey.daysPerWeek || "—")}</div>
-          <div><span>Thời lượng</span>${esc(u.survey.sessionMinutes || "—")} phút</div>
-          <div><span>Dụng cụ</span>${esc(u.survey.equipment || "—")}</div>
-        </div>
-        ${u.reason ? `<p class="muted" style="font-size:12px">Ghi chú: ${esc(u.reason)}</p>` : ""}
-        <div class="row">
-          <button class="volt mini" data-act="adminStatus" data-uid="${u.uid}" data-status="approved">Duyệt</button>
-          <button class="ghost mini" data-act="adminStatus" data-uid="${u.uid}" data-status="rejected">Từ chối</button>
-          <button class="ghost mini" data-act="adminStatus" data-uid="${u.uid}" data-status="suspended">Tạm khóa</button>
-        </div>
-      </section>`).join("") || `<div class="card"><p class="muted">Chưa có hồ sơ người dùng nào.</p></div>`}
-      </div>`;
-  } catch (err) {
-    console.error("Admin load error:", err);
-    root.innerHTML = `<div class="main">${pageHead("ADMIN", "Quản lý tài khoản")}
-      <div class="card"><b>Không tải được danh sách.</b><p class="muted">Kiểm tra Firestore Rules: Admin cần quyền đọc danh sách tài liệu trong users và access. Chi tiết: ${esc(err.code || err.message || "lỗi Firestore")}</p>
-      <button class="ghost mini" data-act="adminRefresh">Thử lại</button></div></div>`;
+      <div class="card"><div class="row" style="justify-content:space-between"><div><b>Danh sách người dùng</b><p class="muted" style="font-size:12px">Mở từng hồ sơ để xem khảo sát và chỉnh lịch 7 ngày riêng cho người đó.</p></div><button class="ghost mini" data-act="adminRefresh">Làm mới</button></div></div>
+      ${rows.map(u=>`<section class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(u.name)}</b><div class="muted" style="font-size:12px">${esc(u.email)}</div></div><span class="tag">${statusLabel(u.status)}</span></div>
+        <div class="kv"><div><span>Tuổi</span>${esc(u.survey.age||"—")}</div><div><span>Mục tiêu</span>${esc(u.survey.goal||"—")}</div><div><span>Hoạt động</span>${esc(u.survey.activityLevel||"—")}</div><div><span>Kinh nghiệm</span>${esc(u.survey.level||"—")}</div><div><span>Số buổi/tuần</span>${esc(u.survey.daysPerWeek||"—")}</div><div><span>Thời lượng</span>${esc(u.survey.sessionMinutes||"—")} phút</div><div><span>Dụng cụ</span>${esc(u.survey.equipment||"—")}</div><div><span>Lịch tập</span>${u.hasPlan?"Đã có lịch":"Chưa tạo lịch"}</div></div>
+        ${u.survey.preferredMode?`<p class="muted" style="font-size:12px">Ưu tiên: ${esc(u.survey.preferredMode)}</p>`:""}${u.survey.limitations?`<div class="sb"><b>Lưu ý khi tập</b><p>${esc(u.survey.limitations)}</p></div>`:""}${u.reason?`<p class="muted" style="font-size:12px">Ghi chú: ${esc(u.reason)}</p>`:""}
+        <div class="row"><button class="volt mini" data-act="adminEditPlan" data-uid="${u.uid}">Xem & cá nhân hóa lịch tập</button><button class="ghost mini" data-act="adminStatus" data-uid="${u.uid}" data-status="approved">Duyệt</button><button class="ghost mini" data-act="adminStatus" data-uid="${u.uid}" data-status="rejected">Từ chối</button><button class="ghost mini" data-act="adminStatus" data-uid="${u.uid}" data-status="suspended">Tạm khóa</button></div>
+      </section>`).join("") || `<div class="card"><p class="muted">Chưa có hồ sơ người dùng nào.</p></div>`}</div>`;
+  } catch(err) {
+    console.error("Admin load error:",err);
+    root.innerHTML=`<div class="main">${pageHead("ADMIN","Quản lý tài khoản")}<div class="card"><b>Không tải được danh sách.</b><p class="muted">Kiểm tra Firestore Rules để Admin được đọc users và access. Chi tiết: ${esc(err.code||err.message||"lỗi Firestore")}</p><button class="ghost mini" data-act="adminRefresh">Thử lại</button></div></div>`;
   }
 }
+function renderAdminPlanEditor() {
+  const root=$("#app"), selected=adminPlanDraft?.[adminDayIndex]||{title:"Nghỉ & phục hồi",rest:true,t:[]};
+  const keys=Object.keys(EX).sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
+  const opts=chosen=>keys.map(k=>`<option value="${esc(k)}" ${k===chosen?"selected":""}>${esc(EX[k].n)}</option>`).join("");
+  const monthTabs=adminPlanMonths.map((_,i)=>`<button class="${i===adminMonthIndex?"on":"ghost"} mini" data-act="adminMonth" data-month="${i}">Tháng ${i+1}</button>`).join("");
+  const calendar=adminPlanDraft.map((d,i)=>`<button type="button" class="cd ${d.rest?"rest":""} ${i===adminDayIndex?"today":""}" data-act="adminSelectDay" data-day="${i}" style="text-align:left"><div class="h"><span>Ngày ${i+1}</span><span>${d.rest?"Nghỉ":"Tập"}</span></div><div class="t">${esc(d.title||"Chưa đặt tên")}</div><div class="l">${d.rest?"Nghỉ phục hồi":(d.t||[]).slice(0,2).map(x=>esc(x.name||EX[x.key]?.n||x.key)).join("<br>")}</div></button>`).join("");
+  const sixTables=adminPlanMonths.map((month,mi)=>`<section class="card"><div class="topline"><div><div class="eyebrow">BẢNG LỊCH THÁNG ${mi+1}</div><h3>${month.filter(d=>!d.rest).length} ngày có lịch tập / 30 ngày</h3></div><button class="ghost mini" data-act="adminMonth" data-month="${mi}">Chỉnh tháng ${mi+1}</button></div><div style="overflow-x:auto"><table class="ft"><thead><tr><td>Ngày</td><td>Loại ngày</td><td>Nội dung</td><td></td></tr></thead><tbody>${month.map((d,di)=>`<tr><td>Ngày ${di+1}</td><td>${d.rest?"Nghỉ":"Tập"}</td><td>${esc(d.title||"—")}<br><small>${d.rest?"Nghỉ phục hồi":(d.t||[]).map(x=>esc(x.name||EX[x.key]?.n||x.key)).join(" · ")}</small></td><td><button class="ghost mini" data-act="adminSelectMonthDay" data-month="${mi}" data-day="${di}">Sửa</button></td></tr>`).join("")}</tbody></table></div></section>`).join("");
+  root.innerHTML=`<div class="main">${pageHead("ADMIN / HỒ SƠ", "Cá nhân hóa lịch tập", adminEditingProfile.email||adminEditingUid)}
+    <div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(adminEditingProfile.displayName||"Người dùng")}</b><p class="muted" style="font-size:12px">${esc(adminEditingProfile.email||"")} · Lịch chỉ áp dụng cho tài khoản này.</p></div><button class="ghost mini" data-act="adminBack">Quay lại danh sách</button></div>
+    <div class="kv"><div><span>Mục tiêu</span>${esc(adminEditingProfile.survey?.goal||"—")}</div><div><span>Tuổi</span>${esc(adminEditingProfile.survey?.age||"—")}</div><div><span>Khả năng chống đẩy</span>${esc(adminEditingProfile.survey?.pushups??"—")}</div><div><span>Plank</span>${esc(adminEditingProfile.survey?.plankSeconds??"—")} giây</div></div>
+    ${adminEditingProfile.survey?.limitations?`<div class="sb"><b>Lưu ý cần đọc trước khi chỉnh lịch</b><p>${esc(adminEditingProfile.survey.limitations)}</p></div>`:""}</div>
+    <div class="card"><div class="eyebrow">BẢNG LỊCH 30 NGÀY</div><p class="muted" style="font-size:12px;margin:5px 0 12px">Chọn một ngày bất kỳ để chỉnh riêng ngày đó. Mỗi ngày có thể có bài tập khác nhau.</p><div class="mtabs">${monthTabs}</div><div class="cal">${calendar}</div></div>
+    <div class="eyebrow">SÁU BẢNG LỊCH · 180 NGÀY</div>${sixTables}
+    <div class="card"><div class="topline"><div><div class="eyebrow">ĐANG CHỈNH SỬA</div><h3>Tháng ${adminMonthIndex+1} · Ngày ${adminDayIndex+1}</h3></div><span class="tag">Chỉnh từng ngày</span></div>
+      <label style="display:grid;gap:7px;margin-bottom:12px">Tên buổi tập<input data-admin-change="title" value="${esc(selected.title||"")}" placeholder="Ví dụ: Toàn thân nhẹ"></label>
+      <label class="gate-check"><input type="checkbox" data-admin-change="rest" ${selected.rest?"checked":""}> Đây là ngày nghỉ / phục hồi</label>
+      ${!selected.rest?`<div class="admin-task-head"><span>Bài tập</span><span>Mục tiêu</span><span>Đơn vị</span><span>Ghi chú</span><span></span></div>${(selected.t||[]).map((t,j)=>`<div class="admin-task"><select data-admin-change="key" data-index="${j}">${opts(t.key)}</select><input type="number" min="1" max="10000" data-admin-change="goal" data-index="${j}" value="${esc(t.goal||1)}"><select data-admin-change="unit" data-index="${j}"><option value="reps" ${t.unit==="reps"?"selected":""}>Lần</option><option value="sec" ${t.unit==="sec"?"selected":""}>Giây</option></select><input data-admin-change="note" data-index="${j}" value="${esc(t.note||"")}" placeholder="Ghi chú"><button class="ghost mini" data-act="adminRemoveTask" data-index="${j}">Xóa</button></div>`).join("")}<button class="ghost mini" data-act="adminAddTask">+ Thêm bài tập</button>`:`<p class="muted" style="font-size:12px;margin-top:10px">Ngày nghỉ phục hồi. Bỏ chọn nếu muốn thêm bài tập.</p>`}
+      <div class="row" style="margin-top:14px"><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.max(0,adminDayIndex-1)}" ${adminDayIndex===0?"disabled":""}>Ngày trước</button><button class="ghost mini" data-act="adminSelectDay" data-day="${Math.min(29,adminDayIndex+1)}" ${adminDayIndex===29?"disabled":""}>Ngày tiếp</button><button class="volt" data-act="adminSavePlan">Lưu lịch 6 tháng</button><button class="ghost" data-act="adminBack">Hủy</button></div>
+      <p class="muted" style="font-size:11px;margin-top:10px">Lịch lưu theo từng ngày cho đúng tài khoản này. Tiến độ và nhật ký cũ không bị xóa.</p>
+    </div></div>`;
+}
+async function openAdminPlan(uid) {
+  if(!isAdmin()) return;
+  const snap=await getDoc(profileRef(uid));
+  if(!snap.exists()) { toast("Không tìm thấy hồ sơ người dùng."); return; }
+  adminEditingUid=uid; adminEditingProfile=snap.data()||{};
+  const existing=adminEditingProfile.workoutPlan||{};
+  const base=existing.weekly || buildPersonalizedPlan(adminEditingProfile.survey||{});
+  if(Array.isArray(existing.months)&&existing.months.length===6&&existing.months.every(m=>Array.isArray(m)&&m.length===30)) {
+    adminPlanMonths=JSON.parse(JSON.stringify(existing.months));
+  } else if(Array.isArray(existing.months)&&existing.months.length===6&&existing.months.every(m=>Array.isArray(m)&&m.length===7)) {
+    adminPlanMonths=existing.months.map(w=>Array.from({length:30},(_,i)=>JSON.parse(JSON.stringify(w[i%7]))));
+  } else {
+    adminPlanMonths=Array.from({length:6},()=>Array.from({length:30},(_,i)=>JSON.parse(JSON.stringify(base[i%7]))));
+  }
+  for(const month of adminPlanMonths) for(let i=0;i<30;i++) {
+    if(!month[i]) month[i]={title:"Nghỉ & phục hồi",dur:"—",rest:true,t:[]};
+    month[i].dayNumber=i+1;
+    if(month[i].rest==null) month[i].rest=!(month[i].t||[]).length;
+    if(!month[i].t) month[i].t=[];
+  }
+  adminMonthIndex=0; adminDayIndex=0; adminPlanDraft=adminPlanMonths[0]; renderAdminPlanEditor();
+}
+async function saveAdminPlan() {
+  if(!isAdmin()||!adminEditingUid||!adminPlanMonths.length) return;
+  adminPlanMonths[adminMonthIndex]=adminPlanDraft;
+  const normalized=adminPlanMonths.map(month=>month.map((d,i)=>({
+    ...d,dayNumber:i+1,title:String(d.title||"Buổi tập").slice(0,100),
+    dur:d.rest?"—":String(d.dur||"30 phút"),
+    rest:!!d.rest,
+    t:d.rest?[]:(d.t||[]).map(t=>({...t,name:EX[t.key]?.n||t.name||t.key,goal:Math.max(1,Number(t.goal)||1),unit:t.unit==="sec"?"sec":"reps",note:String(t.note||"").slice(0,180)}))
+  })));
+  const workoutPlan={...(adminEditingProfile.workoutPlan||{}),startDate:adminEditingProfile.workoutPlan?.startDate||todayStr(),months:normalized,weekly:normalized[0].slice(0,7),adminEditedAt:new Date().toISOString(),adminEditedBy:currentUser.email||"admin"};
+  await setDoc(profileRef(adminEditingUid),{workoutPlan,updatedAt:serverTimestamp()},{merge:true});
+  toast("Đã lưu lịch 180 ngày riêng cho người dùng này.");
+  adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[];
+  await renderAdmin();
+}
+function updateAdminPlanField(el) {
+  const index=Number(el.dataset.index), field=el.dataset.adminChange;
+  const d=adminPlanDraft?.[adminDayIndex];
+  if(!d) return;
+  if(field==="title") d.title=el.value;
+  else if(field==="rest") { d.rest=el.checked; if(d.rest) d.t=[]; else if(!d.t?.length) d.t=[{key:"squat",name:EX.squat?.n||"Squat",goal:8,unit:"reps",note:"Thực hiện có kiểm soát"}]; adminPlanMonths[adminMonthIndex]=adminPlanDraft; renderAdminPlanEditor(); }
+  else if(d.t?.[index]) {
+    if(field==="key") { d.t[index].key=el.value; d.t[index].name=EX[el.value]?.n||el.value; }
+    if(field==="goal") d.t[index].goal=Math.max(1,Number(el.value)||1);
+    if(field==="unit") d.t[index].unit=el.value;
+    if(field==="note") d.t[index].note=el.value;
+  }
+}
+
 async function setUserAccess(uid, status) {
   if (!isAdmin() || !uid || !["approved", "rejected", "suspended"].includes(status)) return;
   await setDoc(accessRef(uid), { status, updatedAt: serverTimestamp() }, { merge: true });
@@ -1259,10 +1431,15 @@ function render() {
   document.querySelector(".topbar")?.classList.remove("hidden");
   stopAll();
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === page));
-  const adminNav = $("#adminNav"); if (adminNav) adminNav.classList.toggle("hidden", !isAdmin());
+  const nav = document.querySelector(".nav");
+  if (nav) nav.innerHTML = hasFullAccess()
+    ? `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="fitness">Vận động AI</button><button type="button" data-nav="posture">Tư thế AI</button>${isAdmin()?'<button type="button" data-nav="admin">ADMIN PANEL</button>':''}`
+    : `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="basic">10 bài tập cơ bản</button><button type="button" data-act="facebookLogin">Mở khóa Facebook</button>`;
   const root = $("#app"); if (!root) return;
   if (page === "admin") { if (!isAdmin()) { page = "home"; location.hash = "home"; return; } renderAdmin(); return; }
+  if (!hasFullAccess() && ["fitness","posture","admin"].includes(page)) { page="home"; location.hash="home"; }
   if (page === "home") { computeToday(); root.innerHTML = renderHome(); }
+  else if (page === "basic") { root.innerHTML = renderBasicHome(); }
   else if (page === "fitness") {
     if (cur.mode !== "fitness") cur = { mode: "fitness", key: "squat" };
     if (fitView === "cam") { root.innerHTML = renderFitnessCam(); updateCounter(); setStatus("OFF"); }
@@ -1295,9 +1472,22 @@ document.addEventListener("click", async e => {
   const a = t.dataset.act, k = t.dataset.k;
   switch (a) {
     case "googleLogin": await loginGoogle(); break;
-    case "editSurvey": surveyDraft = null; try { localStorage.removeItem(SURVEY_KEY); } catch (x) {} gateError = ""; renderGate(); break;
+    case "facebookLogin": await loginFacebook(); break;
+    case "continueBasic": page="home"; location.hash="home"; render(); break;
+    case "basicDone": await toggleBasicDone(k); break;
+    case "adminMonth": adminPlanMonths[adminMonthIndex]=adminPlanDraft; adminMonthIndex=Math.max(0,Math.min(5,Number(t.dataset.month)||0)); adminDayIndex=0; adminPlanDraft=adminPlanMonths[adminMonthIndex]; renderAdminPlanEditor(); break;
+    case "adminSelectDay": adminPlanMonths[adminMonthIndex]=adminPlanDraft; adminDayIndex=Math.max(0,Math.min(29,Number(t.dataset.day)||0)); adminPlanDraft=adminPlanMonths[adminMonthIndex]; renderAdminPlanEditor(); break;
+    case "adminSelectMonthDay": adminPlanMonths[adminMonthIndex]=adminPlanDraft; adminMonthIndex=Math.max(0,Math.min(5,Number(t.dataset.month)||0)); adminDayIndex=Math.max(0,Math.min(29,Number(t.dataset.day)||0)); adminPlanDraft=adminPlanMonths[adminMonthIndex]; renderAdminPlanEditor(); break;
+    case "editSurvey": surveyStep = 0; surveyDraft = null; try { localStorage.removeItem(SURVEY_KEY); } catch (x) {} gateError = ""; renderGate(); break;
     case "checkAccess": await refreshAccessState(); break;
-    case "adminRefresh": await renderAdmin(); break;
+    case "adminRefresh": adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[]; await renderAdmin(); break;
+    case "surveyNext": moveSurvey(1); break;
+    case "surveyPrev": moveSurvey(-1); break;
+    case "adminEditPlan": await openAdminPlan(t.dataset.uid); break;
+    case "adminBack": adminEditingUid=null; adminEditingProfile=null; adminPlanDraft=null; adminPlanMonths=[]; await renderAdmin(); break;
+    case "adminAddTask": { const d=adminPlanDraft?.[adminDayIndex]; if(d){ d.rest=false; d.t=d.t||[]; d.t.push({key:"squat",name:EX.squat?.n||"Squat",goal:8,unit:"reps",note:""}); adminPlanMonths[adminMonthIndex]=adminPlanDraft; renderAdminPlanEditor(); } break; }
+    case "adminRemoveTask": { const d=adminPlanDraft?.[adminDayIndex]; if(d){ d.t.splice(Number(t.dataset.index),1); adminPlanMonths[adminMonthIndex]=adminPlanDraft; renderAdminPlanEditor(); } break; }
+    case "adminSavePlan": await saveAdminPlan(); break;
     case "adminStatus": await setUserAccess(t.dataset.uid, t.dataset.status); break;
     case "logout": await logoutGoogle(); break;
     case "enter": $("#intro").classList.add("hide"); try { sessionStorage.setItem("lu_intro", "1"); } catch (x) {} break;
@@ -1332,22 +1522,27 @@ document.addEventListener("click", async e => {
       break;
   }
 });
-// Khảo sát được lưu cục bộ trước; chỉ tải lên hồ sơ sau khi người dùng đăng nhập Google.
+document.addEventListener("change", e => {
+  const el=e.target.closest("[data-admin-change]");
+  if(el) updateAdminPlanField(el);
+});
+// Khảo sát được lưu cục bộ trước; tải lên hồ sơ sau khi người dùng đăng nhập Google hoặc Facebook.
 document.addEventListener("submit", async e => {
   if (e.target?.id !== "surveyForm") return;
   e.preventDefault();
   const f = new FormData(e.target);
   const survey = {
     age: Number(f.get("age")), goal: String(f.get("goal") || ""), level: String(f.get("level") || ""),
+    activityLevel: String(f.get("activityLevel") || "medium"), preferredMode: String(f.get("preferredMode") || "mixed"),
     pushups: Math.max(0, Number(f.get("pushups") || 0)), plankSeconds: Math.max(0, Number(f.get("plankSeconds") || 0)),
     equipment: String(f.get("equipment") || "bodyweight"), daysPerWeek: Number(f.get("days") || 3),
     sessionMinutes: Number(f.get("duration") || 30), limitations: String(f.get("limitations") || "").trim().slice(0, 1200),
     completedAt: new Date().toISOString(), version: Date.now()
   };
-  if (!survey.age || survey.age < 10 || survey.age > 100 || !survey.goal || !survey.level || !f.get("consent")) {
+  if (!survey.age || survey.age < 10 || survey.age > 100 || !survey.goal || !survey.level || !survey.activityLevel || !survey.preferredMode || !f.get("consent")) {
     gateError = "Vui lòng kiểm tra độ tuổi, các lựa chọn bắt buộc và ô xác nhận."; renderGate(); return;
   }
-  saveSurveyDraftLocal(survey); gateError = "";
+  saveSurveyDraftLocal(survey); surveyStep = 0; gateError = "";
   if (currentUser) {
     try { await persistSurveyForUser(); await refreshAccessState(); }
     catch (err) { showGateError("Không lưu được khảo sát lên tài khoản: " + (err.message || "lỗi Firestore")); }
@@ -1405,7 +1600,7 @@ setTimeout(() => { if (currentUser && accessStatus === "approved") $("#intro")?.
 readSurveyDraft();
 if (auth) {
   onAuthStateChanged(auth, async user => {
-    currentUser = user || null; authReady = true; gateError = "";
+    currentUser = user || null; authReady = true; gateError = ""; basicCompleted = new Set();
     if (!currentUser) {
       recordsUnsub?.(); recordsUnsub = null; accessStatus = "signed_out"; document.querySelector(".topbar")?.classList.add("hidden"); renderGate();
       return;
