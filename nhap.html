@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111215">
+<script>try{if(localStorage.getItem('lu_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
 <title>LEVEL UP — PHẠM NHẬT MINH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,6 +203,109 @@ table.ft td:last-child{text-align:right;font-weight:800}
 .intro h1{font-family:'Anton',sans-serif;font-size:clamp(64px,14vw,130px);line-height:.9;letter-spacing:2px;color:var(--volt);text-shadow:0 0 40px rgba(216,246,29,.4)}
 .intro p{letter-spacing:4px;color:#d6dae6;font-size:12px;font-weight:700;margin:16px 0 26px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== TÀI KHOẢN · TRÒ CHUYỆN · GIAO DIỆN SÁNG/TỐI ===== */
+:root{--pnl:#18191e;--sub:rgba(255,255,255,.045);--inp:#191b21}
+:root[data-theme=light]{--bg:#f2f4f8;--volt:#5f7300;--vd:rgba(95,115,0,.12);--tx:#14161c;--mu:#586075;--ln:rgba(20,24,40,.14);--gr:#15803d;--rd:#d6264a;--cy:#0b7fa5;--pnl:#ffffff;--sub:rgba(20,24,40,.045);--inp:#ffffff;color-scheme:light}
+html{transition:background-color .25s}body{transition:background-color .25s,color .25s}
+button.icon{width:36px;height:36px;padding:0;border-radius:50%;font-size:16px}
+button.avbtn{width:38px;height:38px;padding:0;border-radius:50%;overflow:hidden}
+button.avbtn .av{border:0}
+.nav button{position:relative}
+.chat-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--rd);color:#fff;font-size:10px;font-weight:800;margin-left:6px;line-height:1}
+.av{width:var(--sz,40px);height:var(--sz,40px);border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;background:var(--vd);color:var(--volt);font-weight:800;border:1px solid var(--ln);font-family:'Inter',sans-serif}
+.small{font-size:12px}.s-ok{color:var(--gr)}.s-warn{color:#ffb454}
+.inp{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--ln);background:var(--inp);color:var(--tx);font:inherit;font-size:14px;outline:none}
+.inp:focus{border-color:var(--volt)}
+.stack{display:grid;gap:8px}.scrolly{max-height:240px;overflow:auto}
+.fld{display:grid;gap:6px;font-size:12px;font-weight:700;margin:10px 0}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* modal */
+.modal-bg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:14px;animation:fadeIn .18s}
+.modal{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--pnl);border:1px solid var(--ln);border-radius:20px;padding:18px;animation:pop .2s}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.mh h3{margin:0;font-size:18px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.toast{z-index:90}
+.prow{display:flex;gap:10px;align-items:center;padding:7px 4px;cursor:pointer}
+.prow input{accent-color:var(--volt)}
+/* tài khoản */
+.main.acc{max-width:760px;animation:pop .25s}
+.acc-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.acc-id{min-width:0;flex:1}
+.acc-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln)}
+.acc-row:last-child{border-bottom:0}.acc-row>div{min-width:0}
+.lbl{display:block;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--volt)}
+.acc-form{display:grid;gap:8px;padding:6px 0 12px}
+.uidc{font-size:11px;word-break:break-all;color:var(--mu)}
+/* trò chuyện */
+.chat-wrap{max-width:1360px;margin:0 auto;padding:12px}
+.chat-app{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - var(--topbar-h,90px));height:calc(100dvh - var(--topbar-h,90px));min-height:420px;border:1px solid var(--ln);border-radius:20px;overflow:hidden;background:var(--pnl);animation:pop .25s}
+.chat-side{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--ln)}
+.chat-me{padding:14px;border-bottom:1px solid var(--ln)}
+.chat-search{padding:10px 12px 4px}
+.chat-tabs{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap}
+.chat-list{flex:1;overflow:auto;min-height:0}
+.chat-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.hint{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--vd);color:var(--tx)}.hint a{color:var(--volt);font-weight:800}
+.sec{padding:10px 14px 4px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--volt)}
+.ci{display:flex;gap:10px;padding:10px 14px;cursor:pointer;align-items:center;border-bottom:1px solid var(--ln);transition:background .15s}
+@media(hover:hover){.ci:not(.static):hover{background:var(--sub)}}
+.ci.act{background:var(--vd)}.ci.static{cursor:default;align-items:flex-start}
+.cim{min-width:0;flex:1}.cim b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.cit,.cis{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px}.strong{font-weight:800;color:var(--tx)}
+.ub{background:var(--rd);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;flex:none}
+.empty,.chat-empty{margin:auto;text-align:center;padding:28px 18px}.big{font-size:44px}
+.conv-head{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln)}
+.back-btn{display:none}
+.msg-box{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.mold{text-align:center;padding:6px;color:var(--mu)}
+.dsep{text-align:center;margin:8px 0}.dsep span{font-size:11px;color:var(--mu);background:var(--sub);padding:3px 12px;border-radius:99px}
+.mrow{display:flex;gap:8px;align-items:flex-end;max-width:100%}.mrow.me{flex-direction:row-reverse}
+.mcol{max-width:min(75%,520px);display:flex;flex-direction:column;min-width:0}.mrow.me .mcol{align-items:flex-end}
+.msn{font-size:11px;color:var(--mu);margin:0 0 2px 4px}
+.bubble{padding:9px 13px;border-radius:16px;border-bottom-left-radius:5px;background:var(--sub);border:1px solid var(--ln);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.mrow.me .bubble{background:linear-gradient(135deg,#e6ff4d,#c4e60f);color:#111215;border-color:transparent;border-radius:16px;border-bottom-right-radius:5px}
+.mt{font-size:10px;color:var(--mu);margin-top:2px}
+.composer{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);align-items:flex-end}
+.composer textarea{flex:1;resize:none;max-height:140px;padding:11px 13px;border-radius:14px;border:1px solid var(--ln);background:var(--inp);color:var(--tx);font:inherit;font-size:14px;outline:none}
+.composer textarea:focus{border-color:var(--volt)}.composer textarea:disabled{opacity:.6}
+@media(max-width:860px){
+  .chat-wrap{padding:0}.chat-app{grid-template-columns:1fr;border-radius:0;border-left:0;border-right:0}
+  .chat-app[data-view=list] .chat-main{display:none}.chat-app[data-view=conv] .chat-side{display:none}
+  .back-btn{display:inline-flex}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== LIGHT MODE ===== */
+[data-theme=light] .topbar{background:rgba(255,255,255,.94)}
+[data-theme=light] .sync{background:#fff;color:#3b4256}
+[data-theme=light] .nav button{background:rgba(20,24,40,.06)}
+[data-theme=light] button{color:var(--tx);background:#fff;border-color:rgba(20,24,40,.2);box-shadow:0 1px 3px rgba(20,30,60,.12)}
+[data-theme=light] button.ghost{background:rgba(20,24,40,.05);box-shadow:none}
+[data-theme=light] button.volt,[data-theme=light] button.on,[data-theme=light] .nav button.active{color:#111215;background:linear-gradient(135deg,#e6ff4d,#c4e60f 60%,#ecff6a);border-color:rgba(60,70,0,.35);box-shadow:0 4px 12px rgba(150,170,0,.28)}
+[data-theme=light] .card{background:#fff;box-shadow:0 8px 24px rgba(20,30,60,.08)}
+[data-theme=light] .stat,[data-theme=light] .titem,[data-theme=light] .cd,[data-theme=light] .log,[data-theme=light] .exrow,[data-theme=light] .sb,[data-theme=light] .kv div{background:rgba(20,24,40,.04);border-color:rgba(20,24,40,.1)}
+[data-theme=light] .cd.today{background:rgba(95,115,0,.1)}
+[data-theme=light] .titem.done{background:rgba(21,128,61,.1)}
+[data-theme=light] .panel{background:#fff}
+[data-theme=light] .sb ol,[data-theme=light] .sb ul,[data-theme=light] .sb p,[data-theme=light] .tg{color:#3b4256}
+[data-theme=light] .tg,[data-theme=light] .chip{background:rgba(20,24,40,.07)}
+[data-theme=light] .progress,[data-theme=light] .mbar{background:rgba(20,24,40,.1)}
+[data-theme=light] table.ft td{border-bottom-color:rgba(20,24,40,.1)}
+[data-theme=light] .stage{background:#fff}
+[data-theme=light] .hero,[data-theme=light] .intro,[data-theme=light] .camwrap,[data-theme=light] .toast{--volt:#d8f61d;--tx:#f7f8fa;--mu:#a0a5b5;color:#f7f8fa}
+[data-theme=light] .intro h1{color:#d8f61d}
+[data-theme=light] .gate{background:radial-gradient(circle at 50% 0%,rgba(95,115,0,.12),transparent 42%),#f2f4f8}
+[data-theme=light] .gate-card{background:#fff;box-shadow:0 24px 70px rgba(20,30,60,.14)}
+[data-theme=light] .gate-card p{color:#4a5164}
+[data-theme=light] .gate-error{color:#b4233f}
+[data-theme=light] .gate-status{color:#9a5b00}
+[data-theme=light] .gate-link{background:#d8f61d}
+[data-theme=light] .survey-step label,[data-theme=light] .survey-form label{color:var(--tx)}
+[data-theme=light] .survey-step input:not([type=checkbox]),[data-theme=light] .survey-step select,[data-theme=light] .survey-step textarea,[data-theme=light] .survey-form input:not([type=checkbox]),[data-theme=light] .survey-form select,[data-theme=light] .survey-form textarea,[data-theme=light] .admin-task input,[data-theme=light] .admin-task select,[data-theme=light] .admin-day input,[data-theme=light] .admin-day select{background:#fff;color:#14161c;border-color:rgba(20,24,40,.22)}
+[data-theme=light] .survey-step option,[data-theme=light] .survey-form option{background:#fff}
+[data-theme=light] .admin-day{background:rgba(20,24,40,.03)}
+[data-theme=light] .modal-bg{background:rgba(20,24,40,.35)}
 </style>
 </head>
 <body>
@@ -216,7 +320,7 @@ table.ft td:last-child{text-align:right;font-weight:800}
     <button type="button" data-nav="posture">Tư thế AI</button>
     <button type="button" data-nav="admin" id="adminNav" class="hidden">ADMIN PANEL</button>
   </nav>
-  <div class="row"><div class="sync"><i></i><span id="dbStatus">Đang đồng bộ…</span></div><button type="button" class="ghost mini" data-act="logout">Đăng xuất</button></div>
+  <div class="row"><div class="sync"><i></i><span id="dbStatus">Đang đồng bộ…</span></div><button type="button" class="ghost icon" id="themeBtn" data-sa="toggleTheme" aria-label="Đổi giao diện sáng/tối" title="Sáng / Tối">☾</button><button type="button" class="ghost avbtn" id="topAvatar" data-nav="account" aria-label="Thông tin tài khoản" title="Tài khoản"></button><button type="button" class="ghost mini" data-act="logout">Đăng xuất</button></div>
 </div></header>
 
 <input type="file" id="bgPicker" accept="image/*" class="hidden">
@@ -225,8 +329,9 @@ table.ft td:last-child{text-align:right;font-weight:800}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, getDocFromServer, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, writeBatch, runTransaction, getDocFromServer, onSnapshot, query, where, orderBy, limit, startAfter, documentId, increment, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, linkWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getStorage, ref as sRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1O0rlybpLzv5aX2otgGPZdJc1l5pASyo",
@@ -241,7 +346,7 @@ const TARGET_GMAIL = "minhnhatminh760@gmail.com";
 const MAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpfJ4_FBVg7qgmvvnEwI-sb8bPGCHqf7KU-DmTRteuWMF8Kr9eNt-1vkzC6iSvyxam/exec";
 const KINDS = ["session", "daily_progress", "theme"];
 
-let appFirebase = null, db = null, auth = null, recordsCol = null;
+let appFirebase = null, db = null, auth = null, storage = null, recordsCol = null;
 let currentUser = null, authReady = false, accessStatus = "checking", accessReason = "", profileData = null;
 let accessUnsub = null, profileUnsub = null, sharedPlanUnsub = null;
 let sharedWorkoutPlan = null, adminEditingShared = false;
@@ -253,6 +358,7 @@ try {
   appFirebase = initializeApp(firebaseConfig);
   db = getFirestore(appFirebase);
   auth = getAuth(appFirebase);
+  try { storage = getStorage(appFirebase); } catch (e) { console.warn("Storage init error:", e); }
   recordsCol = collection(db, "users", USER_SPACE, "records");
 } catch (err) { console.error("Firebase init error:", err); }
 
@@ -298,6 +404,7 @@ async function refreshAccessState() {
       getDoc(profileRef(currentUser.uid)), getDoc(accessRef(currentUser.uid))
     ]);
     profileData = profileSnap.exists() ? profileSnap.data() : null;
+    if (profileData?.theme) applyTheme(profileData.theme);
     if (!profileData?.survey && surveyDraft) await persistSurveyForUser();
     if (profileData?.survey) {
       surveyDraft = null;
@@ -355,7 +462,7 @@ async function loginFacebook() {
 }
 async function logoutGoogle() {
   if (!auth) return;
-  stopAll(); await signOut(auth); currentUser = null; accessStatus = "checking"; renderGate();
+  stopAll(); stopSocial(); await signOut(auth); currentUser = null; accessStatus = "checking"; try { history.replaceState(null, "", "#home"); } catch (e) {} parseHash(); renderGate();
 }
 function surveyMarkup() {
   const steps = [
@@ -1005,8 +1112,15 @@ function mapSVG(view) {
 const inView = (v, t, id) => { const sh = v === "front" ? FR : BK; return t === "m" ? sh.m.some(x => x[0] === id) : [...COMMON_B, ...sh.b].some(x => x[0] === id); };
 
 /* ---------- trạng thái giao diện ---------- */
-const PAGES = ["home", "basic", "fitness", "posture", "admin"];
-let page = PAGES.includes((location.hash || "").slice(1)) ? location.hash.slice(1) : "home";
+const PAGES = ["home", "basic", "fitness", "posture", "admin", "account", "chat", "friends", "groups", "requests", "profile"];
+let page = "home", routeParam = "";
+function parseHash() {
+  const h = (location.hash || "").replace(/^#\/?/, ""), i = h.indexOf("/"), p = i < 0 ? h : h.slice(0, i);
+  page = PAGES.includes(p) ? p : "home";
+  try { routeParam = i < 0 ? "" : decodeURIComponent(h.slice(i + 1)); } catch (e) { routeParam = ""; }
+}
+parseHash();
+const isChatPage = () => ["chat", "friends", "groups", "requests"].includes(page);
 let navKeep = false;
 let fitView = "map", mapView = "front", mapLayer = "mb", sel = null, exOpen = null, monthIdx = 0;
 let cur = { mode: "fitness", key: "squat" };
@@ -1564,6 +1678,754 @@ async function setUserAccess(uid, status) {
   await renderAdmin();
 }
 
+/* ======== NHÓM MÃ MỚI: tài khoản · bạn bè · trò chuyện ======== */
+/* =====================================================================
+   TÀI KHOẢN · BẠN BÈ · TRÒ CHUYỆN · GIAO DIỆN SÁNG/TỐI
+   (khối mã thêm mới — không thay đổi dữ liệu và chức năng cũ)
+   ===================================================================== */
+const PAGE_SIZE = 30;
+const SOC = { uid: null, my: null, friendships: new Map(), incoming: [], outgoing: [], convs: [], unread: new Map(), profiles: new Map(), unsubs: [], first: {} };
+const CH = { cid: null, conv: null, unsub: null, all: new Map(), ready: false, hasMore: true, loadingOlder: false, markBusy: false, tok: 0 };
+let chatTab = "all", chatSearch = "", MODAL = null;
+let GM = { sel: new Set(), photo: null, exclude: new Set() };
+let SRCH = { list: [], err: "", busy: false, ran: false };
+
+/* ---------- tiện ích ---------- */
+const errMsg = e => e?.code === "permission-denied" ? "Không đủ quyền (hãy chắc chắn đã deploy Firestore/Storage Rules mới)." : e?.code === "unavailable" ? "Mất kết nối mạng." : (e?.message || e?.code || "lỗi không xác định");
+const go = route => { if (location.hash === "#" + route) render(); else location.hash = route; };
+const pairKey = (a, b) => a < b ? a + "_" + b : b + "_" + a;
+const tsMs = v => v?.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
+const okUrl = u => typeof u === "string" && /^https:\/\//.test(u);
+const initialOf = n => (String(n || "?").trim()[0] || "?").toUpperCase();
+const tabRoute = t => t === "all" ? "chat" : t;
+const planLabel = () => isAdmin() ? "Admin" : hasFullAccess() ? "Full" : "Basic";
+const joinedISO = () => { try { return new Date(currentUser?.metadata?.creationTime || Date.now()).toISOString(); } catch (e) { return new Date().toISOString(); } };
+function avatarHTML(p, size = 40) {
+  const name = p?.displayName || p?.username || "?", st = `--sz:${size}px;font-size:${Math.round(size * .42)}px`;
+  return okUrl(p?.photoURL) ? `<img class="av" style="${st}" src="${esc(p.photoURL)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="av" style="${st}">${esc(initialOf(name))}</span>`;
+}
+function fmtClock(ms) {
+  if (!ms) return ""; const d = new Date(ms), n = new Date();
+  if (d.toDateString() === n.toDateString()) return p2(d.getHours()) + ":" + p2(d.getMinutes());
+  return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + (d.getFullYear() !== n.getFullYear() ? "/" + d.getFullYear() : "");
+}
+const fmtHM = ms => { const d = new Date(ms); return p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+function dayLabel(ms) {
+  const d = new Date(ms), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1);
+  if (d.toDateString() === n.toDateString()) return "Hôm nay";
+  if (d.toDateString() === y.toDateString()) return "Hôm qua";
+  return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+function imageToBlob(file, size, q) {
+  return new Promise((res, rej) => {
+    const r = new FileReader(); r.onerror = rej;
+    r.onload = () => {
+      const im = new Image(); im.onerror = rej;
+      im.onload = () => {
+        const s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2, d = Math.min(size, s), c = document.createElement("canvas");
+        c.width = c.height = d; c.getContext("2d").drawImage(im, sx, sy, s, s, 0, 0, d, d);
+        c.toBlob(b => b ? res(b) : rej(new Error("Không xử lý được ảnh.")), "image/jpeg", q);
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+/* ---------- giao diện sáng / tối ---------- */
+const curTheme = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+function applyTheme(t) {
+  t = t === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("lu_theme", t); } catch (e) {}
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f2f4f8" : "#111215");
+  const b = $("#themeBtn"); if (b) b.textContent = t === "light" ? "☀" : "☾";
+  document.querySelectorAll("[data-sa=setTheme]").forEach(x => { x.classList.toggle("on", x.dataset.t === t); x.classList.toggle("ghost", x.dataset.t !== t); });
+}
+async function setTheme(t) {
+  applyTheme(t);
+  if (!currentUser || !db) return;
+  try {
+    await setDoc(profileRef(currentUser.uid), { theme: t, updatedAt: serverTimestamp() }, { merge: true });
+    profileData = { ...(profileData || {}), theme: t };
+    toast(t === "light" ? "Đã chuyển sang Light Mode." : "Đã chuyển sang Dark Mode.");
+  } catch (e) { toast("Không đồng bộ được giao diện lên tài khoản: " + errMsg(e)); }
+}
+try { applyTheme(localStorage.getItem("lu_theme")); } catch (e) { applyTheme("dark"); }
+
+/* ---------- modal ---------- */
+function openModal(html, type) {
+  closeModal();
+  const d = document.createElement("div"); d.id = "modalRoot"; d.className = "modal-bg";
+  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  d.addEventListener("mousedown", e => { if (e.target === d) closeModal(); });
+  document.body.appendChild(d); MODAL = { type }; return d;
+}
+function closeModal() { $("#modalRoot")?.remove(); MODAL = null; }
+
+/* ---------- khởi động / dừng hệ thống xã hội ---------- */
+async function ensureMyPublicProfile() {
+  const me = currentUser?.uid; if (!me || !db) return;
+  try {
+    const s = await getDoc(doc(db, "publicProfiles", me)); if (s.exists()) return;
+    const nm = String(profileData?.displayName || currentUser.displayName || (currentUser.email || "").split("@")[0] || "Người dùng").trim().slice(0, 40) || "Người dùng";
+    await setDoc(doc(db, "publicProfiles", me), { uid: me, displayName: nm, username: "", usernameLower: "", photoURL: "", joinedAt: joinedISO(), updatedAt: serverTimestamp() });
+  } catch (e) { console.warn("ensureMyPublicProfile:", e); }
+}
+function ensureSocial() {
+  if (!currentUser || !db || SOC.uid === currentUser.uid) return;
+  stopSocial();
+  const me = SOC.uid = currentUser.uid;
+  const sub = (q, cb, tag) => {
+    const u = onSnapshot(q, snap => { if (SOC.uid === me) cb(snap); }, err => { console.warn("social:" + tag, err); if (err.code !== "permission-denied") setDb("Lỗi đồng bộ trò chuyện"); });
+    SOC.unsubs.push(u);
+  };
+  ensureMyPublicProfile();
+  sub(doc(db, "publicProfiles", me), snap => {
+    SOC.my = snap.exists() ? { uid: me, ...snap.data() } : null;
+    updateTopbarUser(); accountRefresh(); chatRefresh();
+  }, "me");
+  sub(query(collection(db, "friendships"), where("members", "array-contains", me)), snap => {
+    if (SOC.first.fr) snap.docChanges().forEach(ch => {
+      const d = ch.doc.data();
+      if (ch.doc.metadata.hasPendingWrites || d.status !== "active" || ch.type === "removed") return;
+      const o = d.members.find(u => u !== me); loadProfiles([o]).then(() => toast(nameOfUser(o) + " đã trở thành bạn bè của bạn."));
+    });
+    SOC.friendships = new Map(); snap.forEach(d => SOC.friendships.set(d.id, d.data())); SOC.first.fr = true;
+    loadProfiles(friendUids()); chatRefresh();
+  }, "friends");
+  sub(query(collection(db, "friendRequests"), where("members", "array-contains", me)), snap => {
+    const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    SOC.incoming = all.filter(r => r.to === me && r.status === "pending");
+    SOC.outgoing = all.filter(r => r.from === me);
+    if (SOC.first.inc) snap.docChanges().forEach(ch => {
+      const d = ch.doc.data();
+      if (ch.type !== "removed" && d.to === me && d.status === "pending" && !ch.doc.metadata.hasPendingWrites) loadProfiles([d.from]).then(() => toast(nameOfUser(d.from) + " đã gửi cho bạn lời mời kết bạn."));
+    });
+    SOC.first.inc = true; loadProfiles(SOC.incoming.map(r => r.from)); chatRefresh();
+  }, "requests");
+  sub(query(collection(db, "conversations"), where("members", "array-contains", me), orderBy("lastMessageAt", "desc"), limit(60)), snap => {
+    SOC.convs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    if (SOC.first.conv) snap.docChanges().forEach(ch => {
+      if (ch.type === "removed" || ch.doc.metadata.hasPendingWrites) return;
+      const c = ch.doc.data(), lm = c.lastMessage;
+      if (!lm || lm.senderId === me || Date.now() - tsMs(c.lastMessageAt) > 20000) return;
+      if (ch.doc.id === CH.cid && !document.hidden) return;
+      toast((c.type === "group" ? (c.name || "Nhóm") + " · " : "") + (lm.senderName || "Tin nhắn mới") + ": " + String(lm.text || "").slice(0, 60));
+    });
+    SOC.first.conv = true;
+    loadProfiles(SOC.convs.flatMap(c => c.members || []).slice(0, 100));
+    if (CH.cid && CH.conv?.type === "group" && !SOC.convs.some(c => c.id === CH.cid)) { toast("Bạn không còn trong nhóm này."); go("chat"); return; }
+    chatRefresh();
+  }, "convs");
+  sub(collection(db, "userChats", me, "items"), snap => {
+    SOC.unread = new Map(); snap.forEach(d => SOC.unread.set(d.id, Number(d.data().unread) || 0));
+    if (CH.cid) markRead(); chatRefresh();
+  }, "unread");
+}
+function stopSocial() {
+  SOC.unsubs.forEach(u => { try { u(); } catch (e) {} }); SOC.unsubs = [];
+  closeConv(); closeModal();
+  SOC.uid = null; SOC.my = null; SOC.friendships = new Map(); SOC.incoming = []; SOC.outgoing = []; SOC.convs = []; SOC.unread = new Map(); SOC.profiles = new Map(); SOC.first = {};
+  chatSearch = ""; chatTab = "all";
+  updateTopbarUser();
+}
+function updateTopbarUser() {
+  const b = $("#topAvatar");
+  if (b) b.innerHTML = currentUser ? avatarHTML(SOC.my || { displayName: currentUser.displayName || currentUser.email || "?" }, 32) : "";
+  const n = SOC.convs.reduce((s, c) => s + (SOC.unread.get(c.id) || 0), 0) + SOC.incoming.length;
+  document.querySelectorAll(".chat-badge").forEach(e => { e.textContent = n > 99 ? "99+" : String(n); e.classList.toggle("hidden", !n); });
+  applyTheme(curTheme());
+}
+
+/* ---------- hồ sơ công khai (cache) ---------- */
+async function loadProfiles(uids) {
+  const now = Date.now(), need = [...new Set(uids)].filter(u => u && u !== SOC.uid && (!SOC.profiles.get(u) || now - SOC.profiles.get(u).t > 120000));
+  if (!need.length || !db) return;
+  for (let i = 0; i < need.length; i += 10) {
+    const chunk = need.slice(i, i + 10);
+    try {
+      const s = await getDocs(query(collection(db, "publicProfiles"), where(documentId(), "in", chunk), limit(10))), found = new Set();
+      s.forEach(d => { found.add(d.id); SOC.profiles.set(d.id, { p: { uid: d.id, ...d.data() }, t: now }); });
+      chunk.forEach(u => { if (!found.has(u)) SOC.profiles.set(u, { p: null, t: now }); });
+    } catch (e) { console.warn("loadProfiles:", e); }
+  }
+  chatRefresh();
+}
+const prof = u => u === SOC.uid ? SOC.my : (SOC.profiles.get(u)?.p || null);
+const nameOfUser = u => prof(u)?.displayName || "Người dùng";
+const friendUids = () => [...SOC.friendships.values()].filter(f => f.status === "active").map(f => f.members.find(u => u !== SOC.uid)).filter(Boolean);
+const otherOf = c => (c.members || []).find(u => u !== SOC.uid) || SOC.uid;
+function relationOf(uid) {
+  const f = SOC.friendships.get(pairKey(SOC.uid, uid)); if (f?.status === "active") return "friend";
+  if (SOC.incoming.some(r => r.from === uid && r.status === "pending")) return "incoming";
+  if (SOC.outgoing.some(r => r.to === uid && r.status === "pending")) return "sent";
+  return "none";
+}
+function relButtons(uid) {
+  const r = relationOf(uid), u = esc(uid);
+  if (r === "friend") return `<button type="button" class="volt mini" data-sa="msgDm" data-u="${u}">Nhắn tin</button><button type="button" class="ghost mini" data-sa="unfriend" data-u="${u}">Hủy kết bạn</button>`;
+  if (r === "incoming") return `<button type="button" class="volt mini" data-sa="acceptReq" data-u="${u}">Chấp nhận</button><button type="button" class="ghost mini" data-sa="declineReq" data-u="${u}">Từ chối</button>`;
+  if (r === "sent") return `<button type="button" class="mini" disabled>Đã gửi lời mời</button><button type="button" class="ghost mini" data-sa="cancelReq" data-u="${u}">Hủy lời mời</button>`;
+  return `<button type="button" class="volt mini" data-sa="addFriend" data-u="${u}">Kết bạn</button>`;
+}
+
+/* ---------- username / display name / avatar ---------- */
+const unameValidate = v => !v ? "Username không được để trống." : (v.length < 4 || v.length > 20) ? "Username dài 4–20 ký tự." : !/^[A-Za-z0-9_.]+$/.test(v) ? "Chỉ dùng chữ cái, số, dấu gạch dưới (_) và dấu chấm (.)." : /^__.*__$/.test(v) || /^\.+$/.test(v) ? "Username này không hợp lệ." : "";
+async function checkUname(v) {
+  const msg = $("#unameMsg"); if (!msg) return;
+  const bad = unameValidate(v); if (bad) { msg.className = "small s-warn"; msg.textContent = bad; return; }
+  msg.className = "small muted"; msg.textContent = "Đang kiểm tra…";
+  try {
+    const s = await getDoc(doc(db, "usernames", v.toLowerCase()));
+    if ($("#unameInp")?.value.trim() !== v) return;
+    if (s.exists() && s.data().uid !== SOC.uid) { msg.className = "small s-warn"; msg.textContent = "Username đã có người sử dụng."; }
+    else { msg.className = "small s-ok"; msg.textContent = s.exists() ? "Đây đang là username của bạn." : "Username còn trống, bạn có thể dùng."; }
+  } catch (e) { msg.className = "small s-warn"; msg.textContent = "Không kiểm tra được: " + errMsg(e); }
+}
+async function changeUsername(raw) {
+  const name = String(raw || "").trim(), bad = unameValidate(name); if (bad) throw Object.assign(new Error(bad), { code: "invalid" });
+  const lower = name.toLowerCase(), me = currentUser.uid, meRef = doc(db, "publicProfiles", me);
+  await runTransaction(db, async tx => {
+    const newRef = doc(db, "usernames", lower);
+    const [newSnap, pubSnap] = await Promise.all([tx.get(newRef), tx.get(meRef)]);
+    if (newSnap.exists() && newSnap.data().uid !== me) throw Object.assign(new Error("Username đã có người sử dụng."), { code: "username-taken" });
+    const pub = pubSnap.exists() ? pubSnap.data() : { displayName: String(profileData?.displayName || currentUser.displayName || "Người dùng").slice(0, 40), photoURL: "", joinedAt: joinedISO() };
+    const oldLower = pub.usernameLower || "";
+    let oldSnap = null; if (oldLower && oldLower !== lower) oldSnap = await tx.get(doc(db, "usernames", oldLower));
+    if (oldSnap?.exists() && oldSnap.data().uid === me) tx.delete(doc(db, "usernames", oldLower));
+    if (!newSnap.exists()) tx.set(newRef, { uid: me, username: name, createdAt: serverTimestamp() });
+    tx.set(meRef, { uid: me, displayName: pub.displayName || "Người dùng", username: name, usernameLower: lower, photoURL: pub.photoURL || "", joinedAt: pub.joinedAt || joinedISO(), updatedAt: serverTimestamp() });
+    tx.set(profileRef(me), { username: name, usernameLower: lower, updatedAt: serverTimestamp() }, { merge: true });
+  });
+}
+async function setProfileFields(f) {
+  const me = currentUser.uid, pub = { updatedAt: serverTimestamp() };
+  if (f.displayName != null) pub.displayName = f.displayName;
+  if (f.photoURL != null) pub.photoURL = f.photoURL;
+  try { await updateDoc(doc(db, "publicProfiles", me), pub); }
+  catch (e) {
+    if (e?.code !== "not-found") throw e;
+    await setDoc(doc(db, "publicProfiles", me), { uid: me, displayName: f.displayName ?? String(currentUser.displayName || "Người dùng").slice(0, 40), username: "", usernameLower: "", photoURL: f.photoURL ?? "", joinedAt: joinedISO(), updatedAt: serverTimestamp() });
+  }
+  if (f.displayName != null) {
+    await setDoc(profileRef(me), { displayName: f.displayName, updatedAt: serverTimestamp() }, { merge: true });
+    profileData = { ...(profileData || {}), displayName: f.displayName };
+  }
+}
+async function uploadAvatar(file) {
+  if (!file) return;
+  if (!storage) return toast("Firebase Storage chưa sẵn sàng.");
+  if (!/^image\//.test(file.type)) return toast("Hãy chọn một tệp ảnh.");
+  toast("Đang tối ưu và tải ảnh lên…");
+  try {
+    const blob = await imageToBlob(file, 512, .82), r = sRef(storage, `avatars/${SOC.uid}/avatar_${Date.now()}.jpg`);
+    await uploadBytes(r, blob, { contentType: "image/jpeg" });
+    const url = await getDownloadURL(r), old = SOC.my?.photoURL;
+    await setProfileFields({ photoURL: url });
+    if (old) deleteObject(sRef(storage, old)).catch(() => {});
+    toast("Đã cập nhật ảnh đại diện.");
+  } catch (e) { console.error(e); toast("Tải ảnh thất bại: " + errMsg(e)); }
+}
+async function removeAvatar() {
+  if (!SOC.my?.photoURL) return toast("Bạn đang dùng ảnh mặc định.");
+  if (!confirm("Xóa ảnh đại diện và quay về ảnh mặc định?")) return;
+  const old = SOC.my.photoURL;
+  try { await setProfileFields({ photoURL: "" }); if (storage) deleteObject(sRef(storage, old)).catch(() => {}); toast("Đã xóa ảnh đại diện."); }
+  catch (e) { toast("Không xóa được ảnh: " + errMsg(e)); }
+}
+
+/* ---------- trang TÀI KHOẢN ---------- */
+function renderAccountPage() {
+  const root = $("#app"), my = SOC.my || {}, nm = my.displayName || currentUser.displayName || "", th = curTheme();
+  let joined = ""; try { joined = new Date(currentUser.metadata?.creationTime).toLocaleDateString("vi-VN"); } catch (e) {}
+  root.innerHTML = `<div class="main acc">${pageHead("TÀI KHOẢN", "Thông tin cá nhân", planLabel())}
+  <div class="card acc-top"><div id="accAvatar">${avatarHTML(my.displayName ? my : { displayName: nm }, 96)}</div>
+    <div class="acc-id"><h2 class="pt" id="accName" style="font-size:26px">${esc(nm)}</h2><div class="muted" id="accUser">${my.username ? "@" + esc(my.username) : "Chưa có username"}</div>
+    <div class="row" style="margin-top:12px"><button type="button" class="volt mini" data-sa="pickAvatar">Thay đổi ảnh</button><button type="button" class="ghost mini" data-sa="viewAvatar">Xem ảnh</button><button type="button" class="ghost mini" data-sa="removeAvatar">Xóa ảnh</button></div></div></div>
+  <input type="file" id="avatarPicker" accept="image/*" class="hidden">
+  <div class="card"><div class="eyebrow">THÔNG TIN</div>
+    <div class="acc-row"><div><span class="lbl">Username</span><b id="accUserVal">${my.username ? "@" + esc(my.username) : "Chưa thiết lập"}</b></div><button type="button" class="ghost mini" data-sa="editField" data-f="user">Sửa</button></div>
+    <form class="acc-form hidden" id="f_user" data-form="user" autocomplete="off"><input class="inp" id="unameInp" maxlength="20" placeholder="4–20 ký tự: chữ, số, _ và ."><div class="small muted" id="unameMsg">Username không phân biệt chữ hoa/thường và phải là duy nhất.</div><div class="row"><button class="volt mini" type="submit">Lưu username</button><button type="button" class="ghost mini" data-sa="cancelEdit" data-f="user">Hủy</button></div></form>
+    <div class="acc-row"><div><span class="lbl">Display Name</span><b id="accNameVal">${esc(nm)}</b></div><button type="button" class="ghost mini" data-sa="editField" data-f="name">Sửa</button></div>
+    <form class="acc-form hidden" id="f_name" data-form="name" autocomplete="off"><input class="inp" id="dnameInp" maxlength="40" placeholder="Tên hiển thị (2–40 ký tự)"><div class="row"><button class="volt mini" type="submit">Lưu tên</button><button type="button" class="ghost mini" data-sa="cancelEdit" data-f="name">Hủy</button></div></form>
+    <div class="acc-row"><div><span class="lbl">Email</span><b>${esc(currentUser.email || "—")}</b><div class="small muted">Email do tài khoản đăng nhập (Google/Facebook) quản lý nên không chỉnh sửa tại đây.</div></div></div>
+    <div class="acc-row"><div><span class="lbl">UID</span><code class="uidc">${esc(currentUser.uid)}</code></div></div>
+    <div class="acc-row"><div><span class="lbl">Ngày tham gia</span><b>${esc(joined || "—")}</b></div></div>
+    <div class="acc-row"><div><span class="lbl">Trạng thái tài khoản</span><b>${planLabel()}</b></div></div>
+  </div>
+  <div class="card"><div class="eyebrow">GIAO DIỆN</div><p class="muted small" style="margin:6px 0 10px">Lựa chọn được lưu vào tài khoản và đồng bộ giữa điện thoại, máy tính.</p>
+    <div class="row"><button type="button" class="${th === "dark" ? "on" : "ghost"} mini" data-sa="setTheme" data-t="dark">☾ Dark Mode</button><button type="button" class="${th === "light" ? "on" : "ghost"} mini" data-sa="setTheme" data-t="light">☀ Light Mode</button></div></div>
+  </div>`;
+}
+function accountRefresh() {
+  if (page !== "account") return;
+  const my = SOC.my || {}, nm = my.displayName || currentUser?.displayName || "";
+  const set = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+  set("#accAvatar", avatarHTML(my.displayName ? my : { displayName: nm }, 96)); set("#accName", esc(nm)); set("#accNameVal", esc(nm));
+  set("#accUser", my.username ? "@" + esc(my.username) : "Chưa có username"); set("#accUserVal", my.username ? "@" + esc(my.username) : "Chưa thiết lập");
+}
+function viewAvatar() {
+  const my = SOC.my || {};
+  openModal(`<div class="mh"><h3>Ảnh đại diện</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div><div style="display:grid;place-items:center;padding:10px 0">${okUrl(my.photoURL) ? `<img src="${esc(my.photoURL)}" alt="Ảnh đại diện" style="max-width:100%;max-height:60vh;border-radius:18px">` : avatarHTML(my.displayName ? my : { displayName: currentUser.displayName }, 200)}</div>`, "avatar");
+}
+
+/* ---------- trang HỒ SƠ NGƯỜI KHÁC ---------- */
+async function renderProfilePage(uid) {
+  const root = $("#app");
+  if (!uid) { go("chat"); return; }
+  if (uid === currentUser.uid) { go("account"); return; }
+  root.innerHTML = `<div class="main">${pageHead("HỒ SƠ", "Đang tải…")}</div>`;
+  let p = null; try { const s = await getDoc(doc(db, "publicProfiles", uid)); if (s.exists()) p = { uid, ...s.data() }; } catch (e) {}
+  if (page !== "profile" || routeParam !== uid) return;
+  if (!p) { root.innerHTML = `<div class="main">${pageHead("HỒ SƠ", "Không tìm thấy")}<div class="card"><p class="muted">Người dùng này không tồn tại.</p><button type="button" class="ghost" data-sa="back">← Quay lại</button></div></div>`; return; }
+  SOC.profiles.set(uid, { p, t: Date.now() });
+  let joined = ""; try { if (p.joinedAt) joined = new Date(p.joinedAt).toLocaleDateString("vi-VN"); } catch (e) {}
+  root.innerHTML = `<div class="main">${pageHead("HỒ SƠ", p.displayName || "Người dùng")}<div class="card acc-top">${avatarHTML(p, 96)}<div class="acc-id"><h2 class="pt" style="font-size:26px">${esc(p.displayName)}</h2><div class="muted">${p.username ? "@" + esc(p.username) : ""}</div>${joined ? `<div class="small muted">Tham gia từ ${esc(joined)}</div>` : ""}<div class="row" style="margin-top:12px" id="profRel">${relButtons(uid)}</div></div></div><button type="button" class="ghost mini" data-sa="back">← Quay lại</button></div>`;
+}
+
+/* ---------- bạn bè ---------- */
+async function addFriend(uid) {
+  if (!uid || uid === SOC.uid) return;
+  if (!SOC.my?.username) { toast("Bạn nên tạo username trong trang Tài khoản để bạn bè tìm thấy bạn."); }
+  const me = SOC.uid, id = pairKey(me, uid), fRef = doc(db, "friendships", id), rRef = doc(db, "friendRequests", id);
+  try {
+    const res = await runTransaction(db, async tx => {
+      const [f, r] = await Promise.all([tx.get(fRef), tx.get(rRef)]);
+      if (f.exists() && f.data().status === "active") return "friend";
+      const members = [me, uid].sort();
+      if (r.exists() && r.data().status === "pending") {
+        if (r.data().from === me) return "sent";
+        tx.set(fRef, { members, status: "active", since: serverTimestamp(), updatedAt: serverTimestamp() }); tx.delete(rRef); return "accepted";
+      }
+      tx.set(rRef, { from: me, to: uid, members, status: "pending", createdAt: r.exists() ? r.data().createdAt : serverTimestamp(), updatedAt: serverTimestamp() });
+      return "requested";
+    });
+    toast(res === "requested" ? "Đã gửi lời mời kết bạn." : res === "accepted" ? "Hai bạn đã trở thành bạn bè (đối phương cũng vừa gửi lời mời)." : res === "sent" ? "Bạn đã gửi lời mời trước đó." : "Hai bạn đã là bạn bè.");
+  } catch (e) { toast(e?.code === "permission-denied" ? "Không thể gửi lời mời lúc này (có thể lời mời trước vừa bị từ chối — hãy thử lại sau 1 giờ)." : "Gửi lời mời thất bại: " + errMsg(e)); }
+}
+async function acceptRequest(from) {
+  const me = SOC.uid, id = pairKey(me, from), fRef = doc(db, "friendships", id), rRef = doc(db, "friendRequests", id);
+  try {
+    await runTransaction(db, async tx => {
+      const r = await tx.get(rRef);
+      if (!r.exists() || r.data().status !== "pending" || r.data().to !== me) throw new Error("Lời mời không còn hiệu lực.");
+      tx.set(fRef, { members: [me, from].sort(), status: "active", since: serverTimestamp(), updatedAt: serverTimestamp() }); tx.delete(rRef);
+    });
+    toast("Đã chấp nhận lời mời kết bạn.");
+  } catch (e) { toast("Không chấp nhận được: " + errMsg(e)); }
+}
+async function declineRequest(from) { try { await updateDoc(doc(db, "friendRequests", pairKey(SOC.uid, from)), { status: "declined", updatedAt: serverTimestamp() }); toast("Đã từ chối lời mời."); } catch (e) { toast("Không từ chối được: " + errMsg(e)); } }
+async function cancelRequest(to) { try { await deleteDoc(doc(db, "friendRequests", pairKey(SOC.uid, to))); toast("Đã hủy lời mời."); } catch (e) { toast("Không hủy được: " + errMsg(e)); } }
+async function unfriend(uid) {
+  if (!confirm("Hủy kết bạn với " + nameOfUser(uid) + "? Lịch sử tin nhắn vẫn được giữ lại nhưng hai bạn sẽ không nhắn tin riêng được nữa.")) return;
+  try { await updateDoc(doc(db, "friendships", pairKey(SOC.uid, uid)), { status: "removed", updatedAt: serverTimestamp() }); toast("Đã hủy kết bạn."); }
+  catch (e) { toast("Không hủy kết bạn được: " + errMsg(e)); }
+}
+function openSearchModal() {
+  SRCH = { list: [], err: "", busy: false, ran: false };
+  openModal(`<div class="mh"><h3>Tìm bạn bè</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+    <form id="srchForm" class="row" style="flex-wrap:nowrap" autocomplete="off"><input class="inp" id="srchInp" placeholder="Nhập username…" maxlength="20"><button class="volt" type="submit">Tìm</button></form>
+    <div id="srchRes" class="stack" style="margin-top:12px"></div>`, "search");
+  renderSearchResults(); setTimeout(() => $("#srchInp")?.focus(), 30);
+}
+async function runSearch(raw) {
+  const q = String(raw || "").trim().toLowerCase().replace(/^@/, "");
+  SRCH.ran = true; SRCH.err = "";
+  if (q.length < 2) { SRCH.err = "Nhập ít nhất 2 ký tự."; SRCH.list = []; renderSearchResults(); return; }
+  if (!/^[a-z0-9_.]+$/.test(q)) { SRCH.err = "Username chỉ gồm chữ, số, dấu _ và dấu chấm."; SRCH.list = []; renderSearchResults(); return; }
+  SRCH.busy = true; renderSearchResults();
+  try {
+    const s = await getDocs(query(collection(db, "publicProfiles"), where("usernameLower", ">=", q), where("usernameLower", "<=", q + "\uf8ff"), limit(10)));
+    SRCH.list = s.docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.uid !== SOC.uid && p.usernameLower);
+    SRCH.list.sort((a, b) => (a.usernameLower === q ? -1 : 0) - (b.usernameLower === q ? -1 : 0));
+  } catch (e) { SRCH.err = "Không tìm được: " + errMsg(e); SRCH.list = []; }
+  SRCH.busy = false; renderSearchResults();
+}
+function renderSearchResults() {
+  const el = $("#srchRes"); if (!el || MODAL?.type !== "search") return;
+  if (SRCH.busy) { el.innerHTML = `<p class="muted">Đang tìm…</p>`; return; }
+  if (SRCH.err) { el.innerHTML = `<div class="gate-error">${esc(SRCH.err)}</div>`; return; }
+  if (!SRCH.ran) { el.innerHTML = `<p class="muted small">Nhập username (không cần dấu @) rồi nhấn Tìm.</p>`; return; }
+  if (!SRCH.list.length) { el.innerHTML = `<p class="muted">Không tìm thấy người dùng phù hợp.</p>`; return; }
+  el.innerHTML = SRCH.list.map(p => `<div class="ci static">${avatarHTML(p, 44)}<div class="cim"><b>${esc(p.displayName)}</b><div class="muted small">@${esc(p.username)}</div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost mini" data-sa="goProfile" data-u="${esc(p.uid)}">Xem hồ sơ</button>${relButtons(p.uid)}</div></div></div>`).join("");
+}
+
+/* ---------- cuộc trò chuyện ---------- */
+const curConv = () => SOC.convs.find(c => c.id === CH.cid) || CH.conv;
+function canSend(c) {
+  if (!c) return false;
+  if (c.type === "group") return (c.members || []).includes(SOC.uid);
+  if (!SOC.first.fr) return true;
+  return SOC.friendships.get(c.id)?.status === "active";
+}
+function convView(c) {
+  if (c.type === "group") return { title: c.name || "Nhóm", p: { displayName: c.name || "Nhóm", photoURL: c.photoURL || "" }, sub: (c.members || []).length + " thành viên" };
+  const o = prof(otherOf(c));
+  return { title: o?.displayName || "Người dùng", p: o || { displayName: "?" }, sub: o?.username ? "@" + o.username : "" };
+}
+function closeConv() {
+  if (CH.unsub) { try { CH.unsub(); } catch (e) {} }
+  CH.unsub = null; CH.cid = null; CH.conv = null; CH.all = new Map(); CH.ready = false; CH.hasMore = true; CH.loadingOlder = false;
+}
+async function ensureDm(other) {
+  const me = SOC.uid, id = pairKey(me, other), cRef = doc(db, "conversations", id);
+  const f = await getDoc(doc(db, "friendships", id));
+  if (!f.exists() || f.data().status !== "active") throw new Error("not-friends");
+  const ex = await getDoc(cRef); if (ex.exists()) return { id, ...ex.data() };
+  const members = [me, other].sort(), b = writeBatch(db);
+  b.set(cRef, { type: "dm", members, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), lastMessageAt: serverTimestamp() });
+  try { await b.commit(); } catch (e) { const again = await getDoc(cRef); if (again.exists()) return { id, ...again.data() }; throw e; }
+  return { id, type: "dm", members };
+}
+function chatShellHTML() {
+  return `<div class="chat-wrap"><div class="chat-app" id="chatShell" data-view="list">
+    <aside class="chat-side"><div class="chat-me" id="chatMe"></div>
+      <div class="chat-search"><input class="inp" id="chatSearch" placeholder="Tìm bạn bè hoặc cuộc trò chuyện" autocomplete="off" value="${esc(chatSearch)}"></div>
+      <div class="chat-tabs" id="chatTabs"></div><div class="chat-list" id="chatList"></div></aside>
+    <section class="chat-main" id="chatMain"></section></div></div>`;
+}
+function fixChatHeight() {
+  const h = document.querySelector(".topbar")?.offsetHeight || 64;
+  document.documentElement.style.setProperty("--topbar-h", (h + 26) + "px");
+}
+window.addEventListener("resize", () => { if (isChatPage()) fixChatHeight(); });
+function chatEnter() {
+  fixChatHeight();
+  if (!$("#chatShell")) $("#app").innerHTML = chatShellHTML();
+  chatTab = ({ chat: "all", friends: "friends", groups: "groups", requests: "requests" })[page] || "all";
+  renderChatSide(); chatRoute();
+}
+function setChatView(v) { $("#chatShell")?.setAttribute("data-view", v); }
+function chatRoute() {
+  const cid = routeParam || null;
+  if (cid) { if (CH.cid !== cid) openConv(cid); else refreshConvMeta(); setChatView("conv"); }
+  else { if (CH.cid) closeConv(); renderMainEmpty(); setChatView("list"); }
+}
+function renderMainEmpty() {
+  const m = $("#chatMain"); if (!m) return;
+  m.innerHTML = `<div class="chat-empty"><div class="big">💬</div><h3>Chọn một cuộc trò chuyện</h3><p class="muted">Hoặc dùng “Tìm bạn bè” để kết nối bằng username, rồi bắt đầu nhắn tin.</p></div>`;
+}
+function buildMainShell() {
+  const m = $("#chatMain"); if (!m) return;
+  m.innerHTML = `<div class="conv-head" id="convHead"></div><div class="msg-box" id="msgBox"></div><div class="composer" id="composer"><textarea id="msgInput" rows="1" maxlength="2000" placeholder="Nhập tin nhắn…" disabled></textarea><button type="button" class="volt" data-sa="send" id="sendBtn" disabled>Gửi</button></div>`;
+  $("#msgBox").addEventListener("scroll", e => { if (e.target.scrollTop < 40 && CH.hasMore && CH.ready) loadOlder(); });
+}
+function mainStatus(t) { const b = $("#msgBox"); if (b) b.innerHTML = `<div class="chat-empty"><p class="muted">${esc(t)}</p></div>`; }
+async function openConv(cid) {
+  closeConv(); CH.cid = cid; const tok = ++CH.tok;
+  buildMainShell(); mainStatus("Đang mở cuộc trò chuyện…");
+  let conv = SOC.convs.find(c => c.id === cid) || null;
+  try {
+    if (!conv) { const s = await getDoc(doc(db, "conversations", cid)); if (s.exists()) conv = { id: cid, ...s.data() }; }
+    if (!conv) { const parts = cid.split("_"); if (parts.length === 2 && parts[0] !== parts[1] && parts.includes(SOC.uid)) conv = await ensureDm(parts.find(u => u !== SOC.uid)); }
+  } catch (e) {
+    if (CH.tok !== tok || CH.cid !== cid) return;
+    mainStatus(e?.message === "not-friends" ? "Chỉ có thể nhắn tin riêng với người đã là bạn bè." : "Không mở được cuộc trò chuyện: " + errMsg(e)); return;
+  }
+  if (CH.tok !== tok || CH.cid !== cid) return;
+  if (!conv) { mainStatus("Không tìm thấy cuộc trò chuyện hoặc bạn không có quyền truy cập."); return; }
+  CH.conv = conv; loadProfiles(conv.members || []); refreshConvMeta(); renderChatSide();
+  CH.unsub = onSnapshot(query(collection(db, "conversations", cid, "messages"), orderBy("createdAt", "desc"), limit(PAGE_SIZE)), snap => {
+    if (CH.cid !== cid) return;
+    snap.docChanges().forEach(ch => { if (ch.type !== "removed") CH.all.set(ch.doc.id, msgFrom(ch.doc)); });
+    const first = !CH.ready; if (first) { CH.ready = true; CH.hasMore = snap.size >= PAGE_SIZE; }
+    renderMessages({ force: first }); markRead();
+  }, err => { console.warn("messages:", err); if (CH.cid === cid) mainStatus("Không đọc được tin nhắn: " + errMsg(err)); });
+}
+const msgFrom = d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }), pending: d.metadata.hasPendingWrites, _snap: d });
+const sortedMsgs = () => [...CH.all.values()].sort((a, b) => (tsMs(a.createdAt) || Date.now()) - (tsMs(b.createdAt) || Date.now()) || a.id.localeCompare(b.id));
+function refreshConvMeta() {
+  const c = curConv(), head = $("#convHead"); if (!head || !CH.cid || !c) return;
+  const v = convView(c), g = c.type === "group", ok = canSend(c);
+  const sub = g ? v.sub : (ok ? (v.sub || "Bạn bè") : "Hai bạn không còn là bạn bè");
+  head.innerHTML = `<button type="button" class="ghost mini back-btn" data-sa="back" aria-label="Quay lại">←</button>${avatarHTML(v.p, 40)}<div class="cim"><b>${esc(v.title)}</b><div class="muted small">${esc(sub)}</div></div>${g ? `<button type="button" class="ghost mini" data-sa="groupInfo">Thành viên</button>` : `<button type="button" class="ghost mini" data-sa="goProfile" data-u="${esc(otherOf(c))}">Hồ sơ</button>`}`;
+  const inp = $("#msgInput"), btn = $("#sendBtn");
+  if (inp) { inp.disabled = !ok; inp.placeholder = ok ? "Nhập tin nhắn…" : (g ? "Bạn không còn trong nhóm này" : "Không thể nhắn tin vì hai bạn không còn là bạn bè"); }
+  if (btn) btn.disabled = !ok;
+}
+function renderMessages(opts = {}) {
+  const box = $("#msgBox"); if (!box || !CH.ready) return;
+  const list = sortedMsgs(), conv = curConv(), g = conv?.type === "group";
+  const prevH = box.scrollHeight, prevTop = box.scrollTop, near = prevH - prevTop - box.clientHeight < 140;
+  let html = CH.hasMore ? `<div class="mold"><button type="button" class="ghost mini" data-sa="older">Tải thêm tin nhắn cũ</button></div>` : (list.length ? `<div class="mold muted small">Đầu cuộc trò chuyện</div>` : `<div class="chat-empty"><p class="muted">Chưa có tin nhắn. Hãy gửi lời chào!</p></div>`);
+  let day = "";
+  for (const m of list) {
+    const ms = tsMs(m.createdAt) || Date.now(), dl = dayLabel(ms);
+    if (dl !== day) { day = dl; html += `<div class="dsep"><span>${esc(dl)}</span></div>`; }
+    const mine = m.senderId === SOC.uid, p = prof(m.senderId) || { displayName: m.senderName, photoURL: m.senderPhoto };
+    html += `<div class="mrow ${mine ? "me" : ""}">${mine ? "" : avatarHTML(p, 30)}<div class="mcol">${!mine && g ? `<div class="msn">${esc(p.displayName || m.senderName || "Người dùng")}</div>` : ""}<div class="bubble">${esc(m.text)}</div><div class="mt">${esc(fmtHM(ms))}${m.pending ? " · Đang gửi…" : ""}</div></div></div>`;
+  }
+  box.innerHTML = html;
+  if (opts.older) box.scrollTop = box.scrollHeight - prevH + prevTop;
+  else if (opts.force || near) box.scrollTop = box.scrollHeight;
+  else box.scrollTop = prevTop;
+}
+async function loadOlder() {
+  const cid = CH.cid; if (CH.loadingOlder || !CH.hasMore || !cid) return;
+  const oldest = sortedMsgs().find(m => !m.pending && m._snap); if (!oldest) return;
+  CH.loadingOlder = true;
+  try {
+    const s = await getDocs(query(collection(db, "conversations", cid, "messages"), orderBy("createdAt", "desc"), startAfter(oldest._snap), limit(PAGE_SIZE)));
+    if (CH.cid !== cid) return;
+    s.forEach(d => CH.all.set(d.id, msgFrom(d))); CH.hasMore = s.size >= PAGE_SIZE; renderMessages({ older: true });
+  } catch (e) { toast("Không tải được tin nhắn cũ: " + errMsg(e)); }
+  CH.loadingOlder = false;
+}
+function markRead() {
+  if (!CH.cid || document.hidden || CH.markBusy || !SOC.uid) return;
+  if (!(SOC.unread.get(CH.cid) > 0)) return;
+  CH.markBusy = true;
+  setDoc(doc(db, "userChats", SOC.uid, "items", CH.cid), { cid: CH.cid, unread: 0, lastReadAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true }).catch(e => console.warn("markRead:", e)).finally(() => { CH.markBusy = false; });
+}
+async function sendMessage() {
+  const inp = $("#msgInput"); if (!inp || !CH.cid) return;
+  const text = inp.value.trim(); if (!text) return;
+  if (text.length > 2000) return toast("Tin nhắn tối đa 2000 ký tự.");
+  const conv = curConv(); if (!conv || !canSend(conv)) return toast("Bạn không thể gửi tin nhắn trong cuộc trò chuyện này.");
+  inp.value = ""; inp.style.height = "";
+  const me = SOC.uid, cid = CH.cid, my = SOC.my || {}, nm = String(my.displayName || currentUser.displayName || "Người dùng").slice(0, 40);
+  const mRef = doc(collection(db, "conversations", cid, "messages")), b = writeBatch(db);
+  b.set(mRef, { senderId: me, senderName: nm, senderPhoto: okUrl(my.photoURL) ? my.photoURL : "", text, type: "text", createdAt: serverTimestamp() });
+  b.update(doc(db, "conversations", cid), { lastMessage: { text: text.slice(0, 120), senderId: me, senderName: nm }, lastMessageAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  try {
+    await b.commit();
+    const others = (conv.members || []).filter(u => u !== me);
+    for (let i = 0; i < others.length; i += 10) {
+      const ub = writeBatch(db);
+      others.slice(i, i + 10).forEach(u => ub.set(doc(db, "userChats", u, "items", cid), { cid, unread: increment(1), updatedAt: serverTimestamp() }, { merge: true }));
+      ub.commit().catch(e => console.warn("unread bump:", e));
+    }
+  } catch (e) { console.error("send:", e); toast("Gửi tin nhắn thất bại: " + errMsg(e)); const i2 = $("#msgInput"); if (i2 && !i2.value) i2.value = text; }
+}
+
+/* ---------- danh sách bên trái ---------- */
+function convRow(c) {
+  const v = convView(c), n = SOC.unread.get(c.id) || 0, lm = c.lastMessage;
+  let pre = ""; if (lm) pre = lm.senderId === SOC.uid ? "Bạn: " : (c.type === "group" ? (prof(lm.senderId)?.displayName || lm.senderName || "Người dùng") + ": " : "");
+  return `<div class="ci ${CH.cid === c.id ? "act" : ""}" data-sa="openConv" data-c="${esc(c.id)}">${avatarHTML(v.p, 44)}<div class="cim"><div class="cit"><b>${esc(v.title)}</b><span class="muted small">${esc(fmtClock(tsMs(c.lastMessageAt)))}</span></div><div class="cis"><span class="${n ? "strong" : "muted"} cl">${esc(lm ? pre + lm.text : "Chưa có tin nhắn")}</span>${n ? `<span class="ub">${n > 99 ? "99+" : n}</span>` : ""}</div></div></div>`;
+}
+function friendRow(uid) {
+  const p = prof(uid) || { displayName: "Người dùng" }, u = esc(uid);
+  return `<div class="ci static">${avatarHTML(p, 44)}<div class="cim"><div class="cit"><b>${esc(p.displayName)}</b></div><div class="cis muted small">${p.username ? "@" + esc(p.username) : ""}</div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="volt mini" data-sa="msgDm" data-u="${u}">Nhắn tin</button><button type="button" class="ghost mini" data-sa="goProfile" data-u="${u}">Hồ sơ</button><button type="button" class="ghost mini" data-sa="unfriend" data-u="${u}">Hủy kết bạn</button></div></div></div>`;
+}
+const emptyBox = (t, s) => `<div class="empty"><b>${esc(t)}</b><p class="muted small">${esc(s || "")}</p></div>`;
+function renderChatSide() {
+  if (!$("#chatShell")) return;
+  const my = SOC.my, nm = my?.displayName || currentUser?.displayName || "Bạn";
+  $("#chatMe").innerHTML = `<div class="row" style="flex-wrap:nowrap;gap:10px;min-width:0;cursor:pointer" data-nav="account">${avatarHTML(my || { displayName: nm }, 44)}<div class="cim"><b>${esc(nm)}</b><div class="muted small">${my?.username ? "@" + esc(my.username) : "Chưa có username"}</div></div></div>
+    <div class="row" style="gap:6px;margin-top:10px"><button type="button" class="volt mini" data-sa="openSearch">Tìm bạn bè</button><button type="button" class="ghost mini" data-sa="openGroup">Tạo nhóm</button></div>
+    ${my && !my.username ? `<div class="hint small">Bạn chưa có username nên người khác chưa tìm thấy bạn. <a href="#account" data-nav="account">Tạo ngay</a></div>` : ""}`;
+  const tabs = [["all", "Tất cả"], ["friends", "Bạn bè"], ["groups", "Nhóm"], ["requests", "Lời mời"]];
+  $("#chatTabs").innerHTML = tabs.map(([t, l]) => `<button type="button" class="${chatTab === t ? "on" : "ghost"} mini" data-sa="tab" data-t="${t}">${l}${t === "requests" && SOC.incoming.length ? `<span class="chat-badge">${SOC.incoming.length}</span>` : ""}</button>`).join("");
+  const q = chatSearch.trim().toLowerCase(), has = s => !q || String(s || "").toLowerCase().includes(q);
+  const matchP = u => { const p = prof(u); return has(p?.displayName) || has(p?.username); };
+  let html = "";
+  if (chatTab === "all") {
+    html = SOC.convs.filter(c => { const v = convView(c); return has(v.title) || has(v.sub) || has(c.lastMessage?.text); }).map(convRow).join("");
+    if (q) { const have = new Set(SOC.convs.filter(c => c.type === "dm").map(otherOf)), fr = friendUids().filter(u => !have.has(u) && matchP(u)); if (fr.length) html += `<div class="sec">Bạn bè</div>` + fr.map(friendRow).join(""); }
+    if (!html) html = emptyBox(q ? "Không có kết quả" : "Chưa có cuộc trò chuyện", q ? "Thử từ khóa khác." : "Tìm bạn bè bằng username để bắt đầu.");
+  } else if (chatTab === "friends") {
+    html = friendUids().filter(matchP).map(friendRow).join("") || emptyBox(q ? "Không có kết quả" : "Chưa có bạn bè", "Nhấn “Tìm bạn bè” để gửi lời mời.");
+  } else if (chatTab === "groups") {
+    html = SOC.convs.filter(c => c.type === "group" && has(c.name)).map(convRow).join("") || emptyBox("Chưa có nhóm nào", "Nhấn “Tạo nhóm” để mời bạn bè vào nhóm.");
+  } else {
+    const inc = SOC.incoming.map(r => { const p = prof(r.from) || { displayName: "Người dùng" }, u = esc(r.from); return `<div class="ci static">${avatarHTML(p, 44)}<div class="cim"><b>${esc(p.displayName)}</b><div class="muted small">${p.username ? "@" + esc(p.username) : ""} · muốn kết bạn</div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="volt mini" data-sa="acceptReq" data-u="${u}">Chấp nhận</button><button type="button" class="ghost mini" data-sa="declineReq" data-u="${u}">Từ chối</button><button type="button" class="ghost mini" data-sa="goProfile" data-u="${u}">Hồ sơ</button></div></div></div>`; }).join("");
+    const out = SOC.outgoing.filter(r => r.status === "pending").map(r => { const p = prof(r.to) || { displayName: "Người dùng" }, u = esc(r.to); return `<div class="ci static">${avatarHTML(p, 44)}<div class="cim"><b>${esc(p.displayName)}</b><div class="muted small">Đang chờ phản hồi</div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost mini" data-sa="cancelReq" data-u="${u}">Hủy lời mời</button></div></div></div>`; }).join("");
+    html = (inc ? `<div class="sec">Lời mời nhận được</div>` + inc : "") + (out ? `<div class="sec">Lời mời đã gửi</div>` + out : "");
+    if (!html) html = emptyBox("Không có lời mời nào", "Lời mời kết bạn sẽ hiện ở đây.");
+    SOC.outgoing.filter(r => r.status === "pending").forEach(r => loadProfiles([r.to]));
+  }
+  $("#chatList").innerHTML = html;
+}
+function chatRefresh() {
+  updateTopbarUser();
+  if (page === "profile") { const el = $("#profRel"); if (el) el.innerHTML = relButtons(routeParam); }
+  if (MODAL?.type === "search") renderSearchResults();
+  if (!$("#chatShell")) return;
+  renderChatSide();
+  if (CH.cid && curConv()) { refreshConvMeta(); if (CH.ready) renderMessages(); }
+}
+
+/* ---------- nhóm ---------- */
+function renderGroupPick() {
+  const q = ($("#gFilter")?.value || "").trim().toLowerCase(), list = $("#gList"), chips = $("#gSel"); if (!list) return;
+  const fr = friendUids().filter(u => !GM.exclude.has(u));
+  const rows = fr.filter(u => { const p = prof(u); return !q || (p?.displayName || "").toLowerCase().includes(q) || (p?.username || "").toLowerCase().includes(q); });
+  list.innerHTML = rows.map(u => { const p = prof(u) || { displayName: "Người dùng" }; return `<label class="prow"><input type="checkbox" data-pick="${esc(u)}" ${GM.sel.has(u) ? "checked" : ""}>${avatarHTML(p, 34)}<span><b>${esc(p.displayName)}</b><br><small class="muted">${p.username ? "@" + esc(p.username) : ""}</small></span></label>`; }).join("") || `<p class="muted small">${fr.length ? "Không có kết quả." : "Chưa có bạn bè nào để thêm."}</p>`;
+  if (chips) chips.innerHTML = GM.sel.size ? [...GM.sel].map(u => `<span class="chip">${esc(nameOfUser(u))}</span>`).join("") : `<span class="muted small">Chưa chọn ai</span>`;
+}
+function openGroupModal() {
+  if (!friendUids().length) return toast("Bạn cần có bạn bè trước khi tạo nhóm.");
+  GM = { sel: new Set(), photo: null, exclude: new Set() };
+  openModal(`<div class="mh"><h3>Tạo nhóm</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+    <label class="fld">Tên nhóm<input class="inp" id="gName" maxlength="60" placeholder="Ví dụ: Team tập luyện" autocomplete="off"></label>
+    <label class="fld">Ảnh nhóm (tùy chọn)<input type="file" id="gPhoto" accept="image/*"></label>
+    <label class="fld">Chọn thành viên (chỉ bạn bè)<input class="inp" id="gFilter" placeholder="Tìm bạn bè…" autocomplete="off"></label>
+    <div id="gSel" class="chips"></div><div id="gList" class="stack scrolly"></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="volt" data-sa="createGroup" id="gCreate">Tạo nhóm</button></div>`, "group");
+  renderGroupPick();
+}
+async function addMembersTo(cRef, uids) {
+  // Rules chỉ cho thêm từng người một (kiểm tra bạn bè với trưởng nhóm cho mỗi người).
+  for (const u of uids) await updateDoc(cRef, { members: arrayUnion(u), updatedAt: serverTimestamp() });
+}
+async function uploadGroupPhoto(cid, file) {
+  if (!storage) throw new Error("Storage chưa sẵn sàng.");
+  const blob = await imageToBlob(file, 512, .82), r = sRef(storage, `groupPhotos/${cid}/photo_${Date.now()}.jpg`), cRef = doc(db, "conversations", cid);
+  const old = (await getDoc(cRef)).data()?.photoURL;
+  await uploadBytes(r, blob, { contentType: "image/jpeg" });
+  await updateDoc(cRef, { photoURL: await getDownloadURL(r), updatedAt: serverTimestamp() });
+  if (old) deleteObject(sRef(storage, old)).catch(() => {});
+}
+async function createGroup() {
+  const name = ($("#gName")?.value || "").trim().replace(/\s+/g, " "), picks = [...GM.sel];
+  if (name.length < 2 || name.length > 60) return toast("Tên nhóm cần từ 2 đến 60 ký tự.");
+  if (!picks.length) return toast("Hãy chọn ít nhất một người bạn.");
+  if (picks.length > 29) return toast("Nhóm tối đa 30 thành viên.");
+  const btn = $("#gCreate"); if (btn) { btn.disabled = true; btn.textContent = "Đang tạo…"; }
+  const me = SOC.uid, cRef = doc(collection(db, "conversations")), photo = GM.photo;
+  try {
+    const b = writeBatch(db);
+    b.set(cRef, { type: "group", name, photoURL: "", ownerId: me, members: [me], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), lastMessageAt: serverTimestamp() });
+    await b.commit();
+    await addMembersTo(cRef, picks);
+    if (photo) { try { await uploadGroupPhoto(cRef.id, photo); } catch (e) { toast("Nhóm đã tạo nhưng chưa tải được ảnh: " + errMsg(e)); } }
+    closeModal(); toast("Đã tạo nhóm “" + name + "”."); go("chat/" + cRef.id);
+  } catch (e) { console.error(e); toast("Tạo nhóm thất bại: " + errMsg(e)); if (btn) { btn.disabled = false; btn.textContent = "Tạo nhóm"; } }
+}
+function openGroupInfo() {
+  const c = curConv(); if (!c || c.type !== "group") return;
+  const owner = c.ownerId === SOC.uid;
+  const mem = (c.members || []).map(u => { const p = prof(u) || { displayName: "Người dùng" }; return `<div class="prow">${avatarHTML(p, 34)}<span style="flex:1"><b>${esc(p.displayName)}</b>${u === c.ownerId ? ` <span class="badge">Trưởng nhóm</span>` : ""}<br><small class="muted">${p.username ? "@" + esc(p.username) : ""}</small></span>${owner && u !== SOC.uid ? `<button type="button" class="ghost mini" data-sa="removeMember" data-u="${esc(u)}">Xóa</button>` : ""}</div>`; }).join("");
+  GM = { sel: new Set(), photo: null, exclude: new Set(c.members || []) };
+  openModal(`<div class="mh"><h3>${esc(c.name || "Nhóm")}</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+    <div class="eyebrow">Thành viên (${(c.members || []).length}/30)</div><div class="stack scrolly" style="max-height:200px">${mem}</div>
+    ${owner ? `<label class="fld">Đổi tên nhóm<span class="row" style="flex-wrap:nowrap"><input class="inp" id="gRename" maxlength="60" value="${esc(c.name || "")}"><button type="button" class="volt mini" data-sa="renameGroup">Lưu</button></span></label>
+    <label class="fld">Đổi ảnh nhóm<input type="file" id="gPhotoEdit" accept="image/*"></label>
+    <div class="eyebrow" style="margin-top:12px">Thêm thành viên (bạn bè)</div><input class="inp" id="gFilter" placeholder="Tìm bạn bè…" autocomplete="off" style="margin:8px 0"><div id="gSel" class="chips"></div><div id="gList" class="stack scrolly" style="max-height:170px"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="volt mini" data-sa="addMembers">Thêm vào nhóm</button><button type="button" class="ghost mini" data-sa="deleteGroup" style="margin-left:auto;color:var(--rd)">Xóa nhóm</button></div>`
+    : `<div class="row" style="margin-top:14px"><button type="button" class="ghost" data-sa="leaveGroup" style="color:var(--rd)">Rời nhóm</button></div>`}`, "ginfo");
+  if (owner) renderGroupPick();
+}
+async function renameGroup() {
+  const c = curConv(), name = ($("#gRename")?.value || "").trim().replace(/\s+/g, " ");
+  if (!c || name.length < 2 || name.length > 60) return toast("Tên nhóm cần từ 2 đến 60 ký tự.");
+  try { await updateDoc(doc(db, "conversations", c.id), { name, updatedAt: serverTimestamp() }); toast("Đã đổi tên nhóm."); openGroupInfo(); } catch (e) { toast("Không đổi được tên: " + errMsg(e)); }
+}
+async function addGroupMembers() {
+  const c = curConv(), picks = [...GM.sel]; if (!c || !picks.length) return toast("Hãy chọn người cần thêm.");
+  if ((c.members || []).length + picks.length > 30) return toast("Nhóm tối đa 30 thành viên.");
+  try { await addMembersTo(doc(db, "conversations", c.id), picks); toast("Đã thêm thành viên."); setTimeout(openGroupInfo, 400); } catch (e) { toast("Không thêm được thành viên: " + errMsg(e)); }
+}
+async function removeMember(uid) {
+  const c = curConv(); if (!c || !confirm("Xóa " + nameOfUser(uid) + " khỏi nhóm?")) return;
+  try {
+    await updateDoc(doc(db, "conversations", c.id), { members: arrayRemove(uid), updatedAt: serverTimestamp() });
+    toast("Đã xóa thành viên."); setTimeout(openGroupInfo, 400);
+  } catch (e) { toast("Không xóa được: " + errMsg(e)); }
+}
+async function leaveGroup() {
+  const c = curConv(); if (!c || !confirm("Rời nhóm “" + (c.name || "") + "”?")) return;
+  try {
+    await updateDoc(doc(db, "conversations", c.id), { members: arrayRemove(SOC.uid), updatedAt: serverTimestamp() });
+    deleteDoc(doc(db, "userChats", SOC.uid, "items", c.id)).catch(() => {}); closeModal(); toast("Bạn đã rời nhóm."); go("chat");
+  } catch (e) { toast("Không rời được nhóm: " + errMsg(e)); }
+}
+async function deleteGroup() {
+  const c = curConv(); if (!c || c.ownerId !== SOC.uid) return;
+  if (!confirm("Xóa vĩnh viễn nhóm “" + (c.name || "") + "” cùng toàn bộ tin nhắn?")) return;
+  const cid = c.id, me = SOC.uid, members = (c.members || []).slice();
+  closeModal(); closeConv(); renderMainEmpty(); toast("Đang xóa nhóm…");
+  try {
+    for (;;) {
+      const s = await getDocs(query(collection(db, "conversations", cid, "messages"), limit(15)));
+      if (s.empty) break;
+      const b = writeBatch(db); s.forEach(d => b.delete(d.ref)); await b.commit();
+    }
+    await deleteDoc(doc(db, "conversations", cid));
+    deleteDoc(doc(db, "userChats", me, "items", cid)).catch(() => {});
+    toast("Đã xóa nhóm."); go("chat");
+  } catch (e) { console.error(e); toast("Xóa nhóm chưa hoàn tất: " + errMsg(e)); }
+}
+
+/* ---------- sự kiện xã hội ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-sa]"); if (!t) return;
+  const a = t.dataset.sa, u = t.dataset.u;
+  switch (a) {
+    case "toggleTheme": setTheme(curTheme() === "light" ? "dark" : "light"); break;
+    case "setTheme": setTheme(t.dataset.t); break;
+    case "tab": go(tabRoute(t.dataset.t) + (CH.cid ? "/" + CH.cid : "")); break;
+    case "openConv": go(tabRoute(chatTab) + "/" + t.dataset.c); break;
+    case "msgDm": closeModal(); go(tabRoute(chatTab) + "/" + pairKey(SOC.uid, u)); break;
+    case "goProfile": closeModal(); go("profile/" + u); break;
+    case "back": if (page === "profile") history.length > 1 ? history.back() : go("chat"); else go(tabRoute(chatTab)); break;
+    case "openSearch": openSearchModal(); break;
+    case "openGroup": openGroupModal(); break;
+    case "closeModal": closeModal(); break;
+    case "addFriend": await addFriend(u); break;
+    case "acceptReq": await acceptRequest(u); break;
+    case "declineReq": await declineRequest(u); break;
+    case "cancelReq": await cancelRequest(u); break;
+    case "unfriend": await unfriend(u); break;
+    case "createGroup": await createGroup(); break;
+    case "groupInfo": openGroupInfo(); break;
+    case "renameGroup": await renameGroup(); break;
+    case "addMembers": await addGroupMembers(); break;
+    case "removeMember": await removeMember(u); break;
+    case "leaveGroup": await leaveGroup(); break;
+    case "deleteGroup": await deleteGroup(); break;
+    case "send": await sendMessage(); $("#msgInput")?.focus(); break;
+    case "older": await loadOlder(); break;
+    case "pickAvatar": $("#avatarPicker")?.click(); break;
+    case "viewAvatar": viewAvatar(); break;
+    case "removeAvatar": await removeAvatar(); break;
+    case "editField": {
+      const f = $("#f_" + t.dataset.f); if (!f) break; f.classList.remove("hidden");
+      const inp = f.querySelector("input"); if (inp) { inp.value = t.dataset.f === "user" ? (SOC.my?.username || "") : (SOC.my?.displayName || currentUser.displayName || ""); inp.focus(); }
+      break;
+    }
+    case "cancelEdit": $("#f_" + t.dataset.f)?.classList.add("hidden"); break;
+  }
+});
+document.addEventListener("submit", async e => {
+  const id = e.target?.id, form = e.target?.dataset?.form;
+  if (id === "srchForm") { e.preventDefault(); await runSearch($("#srchInp")?.value); return; }
+  if (form === "user") {
+    e.preventDefault(); const v = $("#unameInp").value.trim();
+    try { await changeUsername(v); toast("Đã cập nhật username."); $("#f_user")?.classList.add("hidden"); }
+    catch (err) { const m = $("#unameMsg"); if (m) { m.className = "small s-warn"; m.textContent = err.code === "permission-denied" ? "Không thể lưu username (kiểm tra Firestore Rules)." : err.message; } toast("Không lưu được username."); }
+  } else if (form === "name") {
+    e.preventDefault(); const v = $("#dnameInp").value.trim().replace(/\s+/g, " ").replace(/[\u0000-\u001f]/g, "");
+    if (v.length < 2 || v.length > 40) return toast("Display Name cần từ 2 đến 40 ký tự.");
+    try { await setProfileFields({ displayName: v }); toast("Đã cập nhật Display Name."); $("#f_name")?.classList.add("hidden"); }
+    catch (err) { toast("Không lưu được tên: " + errMsg(err)); }
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "avatarPicker") { const f = el.files?.[0]; el.value = ""; uploadAvatar(f); }
+  else if (el.id === "gPhoto") GM.photo = el.files?.[0] || null;
+  else if (el.id === "gPhotoEdit") { const f = el.files?.[0], c = curConv(); el.value = ""; if (f && c) { toast("Đang tải ảnh nhóm…"); uploadGroupPhoto(c.id, f).then(() => toast("Đã đổi ảnh nhóm.")).catch(err => toast("Không đổi được ảnh nhóm: " + errMsg(err))); } }
+  else if (el.dataset?.pick) { if (el.checked) { if (GM.sel.size + GM.exclude.size >= 30) { el.checked = false; toast("Nhóm tối đa 30 thành viên."); } else GM.sel.add(el.dataset.pick); } else GM.sel.delete(el.dataset.pick); renderGroupPick(); }
+});
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.id === "chatSearch") { chatSearch = el.value; renderChatSide(); }
+  else if (el.id === "gFilter") renderGroupPick();
+  else if (el.id === "unameInp") { clearTimeout(checkUname.tm); const v = el.value.trim(); checkUname.tm = setTimeout(() => checkUname(v), 350); }
+  else if (el.id === "msgInput") { el.style.height = "auto"; el.style.height = Math.min(140, el.scrollHeight) + "px"; }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && MODAL) closeModal();
+  if (e.target?.id === "msgInput" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) markRead(); });
+window.addEventListener("online", () => setDb("Đã kết nối lại"));
+window.addEventListener("offline", () => setDb("Mất kết nối mạng"));
+
+
 function render() {
   if (!authReady || !currentUser || !["approved", "pending", "rejected"].includes(accessStatus)) { renderGate(); return; }
   document.querySelector(".topbar")?.classList.remove("hidden");
@@ -1573,7 +2435,16 @@ function render() {
   if (nav) nav.innerHTML = hasFullAccess()
     ? `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="fitness">Vận động AI</button><button type="button" data-nav="posture">Tư thế AI</button>${isAdmin()?'<button type="button" data-nav="admin">ADMIN PANEL</button>':''}`
     : `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="basic">10 bài tập cơ bản</button><button type="button" data-act="unlockFb">Mở khóa bản đầy đủ</button>`;
+  if (nav) {
+    nav.insertAdjacentHTML("beforeend", `<button type="button" data-nav="chat">TRÒ CHUYỆN<span class="chat-badge hidden"></span></button>`);
+    nav.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.nav === page || (b.dataset.nav === "chat" && isChatPage())));
+  }
   const root = $("#app"); if (!root) return;
+  ensureSocial(); updateTopbarUser();
+  if (isChatPage()) { chatEnter(); return; }
+  if (CH.cid) closeConv();
+  if (page === "account") { renderAccountPage(); return; }
+  if (page === "profile") { renderProfilePage(routeParam); return; }
   if (page === "admin") { if (!isAdmin()) { page = "home"; location.hash = "home"; return; } renderAdmin(); return; }
   if (!hasFullAccess() && ["fitness","posture","admin"].includes(page)) { page="home"; location.hash="home"; }
   if (page === "home") { computeToday(); root.innerHTML = renderHome(); }
@@ -1603,7 +2474,7 @@ function selectMuscle(id) {
 }
 document.addEventListener("click", async e => {
   const nav = e.target.closest("[data-nav]");
-  if (nav) { const to = nav.dataset.nav; if (to === page) { fitView = "map"; render(); } else location.hash = to; return; }
+  if (nav) { const to = nav.dataset.nav; if (to === page && !routeParam) { fitView = "map"; render(); } else location.hash = to; return; }
   const g = e.target.closest(".bm,.bn");
   if (g && $("#mapHost")?.contains(g)) { sel = { t: g.classList.contains("bm") ? "m" : "b", id: g.dataset.id }; exOpen = null; refreshMap(); return; }
   const t = e.target.closest("[data-act]"); if (!t) return;
@@ -1715,9 +2586,9 @@ $("#bgPicker").onchange = async ev => {
 
 /* ---------- định tuyến theo #hash: F5 và nút Back đều đúng trang ---------- */
 window.addEventListener("hashchange", () => {
-  const p = (location.hash || "#home").slice(1); page = PAGES.includes(p) ? p : "home";
+  parseHash(); closeModal();
   if (!navKeep) { fitView = "map"; exOpen = null; } navKeep = false;
-  render(); window.scrollTo({ top: 0 });
+  render(); if (!isChatPage()) window.scrollTo({ top: 0 });
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopCamera(); });
 window.addEventListener("pagehide", stopAll);
@@ -1742,7 +2613,7 @@ if (auth) {
   onAuthStateChanged(auth, async user => {
     accessUnsub?.(); accessUnsub = null;
     profileUnsub?.(); profileUnsub = null;
-    sharedPlanUnsub?.(); sharedPlanUnsub = null; sharedWorkoutPlan = null;
+    sharedPlanUnsub?.(); sharedPlanUnsub = null; sharedWorkoutPlan = null; stopSocial();
     currentUser = user || null; authReady = true; gateError = ""; basicCompleted = new Set();
     if (!currentUser) {
       recordsUnsub?.(); recordsUnsub = null; accessStatus = "signed_out"; profileData = null; document.querySelector(".topbar")?.classList.add("hidden"); renderGate();
@@ -1767,7 +2638,7 @@ if (auth) {
       if (!snap.exists()) return;
       const fresh = snap.data() || {};
       const changedPlan = JSON.stringify(fresh.workoutPlan || null) !== JSON.stringify(profileData?.workoutPlan || null);
-      profileData = fresh;
+      profileData = fresh; if (fresh.theme && fresh.theme !== curTheme()) applyTheme(fresh.theme);
       if (changedPlan && accessStatus === "approved") render();
     }, err => console.warn("Profile realtime sync:", err));
   });
