@@ -243,6 +243,7 @@ const KINDS = ["session", "daily_progress", "theme"];
 
 let appFirebase = null, db = null, auth = null, recordsCol = null;
 let currentUser = null, authReady = false, accessStatus = "checking", accessReason = "", profileData = null;
+let accessUnsub = null, profileUnsub = null;
 let gateError = "", surveyDraft = null, gateBusy = false, surveyStep = 0;
 let adminEditingUid = null, adminEditingProfile = null, adminPlanDraft = null, adminPlanMonths = [], adminMonthIndex = 0, adminDayIndex = 0;
 let basicCompleted = new Set(), basicSelectedKey = null;
@@ -264,7 +265,7 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 const facebookProvider = new FacebookAuthProvider();
 facebookProvider.addScope("email");
 const isFacebookUser = user => !!user?.providerData?.some(p => p.providerId === "facebook.com");
-const hasFullAccess = () => isAdmin() || isFacebookUser(currentUser);
+const hasFullAccess = () => isAdmin() || (currentUser && accessStatus === "approved");
 const profileRef = uid => doc(db, "users", uid);
 const accessRef = uid => doc(db, "access", uid);
 function readSurveyDraft() {
@@ -304,7 +305,7 @@ async function refreshAccessState() {
     }
     if (!profileData?.survey) { accessStatus = "needs_survey"; renderGate(); return; }
     const a = accessSnap.exists() ? accessSnap.data() : {};
-    accessStatus = ["rejected", "suspended"].includes(a.status) ? a.status : "approved";
+    accessStatus = isAdmin() ? "approved" : (a.status === "approved" ? "approved" : (["rejected", "suspended"].includes(a.status) ? a.status : "pending"));
     await loadBasicCompletion();
     accessReason = typeof a.reason === "string" ? a.reason : "";
     if (accessStatus === "approved") {
@@ -429,7 +430,7 @@ function renderGate() {
     root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><h1>Không thể xác minh quyền truy cập</h1><p>${esc(accessReason)}</p><button class="ghost gate-btn" data-act="checkAccess">Thử lại</button><button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`; return;
   }
   if (currentUser && !hasFullAccess()) {
-    root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><div class="eyebrow">BẢN CƠ BẢN</div><h1>Chào mừng ${esc(currentUser.displayName || "bạn")}</h1><p>Bạn đang dùng bản cơ bản với 10 bài tập đơn giản. Muốn mở khóa Vận động AI và Tư thế AI, hãy liên kết tài khoản Facebook.</p>${err}<button class="volt gate-btn" data-act="facebookLogin" ${gateBusy ? "disabled" : ""}>Mở khóa bằng Facebook</button><button class="ghost gate-btn" data-act="continueBasic">Tiếp tục dùng bản cơ bản</button><button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`;
+    root.innerHTML = `<section class="gate"><div class="gate-card"><div class="gate-logo">LEVEL <b>UP</b></div><div class="gate-status">ĐANG CHỜ ADMIN DUYỆT</div><h1>Chào mừng ${esc(currentUser.displayName || "bạn")}</h1><p>Tài khoản của bạn đang dùng bản cơ bản. Sau khi Admin duyệt, toàn bộ chức năng người dùng sẽ tự mở khóa (không bao gồm ADMIN PANEL).</p>${err}<button class="ghost gate-btn" data-act="checkAccess">Kiểm tra trạng thái</button><button class="ghost gate-btn" data-act="continueBasic">Tiếp tục dùng bản cơ bản</button><button class="ghost gate-btn" data-act="logout">Đăng xuất</button></div></section>`;
     return;
   }
   document.querySelector(".topbar")?.classList.remove("hidden");
@@ -1600,12 +1601,28 @@ setTimeout(() => { if (currentUser && accessStatus === "approved") $("#intro")?.
 readSurveyDraft();
 if (auth) {
   onAuthStateChanged(auth, async user => {
+    accessUnsub?.(); accessUnsub = null;
+    profileUnsub?.(); profileUnsub = null;
     currentUser = user || null; authReady = true; gateError = ""; basicCompleted = new Set();
     if (!currentUser) {
-      recordsUnsub?.(); recordsUnsub = null; accessStatus = "signed_out"; document.querySelector(".topbar")?.classList.add("hidden"); renderGate();
+      recordsUnsub?.(); recordsUnsub = null; accessStatus = "signed_out"; profileData = null; document.querySelector(".topbar")?.classList.add("hidden"); renderGate();
       return;
     }
     await refreshAccessState();
+    // Theo dõi trạng thái duyệt realtime: Admin duyệt/tạm khóa thì giao diện tự cập nhật.
+    accessUnsub = onSnapshot(accessRef(currentUser.uid), snap => {
+      const a = snap.exists() ? snap.data() : {};
+      const next = isAdmin() ? "approved" : (a.status === "approved" ? "approved" : (["rejected", "suspended"].includes(a.status) ? a.status : "pending"));
+      if (next !== accessStatus) refreshAccessState();
+    }, err => console.warn("Access realtime sync:", err));
+    // Hồ sơ chứa workoutPlan.months do Admin chia; cập nhật lịch người dùng ngay khi Admin lưu.
+    profileUnsub = onSnapshot(profileRef(currentUser.uid), snap => {
+      if (!snap.exists()) return;
+      const fresh = snap.data() || {};
+      const changedPlan = JSON.stringify(fresh.workoutPlan || null) !== JSON.stringify(profileData?.workoutPlan || null);
+      profileData = fresh;
+      if (changedPlan && accessStatus === "approved") render();
+    }, err => console.warn("Profile realtime sync:", err));
   });
 } else { authReady = true; accessStatus = "error"; accessReason = "Firebase chưa khởi tạo được. Kiểm tra cấu hình Firebase."; renderGate(); }
 renderGate();
