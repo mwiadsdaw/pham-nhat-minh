@@ -307,6 +307,53 @@ button.avbtn .av{border:0}
 [data-theme=light] .survey-step option,[data-theme=light] .survey-form option{background:#fff}
 [data-theme=light] .admin-day{background:rgba(20,24,40,.03)}
 [data-theme=light] .modal-bg{background:rgba(20,24,40,.35)}
+
+/* ===== MỤC TIÊU HẰNG NGÀY & BẠN ĐỒNG HÀNH (khối thêm mới, dùng lại biến màu/nút/thẻ sẵn có) ===== */
+.main.goalsp{max-width:960px;animation:pop .25s}
+.gfilters{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.gcard{background:linear-gradient(155deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid var(--ln);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer;transition:border-color .2s}
+@media(hover:hover){.gcard:hover{border-color:rgba(216,246,29,.55)}}
+.gcard.st-done{border-color:rgba(74,222,128,.5)}.gcard.st-overdue{border-color:rgba(255,92,119,.55)}.gcard.st-cancelled{opacity:.6}
+.gtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.gtitle{font-weight:800;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.gmeta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:6px}
+.stb{padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;background:rgba(255,255,255,.08);color:var(--tx);border:1px solid var(--ln)}
+.stb.todo{color:var(--cy);border-color:rgba(107,226,255,.4)}.stb.doing{color:var(--volt);border-color:rgba(216,246,29,.45);background:var(--vd)}
+.stb.pending{color:#ffb454;border-color:rgba(255,180,84,.45)}.stb.done{color:var(--gr);border-color:rgba(74,222,128,.45)}
+.stb.overdue{color:var(--rd);border-color:rgba(255,92,119,.5)}.stb.cancelled{color:var(--mu)}
+.gform{display:grid;gap:4px}
+.gform .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gform textarea.inp{min-height:84px;resize:vertical}
+.gform .days{display:flex;gap:6px;flex-wrap:wrap}
+.gform .days label{display:inline-flex;align-items:center;gap:5px;font-weight:600;padding:5px 10px;border:1px solid var(--ln);border-radius:999px;cursor:pointer}
+.gform .days input{accent-color:var(--volt)}
+.modal.wide{width:min(640px,100%)}
+select.inp option{background:var(--inp);color:var(--tx)}
+.sub{border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--sub)}
+.sub img.proof{display:block;max-width:100%;max-height:360px;border-radius:12px;margin-top:8px;cursor:zoom-in}
+.sub .who{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mu);flex-wrap:wrap}
+.sub.review{border-color:rgba(107,226,255,.4)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:220px;overflow:auto}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.thumbs img.sel{border-color:var(--volt)}
+.pimg{max-width:100%;max-height:220px;border-radius:12px;margin-top:8px}
+.notice{padding:10px 12px;border-radius:12px;background:var(--vd);font-size:13px;margin:10px 0}
+.notice.warn{background:rgba(255,180,84,.12);color:#ffc477}
+.ppick{display:flex;gap:6px;flex-wrap:wrap}
+.ppick label{display:inline-flex;gap:5px;align-items:center;padding:5px 10px;border:1px solid var(--ln);border-radius:999px;font-size:12px;cursor:pointer}
+.ppick input{accent-color:var(--volt)}
+.mcard{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--ln);border-radius:16px;margin-bottom:10px;background:var(--sub)}
+.mcard .cim{min-width:0;flex:1}
+.score{font-size:11px;font-weight:800;color:var(--volt)}
+.gchat{padding:8px 12px;border-bottom:1px solid var(--ln);background:var(--vd);max-height:34vh;overflow:auto}
+.gchat .gmini{padding:8px 10px;border:1px solid var(--ln);border-radius:12px;margin:6px 0;cursor:pointer;background:var(--pnl)}
+.gchat b.k{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--volt)}
+.gchat a.glk,.bubble a.glk{color:var(--volt);font-weight:800;text-decoration:underline}
+.mrow.me .bubble a.glk{color:#111215}
+.navdot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--rd);color:#fff;font-size:10px;font-weight:800;margin-left:6px;line-height:1}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+@media(max-width:560px){.gform .grid2{grid-template-columns:1fr}.mcard{flex-wrap:wrap}}
+[data-theme=light] .gcard,[data-theme=light] .mcard{background:#fff}
 </style>
 </head>
 <body>
@@ -1111,7 +1158,7 @@ function mapSVG(view) {
 const inView = (v, t, id) => { const sh = v === "front" ? FR : BK; return t === "m" ? sh.m.some(x => x[0] === id) : [...COMMON_B, ...sh.b].some(x => x[0] === id); };
 
 /* ---------- trạng thái giao diện ---------- */
-const PAGES = ["home", "basic", "fitness", "posture", "admin", "account", "chat", "friends", "groups", "requests", "profile"];
+const PAGES = ["home", "basic", "fitness", "posture", "admin", "account", "chat", "friends", "groups", "requests", "profile", "goals", "goal", "partners", "admingoals"];
 let page = "home", routeParam = "";
 function parseHash() {
   const h = (location.hash || "").replace(/^#\/?/, ""), i = h.indexOf("/"), p = i < 0 ? h : h.slice(0, i);
@@ -1569,6 +1616,7 @@ async function renderAdmin() {
     rows.sort((a,b)=>a.email.localeCompare(b.email));
     const statusLabel = st => st === "approved" ? "Đã duyệt" : st === "rejected" ? "Từ chối" : st === "suspended" ? "Tạm khóa" : "Chờ duyệt";
     root.innerHTML = `<div class="main">${pageHead("ADMIN", "Quản lý tài khoản", `${rows.length} hồ sơ`)}
+      <div class="card"><div class="row" style="justify-content:space-between"><div><b>Quản lý mục tiêu và đồng hành</b><p class="muted" style="font-size:12px">Xem báo cáo, minh chứng được phép truy cập, lịch sử xác nhận / vi phạm; cảnh cáo, tạm khóa đồng hành, khóa tài khoản, bác bỏ báo cáo, xử lý khiếu nại.</p></div><button class="volt mini" data-nav="admingoals">Mở khu quản lý</button></div></div>
       <div class="card"><div class="row" style="justify-content:space-between"><div><b>Lịch tập chung · 6 tháng</b><p class="muted" style="font-size:12px">Tạo lịch mặc định áp dụng cho tất cả người dùng. Lịch riêng do Admin chỉnh trong hồ sơ sẽ được ưu tiên.</p></div><button class="volt mini" data-act="adminEditSharedPlan">Tạo / sửa lịch chung</button></div><p class="muted" style="font-size:11px;margin-top:8px">${sharedWorkoutPlan?.months?.length===6?"Đã có lịch chung 180 ngày.":"Chưa có lịch chung; người dùng đang dùng lịch cá nhân tự tạo."}</p></div>
       <div class="card"><div class="row" style="justify-content:space-between"><div><b>Danh sách người dùng</b><p class="muted" style="font-size:12px">Mở từng hồ sơ để xem khảo sát và chỉnh lịch 180 ngày riêng cho người đó.</p></div><button class="ghost mini" data-act="adminRefresh">Làm mới</button></div></div>
       ${rows.map(u=>`<section class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(u.name)}</b><div class="muted" style="font-size:12px">${esc(u.email)}</div></div><span class="tag">${statusLabel(u.status)}</span></div>
@@ -1835,6 +1883,7 @@ function ensureSocial() {
   }, "unread");
 }
 function stopSocial() {
+  goalsReset();
   SOC.unsubs.forEach(u => { try { u(); } catch (e) {} }); SOC.unsubs = [];
   closeConv(); closeModal();
   SOC.uid = null; SOC.my = null; SOC.friendships = new Map(); SOC.incoming = []; SOC.outgoing = []; SOC.convs = []; SOC.unread = new Map(); SOC.profiles = new Map(); SOC.first = {};
@@ -1962,6 +2011,7 @@ function renderAccountPage() {
   </div>
   <div class="card"><div class="eyebrow">GIAO DIỆN</div><p class="muted small" style="margin:6px 0 10px">Lựa chọn được lưu vào tài khoản và đồng bộ giữa điện thoại, máy tính.</p>
     <div class="row"><button type="button" class="${th === "dark" ? "on" : "ghost"} mini" data-sa="setTheme" data-t="dark">☾ Dark Mode</button><button type="button" class="${th === "light" ? "on" : "ghost"} mini" data-sa="setTheme" data-t="light">☀ Light Mode</button></div></div>
+  <div class="card" id="ppBox">${ppBoxHTML()}</div>
   </div>`;
 }
 function accountRefresh() {
@@ -2114,7 +2164,7 @@ function renderMainEmpty() {
 }
 function buildMainShell() {
   const m = $("#chatMain"); if (!m) return;
-  m.innerHTML = `<div class="conv-head" id="convHead"></div><div class="msg-box" id="msgBox"></div><div class="composer" id="composer"><textarea id="msgInput" rows="1" maxlength="2000" placeholder="Nhập tin nhắn…" disabled></textarea><button type="button" class="volt" data-sa="send" id="sendBtn" disabled>Gửi</button></div>`;
+  m.innerHTML = `<div class="conv-head" id="convHead"></div><div class="gchat hidden" id="goalCardBox"></div><div class="msg-box" id="msgBox"></div><div class="composer" id="composer"><textarea id="msgInput" rows="1" maxlength="2000" placeholder="Nhập tin nhắn…" disabled></textarea><button type="button" class="volt" data-sa="send" id="sendBtn" disabled>Gửi</button></div>`;
   $("#msgBox").addEventListener("scroll", e => { if (e.target.scrollTop < 40 && CH.hasMore && CH.ready) loadOlder(); });
 }
 function mainStatus(t) { const b = $("#msgBox"); if (b) b.innerHTML = `<div class="chat-empty"><p class="muted">${esc(t)}</p></div>`; }
@@ -2155,6 +2205,7 @@ function refreshConvMeta() {
   const inp = $("#msgInput"), btn = $("#sendBtn");
   if (inp) { inp.disabled = !ok; inp.placeholder = ok ? "Nhập tin nhắn…" : (g ? "Bạn không còn trong nhóm này" : "Không thể nhắn tin vì hai bạn không còn là bạn bè"); }
   if (btn) btn.disabled = !ok;
+  renderChatGoalCard();
 }
 function renderMessages(opts = {}) {
   const box = $("#msgBox"); if (!box || !CH.ready) return;
@@ -2166,7 +2217,7 @@ function renderMessages(opts = {}) {
     const ms = tsMs(m.createdAt) || Date.now(), dl = dayLabel(ms);
     if (dl !== day) { day = dl; html += `<div class="dsep"><span>${esc(dl)}</span></div>`; }
     const mine = m.senderId === SOC.uid, p = prof(m.senderId) || { displayName: m.senderName, photoURL: m.senderPhoto };
-    html += `<div class="mrow ${mine ? "me" : ""}">${mine ? "" : avatarHTML(p, 30)}<div class="mcol">${!mine && g ? `<div class="msn">${esc(p.displayName || m.senderName || "Người dùng")}</div>` : ""}<div class="bubble">${esc(m.text)}</div><div class="mt">${esc(fmtHM(ms))}${m.pending ? " · Đang gửi…" : (mine || (g && conv?.ownerId === SOC.uid)) ? ` · <span class="mdel" role="button" tabindex="0" data-sa="delMsg" data-m="${esc(m.id)}">Xóa</span>` : ""}</div></div></div>`;
+    html += `<div class="mrow ${mine ? "me" : ""}">${mine ? "" : avatarHTML(p, 30)}<div class="mcol">${!mine && g ? `<div class="msn">${esc(p.displayName || m.senderName || "Người dùng")}</div>` : ""}<div class="bubble">${linkGoalText(m.text)}</div><div class="mt">${esc(fmtHM(ms))}${m.pending ? " · Đang gửi…" : (mine || (g && conv?.ownerId === SOC.uid)) ? ` · <span class="mdel" role="button" tabindex="0" data-sa="delMsg" data-m="${esc(m.id)}">Xóa</span>` : ""}</div></div></div>`;
   }
   box.innerHTML = html;
   if (opts.older) box.scrollTop = box.scrollHeight - prevH + prevTop;
@@ -2445,6 +2496,1015 @@ window.addEventListener("online", () => setDb("Đã kết nối lại"));
 window.addEventListener("offline", () => setDb("Mất kết nối mạng"));
 
 
+
+/* =====================================================================
+   MỤC TIÊU HẰNG NGÀY & BẠN ĐỒNG HÀNH (khối mã thêm mới)
+   - Dùng lại: đăng nhập, publicProfiles, bạn bè, chat (conversations/messages), Firestore Spark.
+   - Không dùng Storage: ảnh minh chứng nén (WebP/JPEG) lưu trong Firestore.
+   - Không có tác vụ nền phía máy chủ: quá hạn được ghi nhận khi có người trong mục tiêu mở website.
+   ===================================================================== */
+const GCAT = { study: "Học tập", work: "Công việc", skill: "Rèn luyện kỹ năng", habit: "Thói quen cá nhân", other: "Khác" };
+const GPRI = { low: "Thấp", med: "Trung bình", high: "Cao" };
+const GPROOF = { photo: "Ảnh", text: "Văn bản", both: "Ảnh và văn bản", partner: "Người đồng hành xác nhận" };
+const GSTL = { todo: "Chưa bắt đầu", doing: "Đang thực hiện", pending: "Chờ xác nhận", done: "Đã hoàn thành", overdue: "Quá hạn", cancelled: "Đã hủy" };
+const AGEG = { "u16": "Dưới 16", "16-18": "16–18", "19-22": "19–22", "23-30": "23–30", "30p": "Trên 30" };
+const AGE_ORDER = ["u16", "16-18", "19-22", "23-30", "30p"];
+const ATIME = { morning: "Sáng", afternoon: "Chiều", evening: "Tối", night: "Khuya" };
+const DOWL = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const GLIM = { imgs: 5, subs: 20, partners: 5, outInv: 10, imgChars: 150000, goalPage: 30, createPartners: 1, maxPartners: 3 };
+const GS = {
+  uid: null, items: new Map(), loading: false, loadedAt: 0, cursor: null, hasMore: false, err: "", filter: "today",
+  notifs: [], notifAt: 0, partners: [], invs: [], plAt: 0, plErr: "", pp: null, ppLoaded: false, sanction: null,
+  detail: { id: null, subs: [], cursor: null, hasMore: false, loading: false, err: "", card: null },
+  ptab: "find", rec: [], recCursor: null, recHasMore: false, recLoading: false, recErr: "", recRan: false,
+  myReports: [], reportedMe: [], sweeping: false, tick: null, adminReports: [], adminFilter: "all", adminErr: ""
+};
+const gMe = () => currentUser?.uid || null;
+const gErr = e => {
+  const c = e?.code || "";
+  if (c === "resource-exhausted") return "Đã hết hạn mức đọc/ghi miễn phí trong ngày của Firebase Spark. Hạn mức tự đặt lại mỗi ngày; hãy thử lại sau.";
+  if (c === "permission-denied") return "Không đủ quyền. Hãy chắc chắn đã deploy firestore.rules mới (và bạn còn quyền thực hiện thao tác này).";
+  if (c === "failed-precondition") return "Thiếu chỉ mục Firestore. Hãy deploy firestore.indexes.json rồi đợi vài phút để chỉ mục được tạo.";
+  if (c === "unavailable" || !navigator.onLine) return "Mất kết nối mạng. Thao tác chưa được lưu.";
+  if (c === "not-found") return "Không tìm thấy dữ liệu (có thể đã bị xóa).";
+  return e?.message || c || "lỗi không xác định";
+};
+const goalStatus = (g, now = Date.now()) => {
+  if (g.status === "cancelled" || g.status === "done" || g.status === "pending" || g.status === "overdue") return g.status;
+  if (now > g.dueAt) return "overdue";
+  return now < g.startAt ? "todo" : "doing";
+};
+const goalProgress = g => g.status === "done" ? 100 : g.status === "pending" ? 90 : g.status === "cancelled" ? 0 : Math.min(80, (g.submitCount || 0) * 25);
+const fmtDT = ms => { const d = new Date(ms); return p2(d.getHours()) + ":" + p2(d.getMinutes()) + " · " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear(); };
+const toLocalInput = ms => { const d = new Date(ms); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + "T" + p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+function remainTxt(g, now = Date.now()) {
+  const st = goalStatus(g, now);
+  if (st === "done" || st === "cancelled") return "—";
+  const diff = g.dueAt - now, a = Math.abs(diff), m = Math.floor(a / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  const t = d >= 1 ? d + " ngày " + (h % 24) + " giờ" : h >= 1 ? h + " giờ " + (m % 60) + " phút" : Math.max(1, m) + " phút";
+  if (st === "todo") return "Bắt đầu sau " + (() => { const s = Math.abs(g.startAt - now), mm = Math.floor(s / 60000), hh = Math.floor(mm / 60), dd = Math.floor(hh / 24); return dd >= 1 ? dd + " ngày" : hh >= 1 ? hh + " giờ" : Math.max(1, mm) + " phút"; })();
+  return diff >= 0 ? "Còn " + t : "Quá hạn " + t;
+}
+const gName = u => u === SOC.uid ? "Bạn" : nameOfUser(u);
+const listField = (v, maxN = 5, maxLen = 30) => [...new Set(String(v || "").split(/[,;\n]/).map(s => s.trim().replace(/\s+/g, " ").slice(0, maxLen)).filter(Boolean))].slice(0, maxN);
+const normTag = s => String(s).trim().toLowerCase().replace(/\s+/g, " ").slice(0, 30);
+const activePartnerUids = () => GS.partners.filter(p => p.status === "active").map(p => p.members.find(u => u !== gMe()));
+const isGoalLocked = () => GS.sanction?.partnerLocked === true || GS.pp?.locked === true;
+
+/* ---------- nén ảnh minh chứng (không cắt vuông; WebP ưu tiên, JPEG dự phòng) ---------- */
+async function fitImage(src, maxChars = GLIM.imgChars) {
+  let url = null, im;
+  try {
+    if (typeof src === "string") { if (!/^data:image\//.test(src)) throw new Error("Ảnh không hợp lệ."); }
+    else { if (!src || !/^image\//.test(src.type)) throw new Error("Hãy chọn một tệp ảnh."); if (src.size > 20 * 1024 * 1024) throw new Error("Ảnh quá lớn (tối đa 20 MB)."); url = URL.createObjectURL(src); }
+    im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Không đọc được ảnh (định dạng chưa được trình duyệt hỗ trợ).")); i.src = url || src; });
+    const w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) throw new Error("Ảnh không hợp lệ.");
+    for (const side of [1024, 860, 720, 600, 480, 380]) {
+      const sc = Math.min(1, side / Math.max(w, h)), cw = Math.round(w * sc), ch = Math.round(h * sc);
+      const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cw, ch); x.drawImage(im, 0, 0, cw, ch);
+      for (const q of [.8, .7, .6, .5, .4]) {
+        let u = c.toDataURL("image/webp", q); if (!u.startsWith("data:image/webp")) u = c.toDataURL("image/jpeg", q);
+        if (u.length <= maxChars) return u;
+      }
+    }
+    throw new Error("Không nén được ảnh xuống dung lượng cho phép (~110 KB). Hãy chọn ảnh khác hoặc chụp lại gần hơn.");
+  } finally { if (url) URL.revokeObjectURL(url); }
+}
+
+/* ---------- tải dữ liệu (getDocs có cache, không dùng listener cho danh sách) ---------- */
+async function goalsInit() {
+  const me = gMe(); if (!me || !db || GS.uid === me) return;
+  Object.assign(GS, { uid: me, items: new Map(), loadedAt: 0, cursor: null, hasMore: false, notifs: [], notifAt: 0, partners: [], invs: [], plAt: 0, pp: null, ppLoaded: false, sanction: null, rec: [], recRan: false });
+  try { const s = await getDoc(doc(db, "partnerProfiles", me)); if (GS.uid === me) { GS.pp = s.exists() ? s.data() : null; GS.ppLoaded = true; gaRefreshAccount(); } } catch (e) { console.warn("pp:", e); }
+  try { const s = await getDoc(doc(db, "goalSanctions", me)); if (GS.uid === me) GS.sanction = s.exists() ? s.data() : null; } catch (e) {}
+  await Promise.all([notifsLoad(true), goalsLoad(false, true)]);
+  if (!GS.tick) GS.tick = setInterval(goalsTick, 30000);
+}
+function goalsReset() {
+  clearInterval(GS.tick); GS.tick = null; GS.uid = null; GS.items = new Map(); GS.notifs = []; GS.partners = []; GS.invs = []; GS.pp = null; GS.ppLoaded = false; GS.sanction = null;
+  GS.detail = { id: null, subs: [], cursor: null, hasMore: false, loading: false, err: "", card: null };
+  GS.rec = []; GS.recRan = false; GS.repLoaded = false; GS.myReports = []; GS.reportedMe = []; GS.adminReports = [];
+  gaBadge();
+}
+async function goalsLoad(more = false, force = false) {
+  const me = gMe(); if (!me || !db || GS.loading) return;
+  if (!more && !force && GS.loadedAt && Date.now() - GS.loadedAt < 60000) return;
+  GS.loading = true; GS.err = ""; gaViewRefresh();
+  try {
+    const base = [collection(db, "dailyGoals"), where("memberIds", "array-contains", me), orderBy("dueAt", "desc")];
+    const q = more && GS.cursor ? query(...base, startAfter(GS.cursor), limit(GLIM.goalPage)) : query(...base, limit(GLIM.goalPage));
+    const s = await getDocs(q);
+    if (GS.uid !== me) { GS.loading = false; return; }
+    if (!more) GS.items = new Map();
+    s.forEach(d => GS.items.set(d.id, { id: d.id, ...d.data() }));
+    if (s.docs.length) GS.cursor = s.docs[s.docs.length - 1];
+    GS.hasMore = s.size >= GLIM.goalPage; GS.loadedAt = Date.now();
+    loadProfiles([...GS.items.values()].flatMap(g => g.memberIds || []));
+  } catch (e) { console.warn("goalsLoad:", e); GS.err = gErr(e); }
+  GS.loading = false; gaBadge(); gaViewRefresh();
+  if (!GS.err) { goalsSweep(); if (!more) statsSync(); }
+}
+async function notifsLoad(force = false) {
+  const me = gMe(); if (!me || !db) return;
+  if (!force && Date.now() - GS.notifAt < 60000) return;
+  try {
+    const before = new Set(GS.notifs.map(n => n.id));
+    const s = await getDocs(query(collection(db, "goalNotifications"), where("to", "==", me), orderBy("createdAt", "desc"), limit(20)));
+    if (GS.uid !== me) return;
+    GS.notifs = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); GS.notifAt = Date.now();
+    const fresh = GS.notifs.filter(n => !n.read && !before.has(n.id));
+    if (fresh.length && before.size === 0) toast("Bạn có " + fresh.length + " thông báo mới về mục tiêu / đồng hành.");
+    else if (fresh.length) toast(fresh[0].title || "Thông báo mới");
+  } catch (e) { console.warn("notifs:", e); }
+  gaBadge();
+}
+async function partnersLoad(force = false) {
+  const me = gMe(); if (!me || !db) return;
+  if (!force && GS.plAt && Date.now() - GS.plAt < 60000) return;
+  GS.plErr = "";
+  try {
+    const [a, b] = await Promise.all([
+      getDocs(query(collection(db, "goalPartners"), where("members", "array-contains", me))),
+      getDocs(query(collection(db, "goalInvitations"), where("members", "array-contains", me)))
+    ]);
+    if (GS.uid !== me) return;
+    GS.partners = a.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    GS.invs = b.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    GS.plAt = Date.now();
+    await loadProfiles([...GS.partners.flatMap(p => p.members), ...GS.invs.flatMap(i => i.members)]);
+  } catch (e) { GS.plErr = gErr(e); }
+  gaBadge(); gaViewRefresh();
+}
+function gaBadge() {
+  const n = GS.notifs.filter(x => !x.read).length + (GS.invs || []).filter(i => i.to === gMe() && i.status === "pending").length;
+  document.querySelectorAll(".navdot").forEach(e => { e.textContent = n > 99 ? "99+" : String(n); e.classList.toggle("hidden", !n); });
+}
+function goalsTick() {
+  if (document.hidden || !GS.uid) return;
+  const now = Date.now();
+  document.querySelectorAll("[data-due]").forEach(e => { const g = GS.items.get(e.dataset.due); if (g) e.textContent = remainTxt(g, now); });
+  if ([...GS.items.values()].some(g => g.status === "active" && now > g.dueAt)) goalsSweep();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && GS.uid) { notifsLoad(); if (page === "goals") goalsLoad(false, false); } });
+
+/* ---------- ghi nhận quá hạn, tạo lần lặp, dọn người đồng hành đã kết thúc ---------- */
+async function goalsSweep() {
+  const me = gMe(); if (GS.sweeping || !me || !db || !navigator.onLine) return;
+  GS.sweeping = true; let writes = 0, changed = false;
+  try {
+    const now = Date.now();
+    for (const g of [...GS.items.values()]) {
+      if (writes >= 10) break;
+      if (g.status === "active" && now > g.dueAt) { if (await markOverdue(g)) { writes++; changed = true; } }
+    }
+    for (const g of [...GS.items.values()]) {
+      if (writes >= 10) break;
+      if (g.ownerId === me && !g.nextCreated && g.repeatDays?.length && ["done", "overdue"].includes(g.status)) { if (await createNextOccurrence(g)) { writes++; changed = true; } }
+    }
+    const ended = new Set(GS.partners.filter(p => p.status === "ended").map(p => p.members.find(u => u !== me)));
+    for (const g of [...GS.items.values()]) {
+      if (writes >= 10) break;
+      if (g.ownerId === me && ["active", "overdue"].includes(g.status) && g.partnerIds?.some(u => ended.has(u))) {
+        const keep = g.partnerIds.filter(u => !ended.has(u));
+        if (g.needPartner && !keep.length) continue;
+        try { await updateDoc(doc(db, "dailyGoals", g.id), { partnerIds: keep, memberIds: [me, ...keep], updatedAt: serverTimestamp() }); writes++; changed = true; } catch (e) { console.warn("prune:", e); }
+      }
+    }
+  } catch (e) { console.warn("sweep:", e); }
+  GS.sweeping = false;
+  if (changed) { GS.loadedAt = 0; await goalsLoad(false, true); }
+}
+async function markOverdue(g) {
+  const me = gMe(), b = writeBatch(db), ref = doc(db, "dailyGoals", g.id);
+  b.update(ref, { status: "overdue", updatedAt: serverTimestamp() });
+  const others = g.overdueNotify ? (g.memberIds || []).filter(u => u !== me) : [];
+  others.forEach(u => b.set(doc(db, "goalNotifications", g.id + "_od_" + g.dueAt + "_" + u), {
+    from: me, to: u, kind: "overdue", goalId: g.id, title: "Mục tiêu quá hạn",
+    text: "Chưa hoàn thành mục tiêu đúng hạn: “" + g.title.slice(0, 60) + "” (hạn " + fmtDT(g.dueAt) + ").", createdAt: serverTimestamp(), read: false
+  }));
+  try { await b.commit(); } catch (e) { console.warn("markOverdue:", e?.code); return false; }
+  g.status = "overdue";
+  for (const cid of (g.convIds || [])) if (g.overdueNotify && cid.split("_").includes(me)) chatPost(cid, "⏰ Chưa hoàn thành mục tiêu đúng hạn: “" + g.title.slice(0, 60) + "” (hạn " + fmtDT(g.dueAt) + "). Xem chi tiết: #goal/" + g.id).catch(() => {});
+  return true;
+}
+function nextOccurrence(g) {
+  const now = Date.now(), due = new Date(g.dueAt), start = new Date(g.startAt);
+  for (let i = 1; i <= 400; i++) {
+    const d = new Date(due); d.setDate(due.getDate() + i);
+    if (!g.repeatDays.includes(d.getDay())) continue;
+    if (d.getTime() < now) continue;
+    const s = new Date(start); s.setDate(start.getDate() + i);
+    return { startAt: s.getTime(), dueAt: d.getTime() };
+  }
+  return null;
+}
+async function createNextOccurrence(g) {
+  const me = gMe(), t = nextOccurrence(g); if (!t) return false;
+  const act = new Set(activePartnerUids()), keep = (g.partnerIds || []).slice(0, 1).filter(u => act.has(u));
+  const needPartner = !!g.needPartner && keep.length > 0, proof = g.proof === "partner" && !needPartner ? "text" : g.proof;
+  const nref = doc(collection(db, "dailyGoals")), b = writeBatch(db);
+  b.set(nref, {
+    ownerId: me, memberIds: [me, ...keep], partnerIds: keep, convIds: (g.convIds || []).filter(c => keep.some(k => c === pairKey(me, k))),
+    title: g.title, description: g.description || "", category: g.category, startAt: t.startAt, dueAt: t.dueAt, repeatDays: g.repeatDays, priority: g.priority,
+    proof, needPartner, overdueNotify: !!g.overdueNotify, status: "active", submitCount: 0, imgCount: 0, lastSub: null, reviewNote: "",
+    confirmedBy: "", confirmedAt: null, reportOpen: false, nextCreated: false, seriesId: g.seriesId || g.id, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  });
+  b.update(doc(db, "dailyGoals", g.id), { nextCreated: true, updatedAt: serverTimestamp() });
+  try { await b.commit(); g.nextCreated = true; return true; } catch (e) { console.warn("nextOccurrence:", e?.code); return false; }
+}
+async function chatPost(cid, text) {
+  const me = SOC.uid, my = SOC.my || {}, nm = String(my.displayName || currentUser.displayName || "Người dùng").slice(0, 40), b = writeBatch(db);
+  b.set(doc(collection(db, "conversations", cid, "messages")), { senderId: me, senderName: nm, senderPhoto: isHttps(my.photoURL) ? my.photoURL : "", text: text.slice(0, 2000), type: "text", createdAt: serverTimestamp() });
+  b.update(doc(db, "conversations", cid), { lastMessage: { text: text.slice(0, 120), senderId: me, senderName: nm }, lastMessageAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await b.commit();
+  const o = cid.split("_").find(u => u !== me);
+  if (o) setDoc(doc(db, "userChats", o, "items", cid), { cid, unread: increment(1), updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+}
+async function notifyUser(to, kind, goalId, title, text) {
+  try { await addDoc2("goalNotifications", { from: gMe(), to, kind, goalId: goalId || "", title: title.slice(0, 100), text: text.slice(0, 300), createdAt: serverTimestamp(), read: false }); } catch (e) { console.warn("notify:", e?.code); }
+}
+const addDoc2 = (col, data) => setDoc(doc(collection(db, col)), data);
+async function statsSync() {
+  const me = gMe(), pp = GS.pp; if (!me || !pp?.enabled) return;
+  const mine = [...GS.items.values()].filter(g => g.ownerId === me);
+  const done = mine.filter(g => g.status === "done").length, total = done + mine.filter(g => g.status === "overdue").length;
+  const want = pp.showStats ? { d: done, t: total } : { d: 0, t: 0 };
+  if (pp.statsDone === want.d && pp.statsTotal === want.t) return;
+  try { await ppSave({ ...pp, statsDone: want.d, statsTotal: want.t }); } catch (e) { console.warn("stats:", e?.code); }
+}
+async function ppSave(p) {
+  const me = gMe(), tags = [...new Set([...(p.subjects || []), ...(p.fields || []), ...(p.skills || [])].map(normTag).filter(Boolean))].slice(0, 10);
+  const d = {
+    uid: me, enabled: !!p.enabled, available: !!p.enabled && !!p.available && !p.locked, locked: p.locked === true,
+    subjects: p.subjects || [], fields: p.fields || [], skills: p.skills || [], frequentGoals: p.frequentGoals || [], tags,
+    ageGroup: p.ageGroup || "", activeTimes: p.activeTimes || [], languages: p.languages || [], showStats: !!p.showStats,
+    statsDone: Math.max(0, p.statsDone | 0), statsTotal: Math.max(0, p.statsTotal | 0), updatedAt: serverTimestamp()
+  };
+  if (d.statsDone > d.statsTotal) d.statsDone = d.statsTotal;
+  await setDoc(doc(db, "partnerProfiles", me), d);
+  GS.pp = { ...d, updatedAt: Date.now() };
+}
+
+/* ---------- điều hướng nội bộ & làm mới giao diện ---------- */
+function goalsEnsure() { if (currentUser && db) goalsInit(); }
+function goalsRoute() {
+  goalsEnsure();
+  if (page === "goals") { renderGoalsPage(); goalsLoad(); notifsLoad(); }
+  else if (page === "goal") renderGoalDetail(routeParam);
+  else if (page === "partners") { renderPartnersPage(); partnersLoad(); }
+  else if (page === "admingoals") renderAdminGoals();
+}
+function gaViewRefresh() {
+  if (page === "goals") renderGoalsPage();
+  else if (page === "goal" && GS.items.get(routeParam)) drawGoalDetail();
+  else if (page === "partners") renderPartnersPage();
+  else if (isChatPage() && $("#goalCardBox")) renderChatGoalCard();
+}
+const gaOffline = () => !navigator.onLine ? `<div class="notice warn">Bạn đang ngoại tuyến. Dữ liệu hiển thị là bản đã tải trước đó; thao tác mới chưa thể lưu.</div>` : "";
+const gaSanction = () => isGoalLocked() ? `<div class="notice warn">Chức năng tìm / kết nối người đồng hành của bạn đang bị tạm khóa theo quyết định của Admin. Bạn vẫn dùng mục tiêu cá nhân bình thường. Xem chi tiết và khiếu nại trong “Bạn đồng hành → Báo cáo”.</div>` : "";
+
+/* ---------- danh sách mục tiêu ---------- */
+function gFilterPass(g, f, now) {
+  const st = goalStatus(g, now);
+  if (f === "all") return true;
+  if (f === "done") return st === "done";
+  if (f === "overdue") return st === "overdue";
+  if (st === "cancelled") return false;
+  const sod = new Date(); sod.setHours(0, 0, 0, 0); const s0 = sod.getTime(), DAY = 86400000;
+  const mon = s0 - ((sod.getDay() + 6) % 7) * DAY;
+  const r = f === "today" ? [s0, s0 + DAY - 1] : f === "tomorrow" ? [s0 + DAY, s0 + 2 * DAY - 1] : [mon, mon + 7 * DAY - 1];
+  return g.startAt <= r[1] && g.dueAt >= r[0];
+}
+function goalCardHTML(g) {
+  const st = goalStatus(g), me = gMe(), mine = g.ownerId === me, pn = (g.partnerIds || []).map(u => esc(nameOfUser(u))).join(", ");
+  return `<div class="gcard st-${st}" data-ga="openGoal" data-id="${esc(g.id)}"><div class="gtop"><div class="gtitle">${esc(g.title)}</div><span class="stb ${st}">${GSTL[st]}</span></div>
+    <div class="gmeta"><span>⏰ Hạn: ${esc(fmtDT(g.dueAt))}</span><b data-due="${esc(g.id)}" style="color:var(--tx)">${esc(remainTxt(g))}</b><span>${esc(GCAT[g.category] || "")}</span><span>Ưu tiên: ${esc(GPRI[g.priority] || "")}</span>${g.repeatDays?.length ? `<span>🔁 ${g.repeatDays.map(d => DOWL[d]).join(" ")}</span>` : ""}</div>
+    <div class="mbar"><i style="width:${goalProgress(g)}%"></i></div>
+    <div class="gmeta"><span>Tiến độ ${goalProgress(g)}%</span><span>📎 ${g.submitCount || 0} lần gửi · ${g.imgCount || 0} ảnh</span>${pn ? `<span>🤝 ${pn}</span>` : ""}${mine ? "" : `<span>Của ${esc(nameOfUser(g.ownerId))}</span>`}</div></div>`;
+}
+function renderGoalsPage() {
+  if (page !== "goals") return; const root = $("#app"); if (!root) return;
+  const now = Date.now(), f = GS.filter, all = [...GS.items.values()];
+  const asc = ["today", "tomorrow", "week"].includes(f);
+  const list = all.filter(g => gFilterPass(g, f, now)).sort((a, b) => asc ? a.dueAt - b.dueAt : b.dueAt - a.dueAt);
+  const unread = GS.notifs.filter(n => !n.read).length;
+  const filters = [["today", "Hôm nay"], ["tomorrow", "Ngày mai"], ["week", "Tuần này"], ["done", "Đã hoàn thành"], ["overdue", "Quá hạn"], ["all", "Tất cả"]];
+  let body;
+  if (GS.loading && !all.length) body = `<div class="card"><div class="gate-loader"></div><p class="muted" style="text-align:center">Đang tải mục tiêu…</p></div>`;
+  else if (GS.err && !all.length) body = `<div class="card"><div class="gate-error">${esc(GS.err)}</div><button type="button" class="ghost mini" data-ga="reloadGoals">Thử lại</button></div>`;
+  else if (!list.length) body = `<div class="card empty"><div class="big">🎯</div><b>${all.length ? "Không có mục tiêu trong bộ lọc này" : "Chưa có mục tiêu nào"}</b><p class="muted small">${all.length ? "Thử chọn bộ lọc khác, hoặc tạo mục tiêu mới." : "Đặt mục tiêu học tập, công việc hoặc thói quen và (tuỳ chọn) mời một người đồng hành."}</p><button type="button" class="volt" data-ga="newGoal">+ Tạo mục tiêu đầu tiên</button></div>`;
+  else body = list.map(goalCardHTML).join("");
+  root.innerHTML = `<div class="main goalsp">${pageHead("MỤC TIÊU", "Mục tiêu hằng ngày", all.length ? all.length + " mục tiêu" : "")}
+    ${gaOffline()}${gaSanction()}${GS.err && all.length ? `<div class="gate-error">${esc(GS.err)}</div>` : ""}
+    <div class="row" style="margin-bottom:12px"><button type="button" class="volt" data-ga="newGoal">+ Tạo mục tiêu</button><button type="button" class="ghost" data-ga="goPartners">🤝 Bạn đồng hành${GS.invs.some(i => i.to === gMe() && i.status === "pending") ? " •" : ""}</button><button type="button" class="ghost" data-ga="openNotifs">🔔 Thông báo${unread ? " (" + unread + ")" : ""}</button><button type="button" class="ghost mini" data-ga="reloadGoals" ${GS.loading ? "disabled" : ""}>${GS.loading ? "Đang tải…" : "Làm mới"}</button></div>
+    <div class="gfilters">${filters.map(([k, l]) => `<button type="button" class="${f === k ? "on" : "ghost"} mini" data-ga="gfilter" data-f="${k}">${l}</button>`).join("")}</div>
+    ${body}
+    ${GS.hasMore ? `<div style="text-align:center"><button type="button" class="ghost mini" data-ga="moreGoals" ${GS.loading ? "disabled" : ""}>Tải thêm mục tiêu cũ hơn</button></div>` : ""}
+    <p class="muted small" style="margin-top:14px">Lưu ý: hệ thống không có máy chủ chạy nền. Trạng thái “Quá hạn” và thông báo được ghi nhận khi bạn hoặc người đồng hành mở website, không phải 24/7.</p></div>`;
+}
+
+/* ---------- tạo / sửa mục tiêu ---------- */
+async function openGoalForm(id) {
+  const me = gMe(), g = id ? GS.items.get(id) : null;
+  if (id && (!g || g.ownerId !== me || !["active", "overdue"].includes(g.status))) return toast("Chỉ chủ mục tiêu mới sửa được, và chỉ khi mục tiêu chưa chờ xác nhận / hoàn thành.");
+  if (!GS.plAt) await partnersLoad();
+  const act = activePartnerUids(), cur = new Set(g?.partnerIds || []);
+  const now = Date.now(), start = g?.startAt || now, due = g?.dueAt || (now + 3600000 * 3);
+  const sel = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("");
+  const pickers = act.length ? act.map(u => `<label class="prow"><input type="checkbox" name="gf_pp" value="${esc(u)}" ${cur.has(u) ? "checked" : ""}>${avatarHTML(prof(u) || { displayName: "?" }, 30)}<span><b>${esc(nameOfUser(u))}</b></span></label>`).join("") : `<p class="muted small">Bạn chưa có người đồng hành. Vào “Bạn đồng hành” để gửi lời mời; mục tiêu vẫn tạo được và bạn tự xác nhận.</p>`;
+  loadProfiles(act);
+  openModal(`<div class="mh"><h3>${g ? "Chỉnh sửa mục tiêu" : "Tạo mục tiêu"}</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <form id="goalForm" class="gform" data-gid="${esc(id || "")}" autocomplete="off">
+    <label class="fld">Tên mục tiêu<input class="inp" name="title" maxlength="80" required placeholder="Ví dụ: Hoàn thành 30 bài tập Toán" value="${esc(g?.title || "")}"></label>
+    <label class="fld">Mô tả chi tiết<textarea class="inp" name="description" maxlength="1000" placeholder="Làm hết bài tập chương vectơ, chụp ảnh vở để xác nhận…">${esc(g?.description || "")}</textarea></label>
+    <div class="grid2"><label class="fld">Phân loại<select class="inp" name="category">${sel(GCAT, g?.category || "study")}</select></label>
+    <label class="fld">Mức độ ưu tiên<select class="inp" name="priority">${sel(GPRI, g?.priority || "med")}</select></label></div>
+    <div class="grid2"><label class="fld">Thời gian bắt đầu<input class="inp" type="datetime-local" name="start" required value="${toLocalInput(start)}"></label>
+    <label class="fld">Hạn hoàn thành (giờ hết hạn chính xác)<input class="inp" type="datetime-local" name="due" required value="${toLocalInput(due)}"></label></div>
+    <div class="fld">Lặp lại (để trống nếu chỉ làm một lần)<div class="days">${DOWL.map((l, i) => `<label><input type="checkbox" name="gf_day" value="${i}" ${g?.repeatDays?.includes(i) ? "checked" : ""}>${l}</label>`).join("")}</div></div>
+    <label class="fld">Phương thức xác nhận<select class="inp" name="proof">${sel(GPROOF, g?.proof || "text")}</select></label>
+    <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="needPartner" ${g?.needPartner ? "checked" : ""}><span>Cần người đồng hành kiểm tra và xác nhận (bắt buộc chọn ít nhất 1 người bên dưới)</span></label>
+    <div class="fld">Người đồng hành ${g ? "(mỗi lần lưu chỉ thêm được 1 người, tối đa " + GLIM.maxPartners + ")" : "(khi tạo chọn tối đa 1 người, có thể thêm sau)"}<div class="stack scrolly" style="max-height:170px">${pickers}</div></div>
+    <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="overdueNotify" ${g?.overdueNotify ? "checked" : ""}><span>Khi quá hạn, thông báo cho người đồng hành (trên website và trong cuộc trò chuyện đã liên kết)</span></label>
+    <div class="row" style="margin-top:10px"><button class="volt" type="submit" id="goalSubmit">${g ? "Lưu thay đổi" : "Tạo mục tiêu"}</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>
+  </form>`, "goalform").firstElementChild.classList.add("wide");
+}
+async function goalFormSubmit(form) {
+  const me = gMe(), id = form.dataset.gid, g = id ? GS.items.get(id) : null, f = new FormData(form);
+  const title = String(f.get("title") || "").trim().replace(/\s+/g, " "), description = String(f.get("description") || "").trim();
+  const startAt = new Date(f.get("start")).getTime(), dueAt = new Date(f.get("due")).getTime();
+  const proof = String(f.get("proof")), repeatDays = f.getAll("gf_day").map(Number).filter(n => n >= 0 && n <= 6);
+  const picks = f.getAll("gf_pp"), needPartner = !!f.get("needPartner") || proof === "partner";
+  if (title.length < 2 || title.length > 80) return toast("Tên mục tiêu cần từ 2 đến 80 ký tự.");
+  if (!isFinite(startAt) || !isFinite(dueAt)) return toast("Hãy chọn thời gian bắt đầu và hạn hoàn thành.");
+  if (dueAt < startAt) return toast("Hạn hoàn thành phải sau thời gian bắt đầu.");
+  if (!g && dueAt <= Date.now()) return toast("Hạn hoàn thành phải ở tương lai.");
+  if (picks.length > (g ? GLIM.maxPartners : GLIM.createPartners)) return toast(g ? "Tối đa " + GLIM.maxPartners + " người đồng hành." : "Khi tạo mới chỉ chọn tối đa 1 người; thêm người khác sau.");
+  if (needPartner && !picks.length) return toast("Mục tiêu cần người đồng hành xác nhận: hãy chọn ít nhất 1 người (hoặc bỏ yêu cầu này).");
+  const act = new Set(activePartnerUids()); if (picks.some(u => !act.has(u))) return toast("Chỉ chọn được người đồng hành đang hoạt động.");
+  const added = g ? picks.filter(u => !g.partnerIds.includes(u)) : picks;
+  if (g && added.length > 1) return toast("Mỗi lần lưu chỉ thêm được 1 người đồng hành mới.");
+  const btn = $("#goalSubmit"); if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+  try {
+    const convIds = [...(g?.convIds || []).filter(c => picks.some(u => c === pairKey(me, u)))];
+    for (const u of picks) { const c = pairKey(me, u); if (!convIds.includes(c) && SOC.friendships.get(c)?.status === "active") { try { await ensureDm(u); convIds.push(c); } catch (e) {} } }
+    const base = { title, description: description.slice(0, 1000), category: String(f.get("category")), startAt, dueAt, repeatDays, priority: String(f.get("priority")), proof, needPartner, overdueNotify: !!f.get("overdueNotify"), partnerIds: picks, memberIds: [me, ...picks], convIds };
+    if (g) {
+      const upd = { ...base, updatedAt: serverTimestamp() };
+      if (g.status === "overdue" && dueAt > Date.now()) upd.status = "active";
+      await updateDoc(doc(db, "dailyGoals", id), upd);
+      toast("Đã lưu thay đổi mục tiêu.");
+    } else {
+      await setDoc(doc(collection(db, "dailyGoals")), { ownerId: me, ...base, status: "active", submitCount: 0, imgCount: 0, lastSub: null, reviewNote: "", confirmedBy: "", confirmedAt: null, reportOpen: false, nextCreated: false, seriesId: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      toast("Đã tạo mục tiêu.");
+      if (picks.length) { notifyUser(picks[0], "partner", "", "Bạn được chọn làm người đồng hành", (SOC.my?.displayName || "Một người bạn") + " đã thêm bạn vào mục tiêu “" + title.slice(0, 60) + "”."); }
+    }
+    closeModal(); await goalsLoad(false, true);
+    if (g && added.length) notifyUser(added[0], "partner", id, "Bạn được thêm làm người đồng hành", (SOC.my?.displayName || "Một người bạn") + " đã thêm bạn vào mục tiêu “" + title.slice(0, 60) + "”.");
+    if (g && page === "goal") drawGoalDetail();
+  } catch (e) { console.error(e); toast("Không lưu được mục tiêu: " + gErr(e)); if (btn) { btn.disabled = false; btn.textContent = g ? "Lưu thay đổi" : "Tạo mục tiêu"; } }
+}
+
+/* ---------- chi tiết mục tiêu ---------- */
+async function renderGoalDetail(id) {
+  const root = $("#app"); if (!root) return;
+  if (!id) { go("goals"); return; }
+  let g = GS.items.get(id);
+  if (!g) {
+    root.innerHTML = `<div class="main goalsp">${pageHead("MỤC TIÊU", "Đang tải…")}<div class="card"><div class="gate-loader"></div></div></div>`;
+    try { const s = await getDoc(doc(db, "dailyGoals", id)); if (s.exists()) { g = { id, ...s.data() }; GS.items.set(id, g); } }
+    catch (e) { if (page === "goal" && routeParam === id) root.innerHTML = `<div class="main goalsp">${pageHead("MỤC TIÊU", "Không mở được")}<div class="card"><div class="gate-error">${esc(e?.code === "permission-denied" ? "Bạn không có quyền xem mục tiêu này." : gErr(e))}</div><button type="button" class="ghost" data-ga="goGoals">← Quay lại</button></div></div>`; return; }
+    if (page !== "goal" || routeParam !== id) return;
+  }
+  if (!g) { root.innerHTML = `<div class="main goalsp">${pageHead("MỤC TIÊU", "Không tìm thấy")}<div class="card"><p class="muted">Mục tiêu không tồn tại hoặc đã bị xóa.</p><button type="button" class="ghost" data-ga="goGoals">← Quay lại</button></div></div>`; return; }
+  loadProfiles(g.memberIds || []);
+  if (GS.detail.id !== id) { GS.detail = { id, subs: [], cursor: null, hasMore: false, loading: false, err: "", card: null }; drawGoalDetail(); await loadSubs(false); loadOverdueCard(g); }
+  else drawGoalDetail();
+}
+async function loadSubs(more) {
+  const d = GS.detail, id = d.id; if (!id || d.loading) return; d.loading = true; d.err = ""; drawGoalDetail();
+  try {
+    const base = [collection(db, "dailyGoals", id, "submissions"), orderBy("createdAt", "desc")];
+    const s = await getDocs(more && d.cursor ? query(...base, startAfter(d.cursor), limit(10)) : query(...base, limit(10)));
+    if (GS.detail.id !== id) return;
+    const rows = s.docs.map(x => ({ id: x.id, ...x.data({ serverTimestamps: "estimate" }) }));
+    d.subs = more ? d.subs.concat(rows) : rows; if (s.docs.length) d.cursor = s.docs[s.docs.length - 1]; d.hasMore = s.size >= 10;
+  } catch (e) { d.err = gErr(e); }
+  d.loading = false; drawGoalDetail();
+}
+async function loadOverdueCard(g) {
+  const me = gMe(); if (!g || g.status !== "overdue" || (g.ownerId !== me && !g.overdueNotify)) return;
+  try { const s = await getDoc(doc(db, "dailyGoals", g.id, "cards", "overdue")); if (GS.detail.id === g.id) { GS.detail.card = s.exists() ? s.data() : null; drawGoalDetail(); } } catch (e) {}
+}
+function subHTML(s, g) {
+  const rv = ["review", "comment"].includes(s.kind), lbl = s.kind === "final" ? "Kết quả cuối" : s.kind === "progress" ? "Tiến độ" : s.kind === "review" ? "Phản hồi của người đồng hành" : "Nhận xét";
+  return `<div class="sub ${rv ? "review" : ""}"><div class="who"><span><b>${esc(s.byName || nameOfUser(s.by))}</b> · ${lbl}</span><span>${esc(fmtDT(tsMs(s.createdAt) || Date.now()))}</span></div>${s.text ? `<p style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(s.text)}</p>` : ""}${okUrl(s.img) ? `<img class="proof" src="${esc(s.img)}" alt="Minh chứng" loading="lazy" data-ga="viewImg" data-sid="${esc(s.id)}">` : ""}</div>`;
+}
+function drawGoalDetail() {
+  if (page !== "goal") return; const root = $("#app"), g = GS.items.get(routeParam); if (!root || !g) return;
+  const me = gMe(), mine = g.ownerId === me, isP = (g.partnerIds || []).includes(me), st = goalStatus(g), d = GS.detail;
+  const canSub = mine && g.status === "active" && Date.now() <= g.dueAt;
+  const canEdit = mine && ["active", "overdue"].includes(g.status);
+  const rel = mine ? (g.partnerIds || []) : [];
+  const partnersHTML = (g.partnerIds || []).length ? g.partnerIds.map(u => {
+    const fr = SOC.friendships.get(pairKey(g.ownerId, u))?.status === "active";
+    const cid = pairKey(g.ownerId, u), linked = (g.convIds || []).includes(cid);
+    return `<div class="prow" style="cursor:default">${avatarHTML(prof(u) || { displayName: "?" }, 34)}<span style="flex:1"><b>${esc(nameOfUser(u))}</b><br><small class="muted">${prof(u)?.username ? "@" + esc(prof(u).username) : ""}</small></span></div>`;
+  }).join("") : `<p class="muted small">Chưa có người đồng hành${g.needPartner ? " — mục tiêu cần người đồng hành, hãy chỉnh sửa để thêm." : "."}</p>`;
+  const otherUid = mine ? (g.partnerIds || [])[0] : g.ownerId, cidMain = otherUid ? pairKey(me, otherUid) : "";
+  const isFr = otherUid && SOC.friendships.get(cidMain)?.status === "active";
+  const chatBtns = otherUid ? (isFr ? `<button type="button" class="ghost mini" data-ga="openChat" data-u="${esc(otherUid)}">💬 Mở trò chuyện</button>${mine && (g.partnerIds || []).some(u => !(g.convIds || []).includes(pairKey(me, u)) && SOC.friendships.get(pairKey(me, u))?.status === "active") ? `<button type="button" class="ghost mini" data-ga="linkChat">🔗 Liên kết với chat</button>` : ""}` : `<button type="button" class="ghost mini" data-sa="addFriend" data-u="${esc(otherUid)}">Kết bạn để trò chuyện</button>`) : "";
+  const cardBlock = st === "overdue" ? `<div class="notice warn"><b>Chưa hoàn thành mục tiêu đúng hạn.</b>${d.card ? `<p style="margin-top:6px">${esc(d.card.text)}</p>${d.card.img && d.card.consent ? `<img class="pimg" src="${esc(d.card.img)}" alt="Ảnh do chủ mục tiêu tự chọn">` : ""}` : ""}</div>` : "";
+  const reviewNote = g.reviewNote && g.status === "active" ? `<div class="notice warn"><b>Người đồng hành yêu cầu bổ sung:</b> ${esc(g.reviewNote)}</div>` : "";
+  root.innerHTML = `<div class="main goalsp"><div class="row" style="margin-bottom:8px"><button type="button" class="ghost mini" data-ga="goGoals">← Danh sách mục tiêu</button></div>
+  ${gaOffline()}
+  <div class="card"><div class="gtop"><div><div class="eyebrow">${esc(GCAT[g.category] || "")} · Ưu tiên ${esc(GPRI[g.priority] || "")}</div><h1 class="pt" style="font-size:clamp(22px,4vw,30px);overflow-wrap:anywhere">${esc(g.title)}</h1></div><span class="stb ${st}">${GSTL[st]}</span></div>
+    ${g.description ? `<p style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(g.description)}</p>` : ""}
+    <div class="kv"><div><span>Bắt đầu</span>${esc(fmtDT(g.startAt))}</div><div><span>Hạn hoàn thành</span>${esc(fmtDT(g.dueAt))}</div><div><span>Thời gian còn lại</span><b data-due="${esc(g.id)}">${esc(remainTxt(g))}</b></div><div><span>Xác nhận bằng</span>${esc(GPROOF[g.proof] || "")}</div><div><span>Lặp lại</span>${g.repeatDays?.length ? g.repeatDays.map(x => DOWL[x]).join(" ") : "Một lần"}</div><div><span>Người tạo</span>${esc(gName(g.ownerId))}</div></div>
+    <div class="mbar"><i style="width:${goalProgress(g)}%"></i></div><p class="muted small" style="margin-top:6px">Tiến độ ${goalProgress(g)}% · ${g.submitCount || 0}/${GLIM.subs} lần gửi · ${g.imgCount || 0}/${GLIM.imgs} ảnh${g.status === "done" && g.confirmedBy ? " · Xác nhận bởi " + esc(gName(g.confirmedBy)) : ""}</p>
+    ${cardBlock}${reviewNote}${g.status === "pending" && mine ? `<div class="notice">Đang chờ người đồng hành xác nhận minh chứng của bạn.</div>` : ""}
+    ${g.reportOpen ? `<div class="notice warn">Mục tiêu này đang có báo cáo chờ Admin xem xét; không thể xóa cho tới khi xử lý xong.</div>` : ""}
+    <div class="row" style="margin-top:12px">
+      ${canSub ? `<button type="button" class="volt" data-ga="proof" data-k="progress">📎 Gửi tiến độ</button><button type="button" class="volt" data-ga="proof" data-k="final">✅ Gửi kết quả cuối</button>` : ""}
+      ${mine && g.status === "overdue" ? `<p class="muted small" style="flex-basis:100%">Mục tiêu đã quá hạn. Hãy gia hạn để tiếp tục gửi minh chứng.</p>` : ""}
+      ${canEdit ? `<button type="button" class="ghost" data-ga="extend">⏳ Gia hạn</button><button type="button" class="ghost" data-ga="editGoal">✏️ Chỉnh sửa</button><button type="button" class="ghost" data-ga="cardSettings">🪧 Thẻ thông báo quá hạn</button>` : ""}
+      ${mine && ["active", "pending", "overdue"].includes(g.status) ? `<button type="button" class="ghost" data-ga="cancelGoal" style="color:var(--rd)">Hủy mục tiêu</button>` : ""}
+      ${mine && !g.reportOpen ? `<button type="button" class="ghost" data-ga="deleteGoal" style="color:var(--rd)">🗑 Xóa</button>` : ""}
+      ${isP && g.status === "pending" ? `<button type="button" class="volt" data-ga="partnerAct" data-k="confirm">✅ Xác nhận hợp lệ</button><button type="button" class="ghost" data-ga="partnerAct" data-k="more">↩ Yêu cầu bổ sung</button>` : ""}
+      ${isP ? `<button type="button" class="ghost" data-ga="partnerAct" data-k="comment">💬 Gửi nhận xét</button>` : ""}
+      ${(isP || (mine && (g.partnerIds || []).length)) ? `<button type="button" class="ghost" data-ga="reportGoal">🚩 Báo cáo</button>` : ""}
+      ${isP ? `<button type="button" class="ghost" data-ga="leaveGoal" style="color:var(--rd)">Rời mục tiêu</button>` : ""}
+    </div></div>
+  <div class="card"><div class="eyebrow">NGƯỜI ĐỒNG HÀNH</div><div class="stack" style="margin-top:8px">${mine ? partnersHTML : `<div class="prow" style="cursor:default">${avatarHTML(prof(g.ownerId) || { displayName: "?" }, 34)}<span><b>${esc(nameOfUser(g.ownerId))}</b> <small class="muted">· chủ mục tiêu</small></span></div>`}</div><div class="row" style="margin-top:10px">${chatBtns}</div></div>
+  <div class="card"><div class="eyebrow">MINH CHỨNG &amp; PHẢN HỒI</div>
+    ${d.err ? `<div class="gate-error">${esc(d.err)} <button type="button" class="ghost mini" data-ga="reloadSubs">Thử lại</button></div>` : ""}
+    ${d.loading && !d.subs.length ? `<p class="muted">Đang tải…</p>` : d.subs.length ? d.subs.map(s => subHTML(s, g)).join("") : `<p class="muted small" style="margin-top:8px">Chưa có minh chứng nào.</p>`}
+    ${d.hasMore ? `<div style="text-align:center"><button type="button" class="ghost mini" data-ga="moreSubs" ${d.loading ? "disabled" : ""}>Tải thêm</button></div>` : ""}</div></div>`;
+}
+
+/* ---------- gửi minh chứng ---------- */
+let PF = { img: "", kind: "progress", busy: false };
+function openProofModal(kind) {
+  const g = GS.items.get(routeParam); if (!g || g.ownerId !== gMe()) return;
+  if (g.status !== "active" || Date.now() > g.dueAt) return toast("Mục tiêu đã quá hạn hoặc không còn nhận minh chứng. Hãy gia hạn trước.");
+  if ((g.submitCount || 0) >= GLIM.subs) return toast("Đã đạt tối đa " + GLIM.subs + " lần gửi cho mục tiêu này.");
+  PF = { img: "", kind, busy: false };
+  const need = { photo: "Yêu cầu: ảnh", text: "Yêu cầu: văn bản", both: "Yêu cầu: ảnh và văn bản", partner: "Cần ít nhất văn bản hoặc ảnh để người đồng hành kiểm tra" }[g.proof];
+  const snaps = (data.sessions || []).filter(s => s.snapshot).slice(0, 12);
+  openModal(`<div class="mh"><h3>${kind === "final" ? "Gửi kết quả cuối" : "Gửi tiến độ"}</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <div class="notice">${kind === "final" ? (g.needPartner ? "Sau khi gửi, mục tiêu chuyển sang <b>Chờ xác nhận</b> để người đồng hành kiểm tra." : "Mục tiêu không cần người khác kiểm tra: gửi kết quả cuối sẽ <b>tự xác nhận hoàn thành</b>.") : "Bạn có thể gửi tiến độ nhiều lần trước hạn."} ${need ? "<br>" + esc(need) + "." : ""}</div>
+  <label class="fld">Nội dung / giải thích / ghi chú<textarea class="inp" id="pfText" maxlength="1000" rows="4" placeholder="Mô tả kết quả bạn đã làm…"></textarea></label>
+  <div class="fld">Ảnh minh chứng (tùy chọn, tối đa ${GLIM.imgs} ảnh cho mỗi mục tiêu — còn ${Math.max(0, GLIM.imgs - (g.imgCount || 0))})<input type="file" id="pfFile" accept="image/*"><span class="muted small">Ảnh được nén tự động xuống khoảng 100 KB trước khi lưu.</span></div>
+  ${snaps.length ? `<div class="fld">Hoặc tự chọn một ảnh từ phiên tập AI đã lưu<div class="thumbs">${snaps.map((s, i) => `<img src="${esc(s.snapshot)}" alt="" data-ga="pickSnap" data-i="${i}">`).join("")}</div><span class="muted small">Không có ảnh nào được tự động chụp hay gửi; ảnh chỉ được gửi khi bạn chọn và bấm Gửi.</span></div>` : ""}
+  <div id="pfPrev"></div>
+  <div class="row" style="margin-top:12px"><button type="button" class="volt" data-ga="sendProof" id="pfSend">Gửi</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>`, "proof").firstElementChild.classList.add("wide");
+}
+function pfPreview() { const e = $("#pfPrev"); if (e) e.innerHTML = PF.img ? `<img class="pimg" src="${esc(PF.img)}" alt="Xem trước"><div class="row" style="margin-top:6px"><span class="small muted">Xem trước — ảnh này sẽ được gửi khi bạn bấm Gửi.</span><button type="button" class="ghost mini" data-ga="pfClear">Bỏ ảnh</button></div>` : ""; }
+async function pfSetImage(src) {
+  try { toast("Đang nén ảnh…"); PF.img = await fitImage(src); pfPreview(); toast("Đã chọn ảnh (" + Math.round(PF.img.length / 1024) + " KB)."); }
+  catch (e) { PF.img = ""; pfPreview(); toast(e.message || "Không xử lý được ảnh."); }
+}
+async function sendProof() {
+  const g = GS.items.get(routeParam), me = gMe(); if (!g || PF.busy) return;
+  const text = ($("#pfText")?.value || "").trim(), img = PF.img, kind = PF.kind;
+  if (kind === "final") {
+    if ((g.proof === "text" || g.proof === "both") && !text) return toast("Mục tiêu này yêu cầu văn bản minh chứng.");
+    if ((g.proof === "photo" || g.proof === "both") && !img) return toast("Mục tiêu này yêu cầu ảnh minh chứng.");
+  }
+  if (!text && !img) return toast("Hãy nhập nội dung hoặc chọn ảnh.");
+  if (img && (g.imgCount || 0) >= GLIM.imgs) return toast("Đã đạt tối đa " + GLIM.imgs + " ảnh cho mục tiêu này.");
+  if (Date.now() > g.dueAt) return toast("Đã quá hạn, không thể gửi thêm. Hãy gia hạn trước.");
+  PF.busy = true; const btn = $("#pfSend"); if (btn) { btn.disabled = true; btn.textContent = "Đang gửi…"; }
+  const nm = String(SOC.my?.displayName || currentUser.displayName || "Người dùng").slice(0, 40), b = writeBatch(db), gref = doc(db, "dailyGoals", g.id);
+  b.set(doc(collection(db, "dailyGoals", g.id, "submissions")), { by: me, byName: nm, kind, text, img, createdAt: serverTimestamp() });
+  const upd = { submitCount: (g.submitCount || 0) + 1, imgCount: (g.imgCount || 0) + (img ? 1 : 0), lastSub: { at: Date.now(), by: me, kind, hasImg: !!img, text: (text || "(ảnh)").slice(0, 120) }, updatedAt: serverTimestamp() };
+  if (kind === "final") { if (g.needPartner) upd.status = "pending"; else { upd.status = "done"; upd.confirmedBy = me; upd.confirmedAt = serverTimestamp(); } }
+  b.update(gref, upd);
+  try {
+    await b.commit(); closeModal(); toast(kind === "final" ? (g.needPartner ? "Đã gửi kết quả — chờ người đồng hành xác nhận." : "Đã hoàn thành mục tiêu!") : "Đã gửi tiến độ.");
+    if (kind === "final" && g.needPartner) (g.partnerIds || []).forEach(u => notifyUser(u, "submit", g.id, "Cần xác nhận mục tiêu", nm + " đã gửi kết quả cho mục tiêu “" + g.title.slice(0, 60) + "”."));
+    GS.detail = { ...GS.detail, id: null }; GS.loadedAt = 0; await goalsLoad(false, true); await renderGoalDetail(g.id);
+  } catch (e) { console.error(e); PF.busy = false; toast("Gửi thất bại: " + gErr(e)); if (btn) { btn.disabled = false; btn.textContent = "Gửi"; } }
+}
+
+/* ---------- gia hạn, hủy, xóa, thẻ quá hạn ---------- */
+function openExtend() {
+  const g = GS.items.get(routeParam); if (!g || g.ownerId !== gMe() || !["active", "overdue"].includes(g.status)) return;
+  openModal(`<div class="mh"><h3>Gia hạn mục tiêu</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <label class="fld">Hạn mới<input class="inp" type="datetime-local" id="extDue" value="${toLocalInput(Math.max(Date.now() + 3600000, g.dueAt + 3600000))}"></label>
+  <div class="row"><button type="button" class="volt" data-ga="doExtend">Gia hạn</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>`, "extend");
+}
+async function doExtend() {
+  const g = GS.items.get(routeParam), t = new Date($("#extDue")?.value).getTime(); if (!g) return;
+  if (!isFinite(t) || t <= Date.now()) return toast("Hạn mới phải ở tương lai.");
+  try {
+    const upd = { dueAt: t, updatedAt: serverTimestamp() }; if (g.status === "overdue") upd.status = "active";
+    await updateDoc(doc(db, "dailyGoals", g.id), upd); closeModal(); toast("Đã gia hạn mục tiêu.");
+    GS.items.set(g.id, { ...g, dueAt: t, status: upd.status || g.status }); drawGoalDetail(); GS.loadedAt = 0; goalsLoad(false, true);
+  } catch (e) { toast("Không gia hạn được: " + gErr(e)); }
+}
+async function cancelGoal() {
+  const g = GS.items.get(routeParam); if (!g || !confirm("Hủy mục tiêu “" + g.title + "”? Mục tiêu sẽ chuyển sang trạng thái Đã hủy.")) return;
+  try { await updateDoc(doc(db, "dailyGoals", g.id), { status: "cancelled", updatedAt: serverTimestamp() }); toast("Đã hủy mục tiêu."); GS.items.set(g.id, { ...g, status: "cancelled" }); drawGoalDetail(); }
+  catch (e) { toast("Không hủy được: " + gErr(e)); }
+}
+async function deleteGoal() {
+  const g = GS.items.get(routeParam); if (!g || !confirm("Xóa vĩnh viễn mục tiêu “" + g.title + "” cùng toàn bộ minh chứng? Không thể hoàn tác.")) return;
+  toast("Đang xóa…");
+  try {
+    for (;;) { const s = await getDocs(query(collection(db, "dailyGoals", g.id, "submissions"), limit(15))); if (s.empty) break; const b = writeBatch(db); s.forEach(d => b.delete(d.ref)); await b.commit(); }
+    await deleteDoc(doc(db, "dailyGoals", g.id, "cards", "overdue")).catch(() => {});
+    await deleteDoc(doc(db, "dailyGoals", g.id));
+    GS.items.delete(g.id); toast("Đã xóa mục tiêu."); go("goals");
+  } catch (e) { toast("Xóa chưa hoàn tất: " + gErr(e)); }
+}
+async function openCardSettings() {
+  const g = GS.items.get(routeParam); if (!g || g.ownerId !== gMe()) return;
+  let c = null; try { const s = await getDoc(doc(db, "dailyGoals", g.id, "cards", "overdue")); if (s.exists()) c = s.data(); } catch (e) {}
+  PF = { img: c?.img || "", kind: "card", busy: false };
+  openModal(`<div class="mh"><h3>Thẻ thông báo khi quá hạn</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <p class="muted small">Khi quá hạn, người đồng hành chỉ thấy đúng nội dung bạn duyệt ở đây (mặc định là thẻ trung tính). Hệ thống không bao giờ tự lấy ảnh từ camera hay thiết bị của bạn. Bạn có thể xóa thẻ bất cứ lúc nào trước thời hạn.</p>
+  <label class="fld">Nội dung thẻ (tối đa 200 ký tự)<textarea class="inp" id="cdText" maxlength="200" rows="3">${esc(c?.text || "Chưa hoàn thành mục tiêu đúng hạn.")}</textarea></label>
+  <div class="fld">Ảnh vui (tùy chọn — bạn tự chọn)<input type="file" id="cdFile" accept="image/*"></div><div id="pfPrev"></div>
+  <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cdConsent" ${c?.consent ? "checked" : ""}><span>Tôi đã xem trước và đồng ý để ảnh/nội dung này được hiển thị cho người đồng hành khi tôi quá hạn. Không dùng ảnh xúc phạm, nhạy cảm hoặc riêng tư.</span></label>
+  <div class="row" style="margin-top:12px"><button type="button" class="volt" data-ga="saveCard">Lưu thẻ</button><button type="button" class="ghost" data-ga="delCard">Xóa thẻ</button><button type="button" class="ghost" data-sa="closeModal">Đóng</button></div>`, "card");
+  pfPreview();
+}
+async function saveCard() {
+  const g = GS.items.get(routeParam); if (!g) return;
+  const text = ($("#cdText")?.value || "").trim(), consent = !!$("#cdConsent")?.checked, img = PF.img || "";
+  if (!text) return toast("Hãy nhập nội dung thẻ.");
+  if (img && !consent) return toast("Cần tích ô đồng ý sau khi xem trước ảnh.");
+  if (img.length > 60000) return toast("Ảnh quá lớn cho thẻ. Hãy chọn ảnh khác.");
+  try { await setDoc(doc(db, "dailyGoals", g.id, "cards", "overdue"), { text, img, consent, updatedAt: serverTimestamp() }); closeModal(); toast("Đã lưu thẻ thông báo quá hạn."); }
+  catch (e) { toast("Không lưu được thẻ: " + gErr(e)); }
+}
+
+/* ---------- hành động của người đồng hành trên một mục tiêu ---------- */
+function openPartnerAct(k) {
+  const g = GS.items.get(routeParam); if (!g || !(g.partnerIds || []).includes(gMe())) return;
+  const T = { confirm: ["Xác nhận hoàn thành", "Ghi chú (tùy chọn)", "Xác nhận hợp lệ"], more: ["Yêu cầu bổ sung minh chứng", "Bạn cần người ấy bổ sung điều gì? (bắt buộc)", "Gửi yêu cầu"], comment: ["Gửi nhận xét / động viên", "Nội dung nhận xét (bắt buộc)", "Gửi"] }[k];
+  openModal(`<div class="mh"><h3>${T[0]}</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <label class="fld">${T[1]}<textarea class="inp" id="paText" maxlength="500" rows="4"></textarea></label>
+  <div class="row"><button type="button" class="volt" data-ga="doPartnerAct" data-k="${k}" id="paBtn">${T[2]}</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>`, "pact");
+}
+async function doPartnerAct(k) {
+  const g = GS.items.get(routeParam), me = gMe(); if (!g) return;
+  const note = ($("#paText")?.value || "").trim();
+  if (k !== "confirm" && note.length < 3) return toast("Hãy nhập nội dung (ít nhất 3 ký tự).");
+  if (k !== "comment" && g.status !== "pending") return toast("Mục tiêu không còn ở trạng thái Chờ xác nhận.");
+  const btn = $("#paBtn"); if (btn) btn.disabled = true;
+  const nm = String(SOC.my?.displayName || currentUser.displayName || "Người dùng").slice(0, 40), b = writeBatch(db), gref = doc(db, "dailyGoals", g.id);
+  const text = (k === "confirm" ? "✅ Xác nhận hợp lệ. " : k === "more" ? "↩ Yêu cầu bổ sung: " : "") + note;
+  b.set(doc(collection(db, "dailyGoals", g.id, "submissions")), { by: me, byName: nm, kind: k === "comment" ? "comment" : "review", text: text.trim().slice(0, 1000), img: "", createdAt: serverTimestamp() });
+  if (k === "confirm") b.update(gref, { status: "done", confirmedBy: me, confirmedAt: serverTimestamp(), reviewNote: note.slice(0, 500), updatedAt: serverTimestamp() });
+  if (k === "more") b.update(gref, { status: "active", reviewNote: note.slice(0, 500), updatedAt: serverTimestamp() });
+  try {
+    await b.commit(); closeModal(); toast(k === "confirm" ? "Đã xác nhận hoàn thành." : k === "more" ? "Đã yêu cầu bổ sung minh chứng." : "Đã gửi nhận xét.");
+    notifyUser(g.ownerId, k === "confirm" ? "confirmed" : "review", g.id, k === "confirm" ? "Mục tiêu đã được xác nhận" : k === "more" ? "Cần bổ sung minh chứng" : "Nhận xét mới", nm + (k === "confirm" ? " đã xác nhận" : k === "more" ? " yêu cầu bổ sung cho" : " nhận xét về") + " mục tiêu “" + g.title.slice(0, 60) + "”.");
+    GS.detail = { ...GS.detail, id: null }; GS.loadedAt = 0; await goalsLoad(false, true); await renderGoalDetail(g.id);
+  } catch (e) { toast("Không thực hiện được: " + gErr(e)); if (btn) btn.disabled = false; }
+}
+async function leaveGoal() {
+  const g = GS.items.get(routeParam), me = gMe(); if (!g || !confirm("Rời khỏi mục tiêu “" + g.title + "”? Bạn sẽ không còn xem hay xác nhận được mục tiêu này.")) return;
+  try {
+    await updateDoc(doc(db, "dailyGoals", g.id), { partnerIds: g.partnerIds.filter(u => u !== me), memberIds: g.memberIds.filter(u => u !== me), updatedAt: serverTimestamp() });
+    GS.items.delete(g.id); toast("Bạn đã rời mục tiêu."); go("goals");
+  } catch (e) { toast("Không rời được: " + gErr(e)); }
+}
+function openReport() {
+  const g = GS.items.get(routeParam), me = gMe(); if (!g) return;
+  const others = (g.memberIds || []).filter(u => u !== me);
+  openModal(`<div class="mh"><h3>Báo cáo vi phạm</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <p class="muted small">Báo cáo không tự động khóa ai. Admin sẽ xem mục tiêu và minh chứng liên quan rồi mới quyết định; người bị báo cáo được thông báo và có quyền khiếu nại. Mỗi người chỉ báo cáo một lần cho mỗi mục tiêu.</p>
+  <label class="fld">Người bị báo cáo<select class="inp" id="rpWho">${others.map(u => `<option value="${esc(u)}">${esc(nameOfUser(u))}</option>`).join("")}</select></label>
+  <label class="fld">Minh chứng liên quan<select class="inp" id="rpSub"><option value="">Toàn bộ mục tiêu</option>${GS.detail.subs.map(s => `<option value="${esc(s.id)}">${esc(fmtDT(tsMs(s.createdAt) || Date.now()))} · ${esc(s.byName || "")} · ${esc((s.text || "(ảnh)").slice(0, 30))}</option>`).join("")}</select></label>
+  <label class="fld">Nội dung báo cáo (10–1000 ký tự)<textarea class="inp" id="rpText" rows="4" maxlength="1000" placeholder="Mô tả vì sao bạn nghi ngờ gian lận / xác nhận sai…"></textarea></label>
+  <div class="row"><button type="button" class="volt" data-ga="sendReport" id="rpBtn">Gửi báo cáo</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>`, "report");
+}
+async function sendReport() {
+  const g = GS.items.get(routeParam), me = gMe(); if (!g) return;
+  const who = $("#rpWho")?.value, sub = $("#rpSub")?.value || "", reason = ($("#rpText")?.value || "").trim();
+  if (!who) return toast("Chưa chọn người bị báo cáo.");
+  if (reason.length < 10) return toast("Nội dung báo cáo cần ít nhất 10 ký tự.");
+  const rid = g.id + "_" + me;
+  try {
+    if ((await getDoc(doc(db, "goalReports", rid))).exists()) return toast("Bạn đã báo cáo mục tiêu này rồi.");
+    const b = writeBatch(db);
+    b.set(doc(db, "goalReports", rid), { reporterId: me, reportedId: who, goalId: g.id, subId: sub, reason, status: "open", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    b.update(doc(db, "dailyGoals", g.id), { reportOpen: true, updatedAt: serverTimestamp() });
+    await b.commit(); closeModal(); toast("Đã gửi báo cáo cho Admin."); g.reportOpen = true; drawGoalDetail();
+  } catch (e) { toast("Không gửi được báo cáo: " + gErr(e)); }
+}
+
+/* ---------- thông báo ---------- */
+function openNotifs() {
+  const rows = GS.notifs.map(n => `<div class="ci ${n.read ? "" : "act"}" data-ga="openNotif" data-g="${esc(n.goalId || "")}" data-k="${esc(n.kind)}"><div class="cim"><b>${esc(n.title)}</b><div class="muted small" style="white-space:normal">${esc(n.text)}</div><div class="muted small">${esc(fmtDT(tsMs(n.createdAt) || Date.now()))}</div></div></div>`).join("");
+  openModal(`<div class="mh"><h3>Thông báo mục tiêu</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>${rows || `<p class="muted">Chưa có thông báo nào.</p>`}`, "notifs");
+  const un = GS.notifs.filter(n => !n.read);
+  if (un.length) { const b = writeBatch(db); un.forEach(n => b.update(doc(db, "goalNotifications", n.id), { read: true })); b.commit().then(() => { un.forEach(n => n.read = true); gaBadge(); }).catch(() => {}); }
+}
+
+/* ---------- liên kết mục tiêu với chat có sẵn ---------- */
+function chatGoalsFor(cid) { return [...GS.items.values()].filter(g => (g.convIds || []).includes(cid) && g.status !== "cancelled"); }
+function renderChatGoalCard() {
+  const box = $("#goalCardBox"); if (!box) return;
+  const c = curConv(); if (!c || c.type !== "dm") { box.innerHTML = ""; box.classList.add("hidden"); return; }
+  const list = chatGoalsFor(c.id).sort((a, b) => b.dueAt - a.dueAt).slice(0, 3), other = otherOf(c);
+  const canLink = GS.partners.some(p => p.id === c.id && p.status === "active");
+  if (!GS.loadedAt && !GS.loading) goalsLoad();
+  if (!list.length && !canLink) { box.innerHTML = ""; box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  box.innerHTML = `<b class="k">Mục tiêu đang đồng hành</b>` + list.map(g => { const st = goalStatus(g), ls = g.lastSub;
+    return `<div class="gmini" data-ga="openGoal" data-id="${esc(g.id)}"><div class="gtop"><b>${esc(g.title)}</b><span class="stb ${st}">${GSTL[st]}</span></div>
+    ${g.description ? `<div class="muted small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.description)}</div>` : ""}
+    <div class="gmeta"><span>⏰ ${esc(fmtDT(g.dueAt))}</span><span data-due="${esc(g.id)}">${esc(remainTxt(g))}</span><span>Tiến độ ${goalProgress(g)}%</span></div>
+    <div class="muted small">Minh chứng mới nhất: ${ls ? esc(nameOfUser(ls.by)) + " · " + esc((ls.text || "(ảnh)").slice(0, 50)) + (ls.hasImg ? " 🖼" : "") + " · " + esc(fmtDT(ls.at)) : "chưa có"}</div></div>`; }).join("")
+    + (canLink ? `<div class="row" style="margin:4px 0"><button type="button" class="ghost mini" data-ga="chatLinkGoal" data-u="${esc(other)}">🔗 Liên kết mục tiêu của tôi</button></div>` : "");
+}
+function openChatLink(other) {
+  const me = gMe(), cid = pairKey(me, other);
+  const opts = [...GS.items.values()].filter(g => g.ownerId === me && ["active", "overdue"].includes(g.status) && !(g.convIds || []).includes(cid) && ((g.partnerIds || []).includes(other) || (g.partnerIds || []).length < GLIM.maxPartners) && (g.convIds || []).length < GLIM.maxPartners);
+  openModal(`<div class="mh"><h3>Liên kết mục tiêu với cuộc trò chuyện này</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <p class="muted small">Người này sẽ được thêm làm người đồng hành của mục tiêu (xem và xác nhận được mục tiêu đó). Cuộc trò chuyện hiện có được dùng lại, không tạo thêm.</p>
+  ${opts.length ? opts.map(g => `<div class="ci" data-ga="doChatLink" data-id="${esc(g.id)}" data-u="${esc(other)}"><div class="cim"><b>${esc(g.title)}</b><div class="muted small">Hạn ${esc(fmtDT(g.dueAt))}</div></div></div>`).join("") : `<p class="muted">Bạn chưa có mục tiêu đang mở nào phù hợp. Hãy tạo mục tiêu mới ở mục “Mục tiêu”.</p>`}`, "chatlink");
+}
+async function doChatLink(id, other) {
+  const me = gMe(), g = GS.items.get(id), cid = pairKey(me, other); if (!g) return;
+  try {
+    await ensureDm(other);
+    const has = (g.partnerIds || []).includes(other), partnerIds = has ? g.partnerIds : [...g.partnerIds, other];
+    await updateDoc(doc(db, "dailyGoals", id), { partnerIds, memberIds: [me, ...partnerIds], convIds: [...(g.convIds || []), cid], updatedAt: serverTimestamp() });
+    closeModal(); toast("Đã liên kết mục tiêu với cuộc trò chuyện.");
+    if (!has) notifyUser(other, "partner", id, "Bạn được thêm làm người đồng hành", (SOC.my?.displayName || "Một người bạn") + " đã thêm bạn vào mục tiêu “" + g.title.slice(0, 60) + "”.");
+    GS.loadedAt = 0; await goalsLoad(false, true);
+  } catch (e) { toast("Không liên kết được: " + gErr(e)); }
+}
+async function linkAllChats() {
+  const g = GS.items.get(routeParam), me = gMe(); if (!g) return;
+  const ids = [...(g.convIds || [])];
+  for (const u of g.partnerIds || []) { const c = pairKey(me, u); if (!ids.includes(c) && SOC.friendships.get(c)?.status === "active") { try { await ensureDm(u); ids.push(c); } catch (e) {} } }
+  try { await updateDoc(doc(db, "dailyGoals", g.id), { convIds: ids.slice(0, 3), updatedAt: serverTimestamp() }); g.convIds = ids; toast("Đã liên kết với trò chuyện."); drawGoalDetail(); } catch (e) { toast("Không liên kết được: " + gErr(e)); }
+}
+
+/* ---------- Thiết lập bạn đồng hành (trong trang Tài khoản) ---------- */
+function ppBoxHTML() {
+  const p = GS.pp, locked = isGoalLocked();
+  if (!GS.ppLoaded) return `<div class="eyebrow">THIẾT LẬP BẠN ĐỒNG HÀNH</div><p class="muted small">Đang tải…</p>`;
+  const on = !!p?.enabled, chk = (arr, v) => (arr || []).includes(v) ? "checked" : "";
+  return `<div class="eyebrow">THIẾT LẬP BẠN ĐỒNG HÀNH</div>
+  <p class="muted small" style="margin:6px 0 10px">Bật để được gợi ý và tìm người cùng chí hướng. Chỉ hiển thị: ảnh đại diện, tên, username và các mục bạn điền dưới đây. <b>Không</b> công khai email, ngày sinh, trường học, địa chỉ. Không có ghép đôi tự động: cả hai phải đồng ý.</p>
+  ${locked ? `<div class="notice warn">Tính năng đồng hành của bạn đang bị Admin tạm khóa.</div>` : ""}
+  <form id="ppForm" class="gform" autocomplete="off">
+    <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="enabled" ${on ? "checked" : ""} ${locked ? "disabled" : ""}><span><b>Bật tính năng bạn đồng hành</b></span></label>
+    <div id="ppFields" class="${on ? "" : "hidden"}">
+      <label class="fld">Các môn học quan tâm (ngăn cách bằng dấu phẩy)<input class="inp" name="subjects" maxlength="150" placeholder="Toán, Vật lý" value="${esc((p?.subjects || []).join(", "))}"></label>
+      <label class="fld">Lĩnh vực công việc<input class="inp" name="fields" maxlength="150" placeholder="Lập trình, Thiết kế" value="${esc((p?.fields || []).join(", "))}"></label>
+      <label class="fld">Kỹ năng muốn rèn luyện<input class="inp" name="skills" maxlength="150" placeholder="Tiếng Anh, Đàn piano" value="${esc((p?.skills || []).join(", "))}"></label>
+      <label class="fld">Mục tiêu thường xuyên thực hiện<input class="inp" name="frequentGoals" maxlength="250" placeholder="Học Toán 2 tiếng mỗi ngày" value="${esc((p?.frequentGoals || []).join(", "))}"></label>
+      <label class="fld">Nhóm tuổi (chỉ lưu nhóm tuổi, không lưu ngày sinh)<select class="inp" name="ageGroup"><option value="">Không chia sẻ</option>${Object.entries(AGEG).map(([k, l]) => `<option value="${k}" ${p?.ageGroup === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <div class="fld">Thời gian hoạt động thường xuyên<div class="ppick">${Object.entries(ATIME).map(([k, l]) => `<label><input type="checkbox" name="activeTimes" value="${k}" ${chk(p?.activeTimes, k)}>${l}</label>`).join("")}</div></div>
+      <label class="fld">Ngôn ngữ giao tiếp<input class="inp" name="languages" maxlength="60" placeholder="Tiếng Việt, English" value="${esc((p?.languages || []).join(", "))}"></label>
+      <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="available" ${p?.available ? "checked" : ""} ${locked ? "disabled" : ""}><span>Sẵn sàng tìm bạn đồng hành (hiện trong gợi ý của người khác)</span></label>
+      <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="showStats" ${p?.showStats ? "checked" : ""}><span>Công khai tỷ lệ hoàn thành mục tiêu của tôi</span></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="volt mini" type="submit" id="ppSave">Lưu thiết lập</button>${on ? `<button type="button" class="ghost mini" data-ga="goPartners">Mở trang Bạn đồng hành</button>` : ""}</div>
+  </form>`;
+}
+function gaRefreshAccount() { if (page !== "account") return; const e = $("#ppBox"); if (e && !e.contains(document.activeElement)) e.innerHTML = ppBoxHTML(); }
+async function ppFormSubmit(form) {
+  const f = new FormData(form), enabled = !!f.get("enabled"), btn = $("#ppSave");
+  if (isGoalLocked() && enabled) return toast("Tính năng đồng hành đang bị tạm khóa.");
+  const p = {
+    enabled, available: enabled && !!f.get("available"), locked: GS.pp?.locked === true,
+    subjects: listField(f.get("subjects")), fields: listField(f.get("fields")), skills: listField(f.get("skills")), frequentGoals: listField(f.get("frequentGoals"), 5, 50),
+    ageGroup: String(f.get("ageGroup") || ""), activeTimes: f.getAll("activeTimes"), languages: listField(f.get("languages"), 3, 20), showStats: !!f.get("showStats"),
+    statsDone: GS.pp?.statsDone || 0, statsTotal: GS.pp?.statsTotal || 0
+  };
+  if (enabled && !p.subjects.length && !p.fields.length && !p.skills.length) return toast("Hãy điền ít nhất một môn học, lĩnh vực hoặc kỹ năng để hệ thống gợi ý.");
+  if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+  try { await ppSave(p); toast(enabled ? "Đã lưu thiết lập bạn đồng hành." : "Đã tắt tính năng bạn đồng hành."); GS.recRan = false; statsSync(); }
+  catch (e) { toast("Không lưu được: " + gErr(e)); }
+  const e2 = $("#ppBox"); if (e2) e2.innerHTML = ppBoxHTML();
+}
+
+/* ---------- trang BẠN ĐỒNG HÀNH ---------- */
+const meOf = p => p.members.find(u => u !== gMe());
+function ppScore(me, o) {
+  const inter = (a, b) => (a || []).filter(x => (b || []).map(normTag).includes(normTag(x))).length;
+  let s = 3 * inter(me.subjects, o.subjects) + 3 * inter(me.fields, o.fields) + 3 * inter(me.skills, o.skills) + 2 * inter(me.frequentGoals, o.frequentGoals) + inter(me.activeTimes, o.activeTimes) + inter(me.languages, o.languages);
+  const a = AGE_ORDER.indexOf(me.ageGroup), b = AGE_ORDER.indexOf(o.ageGroup);
+  if (a >= 0 && b >= 0) s += a === b ? 2 : 1;
+  return s;
+}
+async function discoverLoad(more = false) {
+  const me = gMe(), pp = GS.pp; if (!pp?.enabled || !pp.tags?.length || GS.recLoading) return;
+  GS.recLoading = true; GS.recErr = ""; renderPartnersPage();
+  try {
+    const base = [collection(db, "partnerProfiles"), where("tags", "array-contains-any", pp.tags.slice(0, 10)), where("available", "==", true)];
+    const s = await getDocs(more && GS.recCursor ? query(...base, startAfter(GS.recCursor), limit(30)) : query(...base, limit(30)));
+    if (GS.recCursor !== null || !more) { /* giữ nguyên */ }
+    const have = new Set([...GS.partners.filter(p => p.status === "active").map(meOf), ...GS.invs.map(i => i.members.find(u => u !== me))]);
+    const rows = s.docs.map(d => ({ uid: d.id, ...d.data() })).filter(o => o.uid !== me && o.enabled && !o.locked && !have.has(o.uid)
+      && (!pp.ageGroup || !o.ageGroup || Math.abs(AGE_ORDER.indexOf(pp.ageGroup) - AGE_ORDER.indexOf(o.ageGroup)) <= 1));
+    rows.forEach(o => { o.score = ppScore(pp, o); });
+    GS.rec = (more ? GS.rec.concat(rows) : rows).sort((a, b) => b.score - a.score);
+    if (s.docs.length) GS.recCursor = s.docs[s.docs.length - 1]; GS.recHasMore = s.size >= 30; GS.recRan = true;
+    await loadProfiles(rows.map(o => o.uid));
+  } catch (e) { GS.recErr = gErr(e); }
+  GS.recLoading = false; renderPartnersPage();
+}
+function recCard(o) {
+  const p = prof(o.uid) || { displayName: "Người dùng" }, tags = [...(o.subjects || []), ...(o.fields || []), ...(o.skills || [])];
+  const rate = o.showStats ? (o.statsTotal ? `Hoàn thành ${o.statsDone}/${o.statsTotal} mục tiêu (${Math.round(o.statsDone / o.statsTotal * 100)}%)` : "Chưa có dữ liệu hoàn thành") : "Không công khai tỷ lệ hoàn thành";
+  return `<div class="mcard">${avatarHTML(p, 52)}<div class="cim"><b>${esc(p.displayName)}</b> <span class="score">Phù hợp ${o.score}</span><div class="muted small">${p.username ? "@" + esc(p.username) : ""}${o.ageGroup ? " · Nhóm tuổi " + esc(AGEG[o.ageGroup] || "") : ""}</div>
+    <div class="chips">${tags.map(t => `<span class="chip tg v">${esc(t)}</span>`).join("")}</div>
+    ${o.frequentGoals?.length ? `<div class="small">🎯 ${o.frequentGoals.map(esc).join(" · ")}</div>` : ""}
+    <div class="muted small">${(o.activeTimes || []).map(t => ATIME[t]).join(", ") ? "🕒 " + (o.activeTimes || []).map(t => ATIME[t]).join(", ") + " · " : ""}${(o.languages || []).map(esc).join(", ")}</div><div class="muted small">${esc(rate)}</div></div>
+    <button type="button" class="volt mini" data-ga="invite" data-u="${esc(o.uid)}">Gửi lời mời đồng hành</button></div>`;
+}
+function personRow(u, extra) {
+  const p = prof(u) || { displayName: "Người dùng" };
+  return `<div class="mcard">${avatarHTML(p, 46)}<div class="cim"><b>${esc(p.displayName)}</b><div class="muted small">${p.username ? "@" + esc(p.username) : ""}</div></div><div class="row" style="gap:6px">${extra}</div></div>`;
+}
+function renderPartnersPage() {
+  if (page !== "partners") return; const root = $("#app"); if (!root) return;
+  const me = gMe(), t = GS.ptab, pp = GS.pp;
+  const inc = GS.invs.filter(i => i.to === me && i.status === "pending"), out = GS.invs.filter(i => i.from === me && ["pending", "declined"].includes(i.status));
+  const blocked = GS.invs.filter(i => i.to === me && i.status === "blocked"), cur = GS.partners.filter(p => p.status === "active"), old = GS.partners.filter(p => p.status === "ended");
+  const tabs = [["find", "Gợi ý"], ["cur", "Hiện tại (" + cur.length + ")"], ["in", "Lời mời nhận" + (inc.length ? " (" + inc.length + ")" : "")], ["out", "Đã gửi (" + out.length + ")"], ["hist", "Lịch sử"], ["rep", "Báo cáo"]];
+  let body = "";
+  if (t === "find") {
+    if (!pp?.enabled) body = `<div class="card empty"><div class="big">🤝</div><b>Hãy bật tính năng bạn đồng hành</b><p class="muted small">Điền môn học, lĩnh vực, kỹ năng… trong “Thông tin tài khoản” để nhận gợi ý. Bạn có thể tắt bất cứ lúc nào.</p><button type="button" class="volt" data-nav="account">Mở Thiết lập bạn đồng hành</button></div>`;
+    else if (!pp.available) body = `<div class="card empty"><b>Bạn đang ở chế độ không tìm bạn đồng hành</b><p class="muted small">Bật “Sẵn sàng tìm bạn đồng hành” trong Thông tin tài khoản để xuất hiện trong gợi ý và tìm người khác.</p><button type="button" class="volt" data-nav="account">Mở thiết lập</button></div>`;
+    else if (!GS.recRan && !GS.recLoading) { body = `<div class="card"><p class="muted">Đang tìm người cùng chí hướng…</p></div>`; setTimeout(() => { if (page === "partners" && GS.ptab === "find" && !GS.recRan && !GS.recLoading) discoverLoad(false); }, 0); }
+    else body = (GS.recErr ? `<div class="gate-error">${esc(GS.recErr)}</div>` : "") + (GS.rec.length ? GS.rec.map(recCard).join("") : (GS.recLoading ? `<div class="card"><p class="muted">Đang tìm…</p></div>` : `<div class="card empty"><b>Chưa có gợi ý phù hợp</b><p class="muted small">Chưa ai trùng môn học / lĩnh vực / kỹ năng với bạn. Thử thêm từ khóa phổ biến hơn trong thiết lập.</p></div>`))
+      + (GS.recHasMore ? `<div style="text-align:center"><button type="button" class="ghost mini" data-ga="moreRec" ${GS.recLoading ? "disabled" : ""}>Xem thêm gợi ý</button></div>` : "") + (GS.rec.length ? `<div style="text-align:center;margin-top:6px"><button type="button" class="ghost mini" data-ga="refreshRec">Làm mới gợi ý</button></div>` : "");
+  } else if (t === "cur") body = cur.map(p => { const u = meOf(p); return personRow(u, `<button type="button" class="volt mini" data-ga="openChat" data-u="${esc(u)}">💬 Nhắn tin</button><button type="button" class="ghost mini" data-sa="goProfile" data-u="${esc(u)}">Hồ sơ</button><button type="button" class="ghost mini" data-ga="endPartner" data-u="${esc(u)}" style="color:var(--rd)">Hủy kết nối</button>`); }).join("") || emptyBox("Chưa có người đồng hành", "Gửi lời mời trong tab Gợi ý.");
+  else if (t === "in") body = inc.map(i => personRow(i.from, `<button type="button" class="volt mini" data-ga="acceptInv" data-u="${esc(i.from)}">Đồng ý</button><button type="button" class="ghost mini" data-ga="declineInv" data-u="${esc(i.from)}">Từ chối</button><button type="button" class="ghost mini" data-ga="blockInv" data-u="${esc(i.from)}" style="color:var(--rd)">Chặn</button>`) + (i.message ? `<p class="muted small" style="margin:-4px 0 10px 14px">“${esc(i.message)}”</p>` : "")).join("") || emptyBox("Không có lời mời nào", "Lời mời đồng hành sẽ hiện ở đây.");
+  else if (t === "out") body = out.map(i => personRow(i.to, i.status === "pending" ? `<span class="small muted">Đang chờ</span><button type="button" class="ghost mini" data-ga="cancelInv" data-u="${esc(i.to)}">Hủy lời mời</button>` : `<span class="small s-warn">Đã bị từ chối</span><button type="button" class="ghost mini" data-ga="cancelInv" data-u="${esc(i.to)}">Xóa</button>`)).join("") || emptyBox("Chưa gửi lời mời nào", "");
+  else if (t === "hist") body = (old.map(p => { const u = meOf(p); return personRow(u, `<span class="small muted">Đã kết thúc ${esc(fmtDT(tsMs(p.updatedAt) || Date.now()))}</span><button type="button" class="ghost mini" data-ga="invite" data-u="${esc(u)}">Mời lại</button>`); }).join("") || emptyBox("Chưa có lịch sử", "Người đồng hành đã hủy kết nối sẽ hiện ở đây."))
+    + (blocked.length ? `<div class="sec">Đã chặn</div>` + blocked.map(i => personRow(i.from, `<button type="button" class="ghost mini" data-ga="unblock" data-u="${esc(i.from)}">Bỏ chặn</button>`)).join("") : "");
+  else body = repTabHTML();
+  root.innerHTML = `<div class="main goalsp">${pageHead("ĐỒNG HÀNH", "Bạn đồng hành", cur.length + "/" + GLIM.partners)}${gaOffline()}${gaSanction()}${GS.plErr ? `<div class="gate-error">${esc(GS.plErr)}</div>` : ""}
+    <div class="row" style="margin-bottom:10px"><button type="button" class="ghost mini" data-ga="goGoals">← Mục tiêu</button><button type="button" class="ghost mini" data-ga="reloadPartners">Làm mới</button></div>
+    <div class="tabs2">${tabs.map(([k, l]) => `<button type="button" class="${t === k ? "on" : "ghost"} mini" data-ga="ptab" data-t="${k}">${l}</button>`).join("")}</div>${body}</div>`;
+}
+const REPST = { open: "Đang chờ Admin", warned: "Đã cảnh cáo", locked: "Đã tạm khóa đồng hành", banned: "Đã khóa tài khoản", dismissed: "Đã bác bỏ", resolved: "Đã giải quyết khiếu nại", appealed: "Đang chờ xử lý khiếu nại" };
+function repTabHTML() {
+  const row = (r, mineIsReported) => `<div class="card"><div class="gtop"><b>${mineIsReported ? "Bạn bị báo cáo" : "Bạn đã báo cáo " + esc(nameOfUser(r.reportedId))}</b><span class="stb ${r.status === "dismissed" ? "cancelled" : r.status === "open" || r.status === "appealed" ? "pending" : "overdue"}">${esc(REPST[r.status] || r.status)}</span></div>
+    <p class="small" style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.reason)}</p>${r.decisionNote ? `<div class="notice">Quyết định của Admin: ${esc(r.decisionNote)}</div>` : ""}${r.appeal ? `<p class="muted small">Khiếu nại của bạn: ${esc(r.appeal)}</p>` : ""}
+    <div class="row">${mineIsReported && ["warned", "locked", "banned"].includes(r.status) ? `<button type="button" class="ghost mini" data-ga="appeal" data-id="${esc(r.id)}">Gửi khiếu nại</button>` : ""}<button type="button" class="ghost mini" data-ga="openGoal" data-id="${esc(r.goalId)}">Xem mục tiêu</button></div></div>`;
+  const a = GS.reportedMe.map(r => row(r, true)).join(""), b = GS.myReports.map(r => row(r, false)).join("");
+  if (!GS.repLoaded) { loadMyReports(); return `<div class="card"><p class="muted">Đang tải…</p></div>`; }
+  return (GS.sanction?.partnerLocked ? `<div class="notice warn">Tính năng đồng hành của bạn đang bị tạm khóa. Bạn có thể gửi khiếu nại bên dưới.</div>` : "") + (a || b ? a + b : emptyBox("Không có báo cáo nào", "Báo cáo và quyết định của Admin liên quan đến bạn sẽ hiện ở đây."));
+}
+async function loadMyReports() {
+  const me = gMe(); if (GS.repLoading) return; GS.repLoading = true;
+  try {
+    const [a, b] = await Promise.all([getDocs(query(collection(db, "goalReports"), where("reportedId", "==", me), limit(20))), getDocs(query(collection(db, "goalReports"), where("reporterId", "==", me), limit(20)))]);
+    const f = d => ({ id: d.id, ...d.data() }), sort = (x, y) => tsMs(y.createdAt) - tsMs(x.createdAt);
+    GS.reportedMe = a.docs.map(f).sort(sort); GS.myReports = b.docs.map(f).sort(sort); loadProfiles([...GS.myReports.map(r => r.reportedId)]);
+  } catch (e) { GS.plErr = gErr(e); }
+  GS.repLoaded = true; GS.repLoading = false; renderPartnersPage();
+}
+function openAppeal(id) {
+  openModal(`<div class="mh"><h3>Gửi khiếu nại</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <label class="fld">Giải trình của bạn (10–1000 ký tự)<textarea class="inp" id="apText" rows="5" maxlength="1000"></textarea></label>
+  <div class="row"><button type="button" class="volt" data-ga="sendAppeal" data-id="${esc(id)}">Gửi khiếu nại</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>`, "appeal");
+}
+async function sendAppeal(id) {
+  const t = ($("#apText")?.value || "").trim(); if (t.length < 10) return toast("Nội dung khiếu nại cần ít nhất 10 ký tự.");
+  try { await updateDoc(doc(db, "goalReports", id), { status: "appealed", appeal: t, appealAt: serverTimestamp(), updatedAt: serverTimestamp() }); closeModal(); toast("Đã gửi khiếu nại cho Admin."); GS.repLoaded = false; renderPartnersPage(); }
+  catch (e) { toast("Không gửi được khiếu nại: " + gErr(e)); }
+}
+
+/* ---------- lời mời / kết nối ---------- */
+function openInvite(u) {
+  if (isGoalLocked()) return toast("Tính năng đồng hành đang bị tạm khóa.");
+  if (!GS.pp?.enabled) return toast("Hãy bật tính năng bạn đồng hành trong Thông tin tài khoản trước.");
+  openModal(`<div class="mh"><h3>Mời ${esc(nameOfUser(u))} làm người đồng hành</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
+  <label class="fld">Lời nhắn (tùy chọn, tối đa 200 ký tự)<textarea class="inp" id="ivMsg" rows="3" maxlength="200" placeholder="Mình cũng đang ôn Toán, cùng nhau giữ kỷ luật nhé!"></textarea></label>
+  <div class="row"><button type="button" class="volt" data-ga="sendInvite" data-u="${esc(u)}">Gửi lời mời</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>`, "invite");
+}
+async function sendInvite(to) {
+  const me = gMe(), id = pairKey(me, to), ref = doc(db, "goalInvitations", id), msg = ($("#ivMsg")?.value || "").trim().slice(0, 200);
+  await partnersLoad(true);
+  if (activePartnerUids().length >= GLIM.partners) return toast("Bạn đã đạt tối đa " + GLIM.partners + " người đồng hành.");
+  if (GS.invs.filter(i => i.from === me && i.status === "pending").length >= GLIM.outInv && !GS.invs.some(i => i.id === id)) return toast("Bạn đang có quá nhiều lời mời chờ phản hồi (tối đa " + GLIM.outInv + ").");
+  try {
+    const res = await runTransaction(db, async tx => {
+      const [r, p] = await Promise.all([tx.get(ref), tx.get(doc(db, "goalPartners", id))]);
+      if (p.exists() && p.data().status === "active") return "partner";
+      const members = [me, to].sort();
+      if (r.exists()) {
+        const d = r.data();
+        if (d.status === "blocked") return "blocked";
+        if (d.status === "pending") return d.from === me ? "sent" : "theirs";
+        if (d.from !== me) return "theirs";
+        tx.set(ref, { from: me, to, members, status: "pending", message: msg, createdAt: d.createdAt, updatedAt: serverTimestamp() });
+        return "resent";
+      }
+      tx.set(ref, { from: me, to, members, status: "pending", message: msg, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      return "ok";
+    });
+    const M = { partner: "Hai bạn đã là người đồng hành.", blocked: "Không thể gửi lời mời cho người này.", sent: "Bạn đã gửi lời mời trước đó.", theirs: "Người này đã gửi lời mời cho bạn — hãy đồng ý trong tab “Lời mời nhận”.", resent: "Đã gửi lại lời mời.", ok: "Đã gửi lời mời đồng hành." };
+    toast(M[res]); closeModal();
+    if (res === "ok" || res === "resent") notifyUser(to, "invite", "", "Lời mời đồng hành", (SOC.my?.displayName || "Một người dùng") + " muốn làm người đồng hành của bạn.");
+    GS.rec = GS.rec.filter(o => o.uid !== to); await partnersLoad(true);
+  } catch (e) { toast(e?.code === "permission-denied" ? "Không gửi được lời mời (người này có thể vừa tắt tính năng, hoặc lời mời trước vừa bị từ chối — thử lại sau 1 giờ)." : "Gửi lời mời thất bại: " + gErr(e)); }
+}
+async function acceptInv(from) {
+  const me = gMe(), id = pairKey(me, from);
+  await partnersLoad(true);
+  if (activePartnerUids().length >= GLIM.partners) return toast("Bạn đã đạt tối đa " + GLIM.partners + " người đồng hành.");
+  try {
+    await runTransaction(db, async tx => {
+      const [r, p] = await Promise.all([tx.get(doc(db, "goalInvitations", id)), tx.get(doc(db, "goalPartners", id))]);
+      if (!r.exists() || r.data().status !== "pending" || r.data().to !== me) throw new Error("Lời mời không còn hiệu lực.");
+      if (!(p.exists() && p.data().status === "active")) tx.set(doc(db, "goalPartners", id), { members: [me, from].sort(), status: "active", since: serverTimestamp(), updatedAt: serverTimestamp() });
+      tx.delete(doc(db, "goalInvitations", id));
+    });
+    toast("Hai bạn đã trở thành người đồng hành."); notifyUser(from, "partner", "", "Lời mời đã được chấp nhận", (SOC.my?.displayName || "Một người dùng") + " đã đồng ý làm người đồng hành của bạn.");
+    await partnersLoad(true);
+  } catch (e) { toast("Không chấp nhận được: " + gErr(e)); }
+}
+async function invAction(from, status) {
+  try { await updateDoc(doc(db, "goalInvitations", pairKey(gMe(), from)), { status, updatedAt: serverTimestamp() }); toast(status === "blocked" ? "Đã chặn người gửi." : "Đã từ chối lời mời."); await partnersLoad(true); }
+  catch (e) { toast("Không thực hiện được: " + gErr(e)); }
+}
+async function delInv(other, msg) { try { await deleteDoc(doc(db, "goalInvitations", pairKey(gMe(), other))); toast(msg); await partnersLoad(true); } catch (e) { toast("Không thực hiện được: " + gErr(e)); } }
+async function endPartner(other) {
+  const me = gMe();
+  if (!confirm("Hủy kết nối đồng hành với " + nameOfUser(other) + "? Hai bạn sẽ không còn xem hay xác nhận mục tiêu của nhau.")) return;
+  try {
+    await updateDoc(doc(db, "goalPartners", pairKey(me, other)), { status: "ended", endedBy: me, updatedAt: serverTimestamp() });
+    const b = writeBatch(db); let n = 0;
+    for (const g of GS.items.values()) {
+      if (!["active", "overdue", "pending"].includes(g.status) || n >= 15) continue;
+      if (g.ownerId === me && g.partnerIds?.includes(other) && g.status !== "pending") { const k = g.partnerIds.filter(u => u !== other), np = g.needPartner && !k.length ? { needPartner: false, proof: g.proof === "partner" ? "text" : g.proof } : {}; b.update(doc(db, "dailyGoals", g.id), { partnerIds: k, memberIds: [me, ...k], ...np, updatedAt: serverTimestamp() }); n++; }
+      else if (g.ownerId === other && g.partnerIds?.includes(me)) { b.update(doc(db, "dailyGoals", g.id), { partnerIds: g.partnerIds.filter(u => u !== me), memberIds: g.memberIds.filter(u => u !== me), updatedAt: serverTimestamp() }); n++; }
+    }
+    if (n) await b.commit().catch(e => console.warn("endPartner goals:", e));
+    toast("Đã hủy kết nối đồng hành."); GS.loadedAt = 0; await partnersLoad(true); goalsLoad(false, true);
+  } catch (e) { toast("Không hủy được: " + gErr(e)); }
+}
+
+const linkGoalText = t => esc(t).replace(/#goal\/([A-Za-z0-9]{10,40})/g, '<a class="glk" href="#goal/$1">mở mục tiêu</a>');
+
+/* ---------- ADMIN: Quản lý mục tiêu và đồng hành ---------- */
+const ADMF = [["all", "Tất cả"], ["open", "Chờ xử lý"], ["appealed", "Khiếu nại"], ["warned", "Đã cảnh cáo"], ["locked", "Đã khóa đồng hành"], ["banned", "Đã khóa tài khoản"], ["dismissed", "Đã bác bỏ"], ["resolved", "Đã giải quyết"]];
+async function renderAdminGoals(reload = true) {
+  const root = $("#app"); if (!root) return;
+  if (!isAdmin()) { page = "home"; location.hash = "home"; return; }
+  const draw = (loading) => {
+    root.innerHTML = `<div class="main goalsp">${pageHead("ADMIN", "Quản lý mục tiêu và đồng hành", GS.adminReports.length + " báo cáo")}
+    <div class="row" style="margin-bottom:10px"><button type="button" class="ghost mini" data-nav="admin">← Admin Panel</button><button type="button" class="ghost mini" data-ga="admReload">Làm mới</button></div>
+    <div class="gfilters">${ADMF.map(([k, l]) => `<button type="button" class="${GS.adminFilter === k ? "on" : "ghost"} mini" data-ga="admFilter" data-f="${k}">${l}</button>`).join("")}</div>
+    ${GS.adminErr ? `<div class="gate-error">${esc(GS.adminErr)}</div>` : ""}
+    ${loading ? `<div class="card"><p class="muted">Đang tải báo cáo…</p></div>` : GS.adminReports.map(r => `<div class="card"><div class="gtop"><b>${esc(nameOfUser(r.reporterId))} → ${esc(nameOfUser(r.reportedId))}</b><span class="stb ${["open", "appealed"].includes(r.status) ? "pending" : r.status === "dismissed" || r.status === "resolved" ? "cancelled" : "overdue"}">${esc(REPST[r.status] || r.status)}</span></div>
+      <p class="small" style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.reason)}</p><div class="muted small">${esc(fmtDT(tsMs(r.createdAt) || Date.now()))}</div>
+      <div class="row" style="margin-top:8px"><button type="button" class="volt mini" data-ga="admView" data-id="${esc(r.id)}">Xem &amp; xử lý</button></div></div>`).join("") || `<div class="card empty"><b>Không có báo cáo</b></div>`}</div>`;
+  };
+  if (!reload) { draw(false); return; }
+  draw(true);
+  try {
+    const q = GS.adminFilter === "all" ? query(collection(db, "goalReports"), orderBy("createdAt", "desc"), limit(30)) : query(collection(db, "goalReports"), where("status", "==", GS.adminFilter), orderBy("createdAt", "desc"), limit(30));
+    const s = await getDocs(q); GS.adminErr = "";
+    GS.adminReports = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    await loadProfiles(GS.adminReports.flatMap(r => [r.reporterId, r.reportedId]));
+  } catch (e) { GS.adminErr = gErr(e); GS.adminReports = []; }
+  if (page === "admingoals") draw(false);
+}
+async function admView(rid) {
+  const r = GS.adminReports.find(x => x.id === rid); if (!r) return;
+  openModal(`<div class="mh"><h3>Báo cáo</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div><div id="admBody"><p class="muted">Đang tải bằng chứng…</p></div>`, "admin").firstElementChild.classList.add("wide");
+  let goal = null, subs = [], logs = [], others = [], san = null, err = "";
+  try {
+    const [g, s, l, o, sn] = await Promise.all([
+      getDoc(doc(db, "dailyGoals", r.goalId)),
+      getDocs(query(collection(db, "dailyGoals", r.goalId, "submissions"), orderBy("createdAt", "desc"), limit(20))),
+      getDocs(query(collection(db, "goalAdminLogs"), where("targetUid", "==", r.reportedId), orderBy("createdAt", "desc"), limit(10))),
+      getDocs(query(collection(db, "goalReports"), where("reportedId", "==", r.reportedId), limit(10))),
+      getDoc(doc(db, "goalSanctions", r.reportedId))
+    ]);
+    goal = g.exists() ? g.data() : null; subs = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); logs = l.docs.map(d => d.data({ serverTimestamps: "estimate" }));
+    others = o.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.id !== rid); san = sn.exists() ? sn.data() : null;
+  } catch (e) { err = gErr(e); }
+  const box = $("#admBody"); if (!box || MODAL?.type !== "admin") return;
+  const B = (a, l, cls = "ghost") => `<button type="button" class="${cls} mini" data-ga="admDecide" data-id="${esc(rid)}" data-a="${a}">${l}</button>`;
+  box.innerHTML = `${err ? `<div class="gate-error">${esc(err)}</div>` : ""}
+  <div class="sb"><b>Nội dung báo cáo</b><p>${esc(r.reason)}</p><div class="muted small">${esc(nameOfUser(r.reporterId))} báo cáo ${esc(nameOfUser(r.reportedId))} · ${esc(fmtDT(tsMs(r.createdAt) || Date.now()))}${r.subId ? " · minh chứng liên quan: " + esc(r.subId) : ""}</div>${r.appeal ? `<p style="margin-top:6px"><b>Khiếu nại:</b> ${esc(r.appeal)}</p>` : ""}${r.decisionNote ? `<p style="margin-top:6px"><b>Quyết định trước:</b> ${esc(r.decisionNote)}</p>` : ""}</div>
+  ${goal ? `<div class="sb"><b>Mục tiêu</b><p><b>${esc(goal.title)}</b> — ${esc(GSTL[goalStatus(goal)] || "")} · hạn ${esc(fmtDT(goal.dueAt))}</p><p class="muted small">Xác nhận bởi: ${goal.confirmedBy ? esc(nameOfUser(goal.confirmedBy)) + " lúc " + esc(fmtDT(tsMs(goal.confirmedAt) || Date.now())) : "chưa có"}${goal.reviewNote ? " · ghi chú: " + esc(goal.reviewNote) : ""}</p></div>` : `<p class="muted">Không đọc được mục tiêu (có thể đã bị xóa hoặc đã gỡ cờ báo cáo).</p>`}
+  <div class="sb"><b>Lịch sử minh chứng &amp; xác nhận</b>${subs.map(s => subHTML(s, goal || {})).join("") || `<p class="muted">Chưa có.</p>`}</div>
+  <div class="sb"><b>Lịch sử vi phạm của ${esc(nameOfUser(r.reportedId))}</b><p class="muted small">Cảnh cáo: ${san?.warnings || 0} · Khóa đồng hành: ${san?.partnerLocked ? "đang khóa" : "không"} · Khóa tài khoản: ${san?.accountLocked ? "có" : "không"}</p>
+    ${others.map(o => `<p class="small">Báo cáo khác: ${esc(REPST[o.status] || o.status)} — ${esc((o.reason || "").slice(0, 80))}</p>`).join("")}${logs.map(l => `<p class="small">• ${esc(l.action)} — ${esc(l.note || "")} (${esc(fmtDT(tsMs(l.createdAt) || Date.now()))})</p>`).join("") || `<p class="muted small">Chưa có thao tác Admin nào.</p>`}</div>
+  <label class="fld">Ghi chú quyết định (gửi kèm cho người liên quan, tối đa 500 ký tự)<textarea class="inp" id="admNote" rows="3" maxlength="500"></textarea></label>
+  <div class="row">${B("warn", "Cảnh cáo", "volt")}${B("lock", "Tạm khóa tìm đồng hành")}${B("ban", "Khóa tài khoản")}${B("dismiss", "Bác bỏ báo cáo")}${B("resolve", "Giải quyết khiếu nại / gỡ khóa")}</div>
+  <p class="muted small" style="margin-top:8px">Mọi thao tác được ghi vào nhật ký Admin. Báo cáo không tự động khóa ai; người bị báo cáo được thông báo và có thể khiếu nại.</p>`;
+}
+async function admDecide(rid, a) {
+  const r = GS.adminReports.find(x => x.id === rid); if (!r || !isAdmin()) return;
+  const note = ($("#admNote")?.value || "").trim().slice(0, 500);
+  if (["lock", "ban", "warn"].includes(a) && note.length < 3) return toast("Hãy ghi chú lý do quyết định (ít nhất 3 ký tự).");
+  if (a === "ban" && !confirm("Khóa TÀI KHOẢN của " + nameOfUser(r.reportedId) + "? Họ sẽ không đăng nhập vào ứng dụng được cho tới khi bạn mở lại.")) return;
+  const status = { warn: "warned", lock: "locked", ban: "banned", dismiss: "dismissed", resolve: "resolved" }[a], u = r.reportedId, now = serverTimestamp(), b = writeBatch(db);
+  try {
+    const ppSnap = await getDoc(doc(db, "partnerProfiles", u)), sanSnap = await getDoc(doc(db, "goalSanctions", u)), wasBan = sanSnap.exists() && sanSnap.data().accountLocked === true;
+    b.update(doc(db, "goalReports", rid), { status, decisionNote: note, decidedAt: now, updatedAt: now });
+    const sref = doc(db, "goalSanctions", u);
+    if (a === "warn") b.set(sref, { warnings: increment(1), updatedAt: now }, { merge: true });
+    if (a === "lock") b.set(sref, { partnerLocked: true, updatedAt: now }, { merge: true });
+    if (a === "ban") { b.set(sref, { partnerLocked: true, accountLocked: true, updatedAt: now }, { merge: true }); b.set(accessRef(u), { status: "suspended", reason: note, updatedAt: now }, { merge: true }); }
+    if (a === "resolve") { b.set(sref, { partnerLocked: false, accountLocked: false, updatedAt: now }, { merge: true }); if (wasBan) b.set(accessRef(u), { status: "approved", reason: "", updatedAt: now }, { merge: true }); }
+    if (ppSnap.exists()) {
+      if (a === "lock" || a === "ban") b.update(doc(db, "partnerProfiles", u), { locked: true, available: false, updatedAt: now });
+      if (a === "resolve") b.update(doc(db, "partnerProfiles", u), { locked: false, updatedAt: now });
+    }
+    if (a === "dismiss" || a === "resolve") b.update(doc(db, "dailyGoals", r.goalId), { reportOpen: false, updatedAt: now });
+    b.set(doc(collection(db, "goalAdminLogs")), { adminUid: gMe(), action: a, targetUid: u, reportId: rid, goalId: r.goalId, note, createdAt: now });
+    const txt = { warn: "Admin đã cảnh cáo bạn", lock: "Admin tạm khóa tính năng đồng hành của bạn", ban: "Admin đã khóa tài khoản của bạn", dismiss: "Báo cáo về bạn đã được bác bỏ", resolve: "Khiếu nại của bạn đã được giải quyết" }[a];
+    b.set(doc(collection(db, "goalNotifications")), { from: gMe(), to: u, kind: "decision", goalId: r.goalId, title: "Quyết định của Admin", text: (txt + (note ? ": " + note : "") + ". Bạn có thể xem và khiếu nại trong Bạn đồng hành → Báo cáo.").slice(0, 300), createdAt: now, read: false });
+    if (r.reporterId !== u) b.set(doc(collection(db, "goalNotifications")), { from: gMe(), to: r.reporterId, kind: "decision", goalId: r.goalId, title: "Báo cáo của bạn đã được xử lý", text: ("Kết quả: " + (REPST[status] || status) + ".").slice(0, 300), createdAt: now, read: false });
+    await b.commit(); closeModal(); toast("Đã ghi nhận quyết định."); await renderAdminGoals(true);
+  } catch (e) { console.error(e); toast("Không xử lý được: " + gErr(e)); }
+}
+
+/* ---------- sự kiện ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-ga]"); if (!t) return;
+  const a = t.dataset.ga, u = t.dataset.u, id = t.dataset.id, me = gMe();
+  try {
+    switch (a) {
+      case "newGoal": await openGoalForm(); break;
+      case "openGoal": closeModal(); go("goal/" + id); break;
+      case "goGoals": go("goals"); break;
+      case "goPartners": go("partners"); break;
+      case "reloadGoals": GS.loadedAt = 0; await Promise.all([goalsLoad(false, true), notifsLoad(true)]); break;
+      case "moreGoals": await goalsLoad(true); break;
+      case "gfilter": GS.filter = t.dataset.f; renderGoalsPage(); break;
+      case "openNotifs": await notifsLoad(true); openNotifs(); break;
+      case "openNotif": closeModal(); if (["invite", "partner"].includes(t.dataset.k) && !t.dataset.g) { GS.ptab = t.dataset.k === "invite" ? "in" : "cur"; GS.plAt = 0; go("partners"); } else if (t.dataset.k === "decision") { GS.ptab = "rep"; GS.repLoaded = false; go("partners"); } else if (t.dataset.g) go("goal/" + t.dataset.g); break;
+      case "editGoal": await openGoalForm(routeParam); break;
+      case "proof": openProofModal(t.dataset.k); break;
+      case "sendProof": await sendProof(); break;
+      case "pickSnap": { const s = (data.sessions || []).filter(x => x.snapshot).slice(0, 12)[Number(t.dataset.i)]; if (s) { document.querySelectorAll(".thumbs img").forEach(x => x.classList.toggle("sel", x === t)); await pfSetImage(s.snapshot); } break; }
+      case "pfClear": PF.img = ""; pfPreview(); break;
+      case "extend": openExtend(); break;
+      case "doExtend": await doExtend(); break;
+      case "cancelGoal": await cancelGoal(); break;
+      case "deleteGoal": await deleteGoal(); break;
+      case "cardSettings": await openCardSettings(); break;
+      case "saveCard": await saveCard(); break;
+      case "delCard": try { await deleteDoc(doc(db, "dailyGoals", routeParam, "cards", "overdue")); PF.img = ""; closeModal(); toast("Đã xóa thẻ thông báo quá hạn."); } catch (x) { toast("Không xóa được: " + gErr(x)); } break;
+      case "partnerAct": openPartnerAct(t.dataset.k); break;
+      case "doPartnerAct": await doPartnerAct(t.dataset.k); break;
+      case "reportGoal": openReport(); break;
+      case "sendReport": await sendReport(); break;
+      case "leaveGoal": await leaveGoal(); break;
+      case "linkChat": await linkAllChats(); break;
+      case "openChat": try { await ensureDm(u); go("chat/" + pairKey(me, u)); } catch (x) { toast("Chỉ nhắn tin riêng được với bạn bè."); } break;
+      case "viewImg": { const s = GS.detail.subs.find(x => x.id === t.dataset.sid); if (s) openModal(`<div class="mh"><h3>Minh chứng</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div><img src="${esc(s.img)}" alt="Minh chứng" style="max-width:100%;border-radius:14px">`, "img"); break; }
+      case "reloadSubs": await loadSubs(false); break;
+      case "moreSubs": await loadSubs(true); break;
+      case "chatLinkGoal": openChatLink(u); break;
+      case "doChatLink": await doChatLink(id, u); break;
+      case "ptab": GS.ptab = t.dataset.t; renderPartnersPage(); break;
+      case "reloadPartners": GS.repLoaded = false; await partnersLoad(true); break;
+      case "invite": closeModal(); openInvite(u); break;
+      case "sendInvite": await sendInvite(u); break;
+      case "acceptInv": await acceptInv(u); break;
+      case "declineInv": await invAction(u, "declined"); break;
+      case "blockInv": if (confirm("Chặn " + nameOfUser(u) + "? Người này sẽ không gửi được lời mời đồng hành cho bạn nữa.")) await invAction(u, "blocked"); break;
+      case "cancelInv": await delInv(u, "Đã hủy lời mời."); break;
+      case "unblock": await delInv(u, "Đã bỏ chặn."); break;
+      case "endPartner": await endPartner(u); break;
+      case "moreRec": await discoverLoad(true); break;
+      case "refreshRec": GS.recRan = false; GS.recCursor = null; GS.rec = []; await discoverLoad(false); break;
+      case "appeal": openAppeal(id); break;
+      case "sendAppeal": await sendAppeal(id); break;
+      case "admReload": await renderAdminGoals(true); break;
+      case "admFilter": GS.adminFilter = t.dataset.f; await renderAdminGoals(true); break;
+      case "admView": await admView(id); break;
+      case "admDecide": await admDecide(id, t.dataset.a); break;
+    }
+  } catch (err) { console.error("data-ga " + a + ":", err); toast("Có lỗi: " + gErr(err)); }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target;
+  if (f?.id === "goalForm") { e.preventDefault(); await goalFormSubmit(f); }
+  else if (f?.id === "ppForm") { e.preventDefault(); await ppFormSubmit(f); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "pfFile") { const f = el.files?.[0]; el.value = ""; if (f) pfSetImage(f); }
+  else if (el.id === "cdFile") { const f = el.files?.[0]; el.value = ""; if (f) fitImage(f, 60000).then(u => { PF.img = u; pfPreview(); toast("Hãy xem trước và tích ô đồng ý trước khi lưu."); }).catch(x => toast(x.message || "Không xử lý được ảnh.")); }
+  else if (el.name === "enabled" && el.closest("#ppForm")) $("#ppFields")?.classList.toggle("hidden", !el.checked);
+  else if (el.name === "proof" && el.closest("#goalForm") && el.value === "partner") { const c = el.closest("form").querySelector('[name="needPartner"]'); if (c) c.checked = true; }
+});
+window.addEventListener("online", () => { if (GS.uid) { goalsLoad(false, true); } });
+
 function render() {
   if (!authReady || !currentUser || !["approved", "pending", "rejected"].includes(accessStatus)) { renderGate(); return; }
   document.querySelector(".topbar")?.classList.remove("hidden");
@@ -2455,13 +3515,15 @@ function render() {
     ? `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="fitness">Vận động AI</button><button type="button" data-nav="posture">Tư thế AI</button>${isAdmin()?'<button type="button" data-nav="admin">ADMIN PANEL</button>':''}`
     : `<button type="button" data-nav="home">Tổng quan</button><button type="button" data-nav="basic">10 bài tập cơ bản</button><button type="button" data-act="unlockFb">Mở khóa bản đầy đủ</button>`;
   if (nav) {
-    nav.insertAdjacentHTML("beforeend", `<button type="button" data-nav="chat">TRÒ CHUYỆN<span class="chat-badge hidden"></span></button>`);
-    nav.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.nav === page || (b.dataset.nav === "chat" && isChatPage())));
+    nav.insertAdjacentHTML("beforeend", `<button type="button" data-nav="goals">Mục tiêu<span class="navdot hidden"></span></button><button type="button" data-nav="chat">TRÒ CHUYỆN<span class="chat-badge hidden"></span></button>`);
+    nav.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.nav === page || (b.dataset.nav === "chat" && isChatPage()) || (b.dataset.nav === "goals" && ["goals", "goal", "partners"].includes(page)) || (b.dataset.nav === "admin" && page === "admingoals")));
+    gaBadge();
   }
   const root = $("#app"); if (!root) return;
-  ensureSocial(); updateTopbarUser();
+  ensureSocial(); updateTopbarUser(); goalsEnsure();
   if (isChatPage()) { chatEnter(); return; }
   if (CH.cid) closeConv();
+  if (["goals", "goal", "partners", "admingoals"].includes(page)) { goalsRoute(); return; }
   if (page === "account") { renderAccountPage(); return; }
   if (page === "profile") { renderProfilePage(routeParam); return; }
   if (page === "admin") { if (!isAdmin()) { page = "home"; location.hash = "home"; return; } renderAdmin(); return; }
