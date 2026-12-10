@@ -266,6 +266,7 @@ button.avbtn .av{border:0}
 .bubble{padding:9px 13px;border-radius:16px;border-bottom-left-radius:5px;background:var(--sub);border:1px solid var(--ln);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 .mrow.me .bubble{background:linear-gradient(135deg,#e6ff4d,#c4e60f);color:#111215;border-color:transparent;border-radius:16px;border-bottom-right-radius:5px}
 .mt{font-size:10px;color:var(--mu);margin-top:2px}
+.mdel{cursor:pointer;text-decoration:underline}.mdel:hover{color:var(--rd)}
 .composer{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);align-items:flex-end}
 .composer textarea{flex:1;resize:none;max-height:140px;padding:11px 13px;border-radius:14px;border:1px solid var(--ln);background:var(--inp);color:var(--tx);font:inherit;font-size:14px;outline:none}
 .composer textarea:focus{border-color:var(--volt)}.composer textarea:disabled{opacity:.6}
@@ -331,7 +332,6 @@ button.avbtn .av{border:0}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, writeBatch, runTransaction, getDocFromServer, onSnapshot, query, where, orderBy, limit, startAfter, documentId, increment, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, linkWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getStorage, ref as sRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1O0rlybpLzv5aX2otgGPZdJc1l5pASyo",
@@ -346,7 +346,7 @@ const TARGET_GMAIL = "minhnhatminh760@gmail.com";
 const MAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpfJ4_FBVg7qgmvvnEwI-sb8bPGCHqf7KU-DmTRteuWMF8Kr9eNt-1vkzC6iSvyxam/exec";
 const KINDS = ["session", "daily_progress", "theme"];
 
-let appFirebase = null, db = null, auth = null, storage = null, recordsCol = null;
+let appFirebase = null, db = null, auth = null, recordsCol = null;
 let currentUser = null, authReady = false, accessStatus = "checking", accessReason = "", profileData = null;
 let accessUnsub = null, profileUnsub = null, sharedPlanUnsub = null;
 let sharedWorkoutPlan = null, adminEditingShared = false;
@@ -358,7 +358,6 @@ try {
   appFirebase = initializeApp(firebaseConfig);
   db = getFirestore(appFirebase);
   auth = getAuth(appFirebase);
-  try { storage = getStorage(appFirebase); } catch (e) { console.warn("Storage init error:", e); }
   recordsCol = collection(db, "users", USER_SPACE, "records");
 } catch (err) { console.error("Firebase init error:", err); }
 
@@ -1691,11 +1690,13 @@ let GM = { sel: new Set(), photo: null, exclude: new Set() };
 let SRCH = { list: [], err: "", busy: false, ran: false };
 
 /* ---------- tiện ích ---------- */
-const errMsg = e => e?.code === "permission-denied" ? "Không đủ quyền (hãy chắc chắn đã deploy Firestore/Storage Rules mới)." : e?.code === "unavailable" ? "Mất kết nối mạng." : (e?.message || e?.code || "lỗi không xác định");
+const errMsg = e => e?.code === "permission-denied" ? "Không đủ quyền (hãy chắc chắn đã deploy Firestore Rules mới)." : e?.code === "unavailable" ? "Mất kết nối mạng." : (e?.message || e?.code || "lỗi không xác định");
 const go = route => { if (location.hash === "#" + route) render(); else location.hash = route; };
 const pairKey = (a, b) => a < b ? a + "_" + b : b + "_" + a;
 const tsMs = v => v?.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
-const okUrl = u => typeof u === "string" && /^https:\/\//.test(u);
+const isHttps = u => typeof u === "string" && /^https:\/\//.test(u);
+// Ảnh đại diện/ảnh nhóm: URL https (dữ liệu cũ) hoặc data URL jpeg/webp đã nén (lưu thẳng trong Firestore, không dùng Storage).
+const okUrl = u => isHttps(u) || (typeof u === "string" && /^data:image\/(jpeg|webp);base64,/.test(u));
 const initialOf = n => (String(n || "?").trim()[0] || "?").toUpperCase();
 const tabRoute = t => t === "all" ? "chat" : t;
 const planLabel = () => isAdmin() ? "Admin" : hasFullAccess() ? "Full" : "Basic";
@@ -1716,21 +1717,31 @@ function dayLabel(ms) {
   if (d.toDateString() === y.toDateString()) return "Hôm qua";
   return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear();
 }
-function imageToBlob(file, size, q) {
-  return new Promise((res, rej) => {
-    const r = new FileReader(); r.onerror = rej;
-    r.onload = () => {
-      const im = new Image(); im.onerror = rej;
-      im.onload = () => {
-        const s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2, d = Math.min(size, s), c = document.createElement("canvas");
-        c.width = c.height = d; c.getContext("2d").drawImage(im, sx, sy, s, s, 0, 0, d, d);
-        c.toBlob(b => b ? res(b) : rej(new Error("Không xử lý được ảnh.")), "image/jpeg", q);
-      };
-      im.src = r.result;
-    };
-    r.readAsDataURL(file);
-  });
+// Cắt vuông giữa ảnh, resize, nén WebP (hoặc JPEG nếu trình duyệt không hỗ trợ WebP) và hạ dần chất lượng/kích thước
+// cho tới khi chuỗi data URL <= maxChars. Không dùng Firebase Storage.
+async function imageToDataURL(file, size, maxChars) {
+  if (!file || !/^image\//.test(file.type)) throw new Error("Hãy chọn một tệp ảnh.");
+  if (file.size > 15 * 1024 * 1024) throw new Error("Ảnh quá lớn (tối đa 15 MB).");
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Không đọc được ảnh (định dạng chưa được trình duyệt hỗ trợ).")); i.src = url; });
+    const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h);
+    if (!s) throw new Error("Ảnh không hợp lệ.");
+    const sx = (w - s) / 2, sy = (h - s) / 2;
+    for (const d0 of [size, Math.round(size * .75), Math.round(size * .55)]) {
+      const d = Math.min(d0, s), c = document.createElement("canvas"); c.width = c.height = d;
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, d, d); ctx.drawImage(im, sx, sy, s, s, 0, 0, d, d);
+      for (const q of [.82, .72, .62, .52, .42]) {
+        let u = c.toDataURL("image/webp", q);
+        if (!u.startsWith("data:image/webp")) u = c.toDataURL("image/jpeg", q);
+        if (u.length <= maxChars) return u;
+      }
+    }
+    throw new Error("Không nén được ảnh xuống dung lượng cho phép. Hãy chọn ảnh khác.");
+  } finally { URL.revokeObjectURL(url); }
 }
+const AVATAR_PX = 256, AVATAR_MAX = 54000;   // ~40 KB sau nén (khớp giới hạn 60000 ký tự trong firestore.rules)
+const GROUP_PX = 192, GROUP_MAX = 20000;     // ~15 KB: ảnh nhóm nằm trong document conversations nên giữ nhỏ hơn (khớp rules: 24000)
 
 /* ---------- giao diện sáng / tối ---------- */
 const curTheme = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -1840,7 +1851,7 @@ function updateTopbarUser() {
 
 /* ---------- hồ sơ công khai (cache) ---------- */
 async function loadProfiles(uids) {
-  const now = Date.now(), need = [...new Set(uids)].filter(u => u && u !== SOC.uid && (!SOC.profiles.get(u) || now - SOC.profiles.get(u).t > 120000));
+  const now = Date.now(), need = [...new Set(uids)].filter(u => u && u !== SOC.uid && (!SOC.profiles.get(u) || now - SOC.profiles.get(u).t > 300000));
   if (!need.length || !db) return;
   for (let i = 0; i < need.length; i += 10) {
     const chunk = need.slice(i, i + 10);
@@ -1915,23 +1926,18 @@ async function setProfileFields(f) {
 }
 async function uploadAvatar(file) {
   if (!file) return;
-  if (!storage) return toast("Firebase Storage chưa sẵn sàng.");
   if (!/^image\//.test(file.type)) return toast("Hãy chọn một tệp ảnh.");
-  toast("Đang tối ưu và tải ảnh lên…");
+  toast("Đang nén và lưu ảnh…");
   try {
-    const blob = await imageToBlob(file, 512, .82), r = sRef(storage, `avatars/${SOC.uid}/avatar_${Date.now()}.jpg`);
-    await uploadBytes(r, blob, { contentType: "image/jpeg" });
-    const url = await getDownloadURL(r), old = SOC.my?.photoURL;
+    const url = await imageToDataURL(file, AVATAR_PX, AVATAR_MAX);
     await setProfileFields({ photoURL: url });
-    if (old) deleteObject(sRef(storage, old)).catch(() => {});
     toast("Đã cập nhật ảnh đại diện.");
-  } catch (e) { console.error(e); toast("Tải ảnh thất bại: " + errMsg(e)); }
+  } catch (e) { console.error(e); toast("Cập nhật ảnh thất bại: " + errMsg(e)); }
 }
 async function removeAvatar() {
   if (!SOC.my?.photoURL) return toast("Bạn đang dùng ảnh mặc định.");
   if (!confirm("Xóa ảnh đại diện và quay về ảnh mặc định?")) return;
-  const old = SOC.my.photoURL;
-  try { await setProfileFields({ photoURL: "" }); if (storage) deleteObject(sRef(storage, old)).catch(() => {}); toast("Đã xóa ảnh đại diện."); }
+  try { await setProfileFields({ photoURL: "" }); toast("Đã xóa ảnh đại diện."); }
   catch (e) { toast("Không xóa được ảnh: " + errMsg(e)); }
 }
 
@@ -2128,7 +2134,13 @@ async function openConv(cid) {
   CH.conv = conv; loadProfiles(conv.members || []); refreshConvMeta(); renderChatSide();
   CH.unsub = onSnapshot(query(collection(db, "conversations", cid, "messages"), orderBy("createdAt", "desc"), limit(PAGE_SIZE)), snap => {
     if (CH.cid !== cid) return;
-    snap.docChanges().forEach(ch => { if (ch.type !== "removed") CH.all.set(ch.doc.id, msgFrom(ch.doc)); });
+    snap.docChanges().forEach(ch => {
+      if (ch.type !== "removed") { CH.all.set(ch.doc.id, msgFrom(ch.doc)); return; }
+      // "removed" = tin bị xóa thật, HOẶC tin cũ nhất bị đẩy ra khỏi cửa sổ PAGE_SIZE khi có tin mới (trường hợp này phải giữ lại).
+      if (snap.size < PAGE_SIZE) { CH.all.delete(ch.doc.id); return; }
+      const est = { serverTimestamps: "estimate" }, t = tsMs(ch.doc.data(est).createdAt), o = tsMs(snap.docs[snap.docs.length - 1].data(est).createdAt);
+      if (t > o) CH.all.delete(ch.doc.id);
+    });
     const first = !CH.ready; if (first) { CH.ready = true; CH.hasMore = snap.size >= PAGE_SIZE; }
     renderMessages({ force: first }); markRead();
   }, err => { console.warn("messages:", err); if (CH.cid === cid) mainStatus("Không đọc được tin nhắn: " + errMsg(err)); });
@@ -2154,12 +2166,21 @@ function renderMessages(opts = {}) {
     const ms = tsMs(m.createdAt) || Date.now(), dl = dayLabel(ms);
     if (dl !== day) { day = dl; html += `<div class="dsep"><span>${esc(dl)}</span></div>`; }
     const mine = m.senderId === SOC.uid, p = prof(m.senderId) || { displayName: m.senderName, photoURL: m.senderPhoto };
-    html += `<div class="mrow ${mine ? "me" : ""}">${mine ? "" : avatarHTML(p, 30)}<div class="mcol">${!mine && g ? `<div class="msn">${esc(p.displayName || m.senderName || "Người dùng")}</div>` : ""}<div class="bubble">${esc(m.text)}</div><div class="mt">${esc(fmtHM(ms))}${m.pending ? " · Đang gửi…" : ""}</div></div></div>`;
+    html += `<div class="mrow ${mine ? "me" : ""}">${mine ? "" : avatarHTML(p, 30)}<div class="mcol">${!mine && g ? `<div class="msn">${esc(p.displayName || m.senderName || "Người dùng")}</div>` : ""}<div class="bubble">${esc(m.text)}</div><div class="mt">${esc(fmtHM(ms))}${m.pending ? " · Đang gửi…" : (mine || (g && conv?.ownerId === SOC.uid)) ? ` · <span class="mdel" role="button" tabindex="0" data-sa="delMsg" data-m="${esc(m.id)}">Xóa</span>` : ""}</div></div></div>`;
   }
   box.innerHTML = html;
   if (opts.older) box.scrollTop = box.scrollHeight - prevH + prevTop;
   else if (opts.force || near) box.scrollTop = box.scrollHeight;
   else box.scrollTop = prevTop;
+}
+async function deleteMessage(mid) {
+  const cid = CH.cid; if (!cid || !mid) return;
+  if (!confirm("Xóa tin nhắn này? Tin nhắn sẽ biến mất với tất cả mọi người trong cuộc trò chuyện.")) return;
+  try {
+    await deleteDoc(doc(db, "conversations", cid, "messages", mid));
+    CH.all.delete(mid); if (CH.cid === cid) renderMessages();
+    toast("Đã xóa tin nhắn.");
+  } catch (e) { toast("Không xóa được tin nhắn: " + errMsg(e)); }
 }
 async function loadOlder() {
   const cid = CH.cid; if (CH.loadingOlder || !CH.hasMore || !cid) return;
@@ -2186,7 +2207,7 @@ async function sendMessage() {
   inp.value = ""; inp.style.height = "";
   const me = SOC.uid, cid = CH.cid, my = SOC.my || {}, nm = String(my.displayName || currentUser.displayName || "Người dùng").slice(0, 40);
   const mRef = doc(collection(db, "conversations", cid, "messages")), b = writeBatch(db);
-  b.set(mRef, { senderId: me, senderName: nm, senderPhoto: okUrl(my.photoURL) ? my.photoURL : "", text, type: "text", createdAt: serverTimestamp() });
+  b.set(mRef, { senderId: me, senderName: nm, senderPhoto: isHttps(my.photoURL) ? my.photoURL : "", text, type: "text", createdAt: serverTimestamp() });
   b.update(doc(db, "conversations", cid), { lastMessage: { text: text.slice(0, 120), senderId: me, senderName: nm }, lastMessageAt: serverTimestamp(), updatedAt: serverTimestamp() });
   try {
     await b.commit();
@@ -2270,13 +2291,9 @@ async function addMembersTo(cRef, uids) {
   // Rules chỉ cho thêm từng người một (kiểm tra bạn bè với trưởng nhóm cho mỗi người).
   for (const u of uids) await updateDoc(cRef, { members: arrayUnion(u), updatedAt: serverTimestamp() });
 }
-async function uploadGroupPhoto(cid, file) {
-  if (!storage) throw new Error("Storage chưa sẵn sàng.");
-  const blob = await imageToBlob(file, 512, .82), r = sRef(storage, `groupPhotos/${cid}/photo_${Date.now()}.jpg`), cRef = doc(db, "conversations", cid);
-  const old = (await getDoc(cRef)).data()?.photoURL;
-  await uploadBytes(r, blob, { contentType: "image/jpeg" });
-  await updateDoc(cRef, { photoURL: await getDownloadURL(r), updatedAt: serverTimestamp() });
-  if (old) deleteObject(sRef(storage, old)).catch(() => {});
+async function setGroupPhoto(cid, file) {
+  const url = await imageToDataURL(file, GROUP_PX, GROUP_MAX);
+  await updateDoc(doc(db, "conversations", cid), { photoURL: url, updatedAt: serverTimestamp() });
 }
 async function createGroup() {
   const name = ($("#gName")?.value || "").trim().replace(/\s+/g, " "), picks = [...GM.sel];
@@ -2284,13 +2301,14 @@ async function createGroup() {
   if (!picks.length) return toast("Hãy chọn ít nhất một người bạn.");
   if (picks.length > 29) return toast("Nhóm tối đa 30 thành viên.");
   const btn = $("#gCreate"); if (btn) { btn.disabled = true; btn.textContent = "Đang tạo…"; }
-  const me = SOC.uid, cRef = doc(collection(db, "conversations")), photo = GM.photo;
+  const me = SOC.uid, cRef = doc(collection(db, "conversations"));
+  let photoURL = "";
+  if (GM.photo) { try { photoURL = await imageToDataURL(GM.photo, GROUP_PX, GROUP_MAX); } catch (e) { toast("Không dùng được ảnh nhóm (" + errMsg(e) + "). Nhóm sẽ được tạo không có ảnh."); } }
   try {
     const b = writeBatch(db);
-    b.set(cRef, { type: "group", name, photoURL: "", ownerId: me, members: [me], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), lastMessageAt: serverTimestamp() });
+    b.set(cRef, { type: "group", name, photoURL, ownerId: me, members: [me], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), lastMessageAt: serverTimestamp() });
     await b.commit();
     await addMembersTo(cRef, picks);
-    if (photo) { try { await uploadGroupPhoto(cRef.id, photo); } catch (e) { toast("Nhóm đã tạo nhưng chưa tải được ảnh: " + errMsg(e)); } }
     closeModal(); toast("Đã tạo nhóm “" + name + "”."); go("chat/" + cRef.id);
   } catch (e) { console.error(e); toast("Tạo nhóm thất bại: " + errMsg(e)); if (btn) { btn.disabled = false; btn.textContent = "Tạo nhóm"; } }
 }
@@ -2378,6 +2396,7 @@ document.addEventListener("click", async e => {
     case "deleteGroup": await deleteGroup(); break;
     case "send": await sendMessage(); $("#msgInput")?.focus(); break;
     case "older": await loadOlder(); break;
+    case "delMsg": await deleteMessage(t.dataset.m); break;
     case "pickAvatar": $("#avatarPicker")?.click(); break;
     case "viewAvatar": viewAvatar(); break;
     case "removeAvatar": await removeAvatar(); break;
@@ -2407,7 +2426,7 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.id === "avatarPicker") { const f = el.files?.[0]; el.value = ""; uploadAvatar(f); }
   else if (el.id === "gPhoto") GM.photo = el.files?.[0] || null;
-  else if (el.id === "gPhotoEdit") { const f = el.files?.[0], c = curConv(); el.value = ""; if (f && c) { toast("Đang tải ảnh nhóm…"); uploadGroupPhoto(c.id, f).then(() => toast("Đã đổi ảnh nhóm.")).catch(err => toast("Không đổi được ảnh nhóm: " + errMsg(err))); } }
+  else if (el.id === "gPhotoEdit") { const f = el.files?.[0], c = curConv(); el.value = ""; if (f && c) { toast("Đang nén và lưu ảnh nhóm…"); setGroupPhoto(c.id, f).then(() => toast("Đã đổi ảnh nhóm.")).catch(err => toast("Không đổi được ảnh nhóm: " + errMsg(err))); } }
   else if (el.dataset?.pick) { if (el.checked) { if (GM.sel.size + GM.exclude.size >= 30) { el.checked = false; toast("Nhóm tối đa 30 thành viên."); } else GM.sel.add(el.dataset.pick); } else GM.sel.delete(el.dataset.pick); renderGroupPick(); }
 });
 document.addEventListener("input", e => {
