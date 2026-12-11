@@ -459,6 +459,9 @@ button:focus-visible{outline:2px solid var(--soft)}
 .em .word{position:absolute;left:calc(-44 * var(--s));top:calc(452 * var(--s));font-family:'Archivo',sans-serif;font-stretch:125%;font-weight:600;font-size:calc(340.6 * var(--s));line-height:1;letter-spacing:-.035em;color:#EDE3DA;white-space:nowrap}
 .em .word>span{display:inline-block;transform:scaleX(1.05);transform-origin:top left}
 .em .word i{display:inline-block;font-style:normal}
+.em .word{left:50%;top:calc(270 * var(--s));font-size:calc(250 * var(--s));transform:translateX(-50%);text-align:center}
+.em .word>span{transform-origin:top center}
+.em .word i.wd{display:block;font-size:.4em;font-weight:500;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;margin-top:.12em}
 .em .mounds{position:absolute;left:0;bottom:0;width:100%;height:calc(810 * var(--s) * .64 + var(--mb));object-fit:fill}
 .em .mound-l{clip-path:inset(0 50% 0 0)}.em .mound-r{clip-path:inset(0 0 0 50%)}
 .em-nav{position:absolute;left:0;right:0;top:0;height:calc(86 * var(--u));display:flex;justify-content:space-between;align-items:center;padding:0 calc(30 * var(--u)) 0 calc(26 * var(--u));z-index:5}
@@ -707,15 +710,12 @@ button:focus-visible{outline:2px solid var(--soft)}
   <canvas class="cam" width="1280" height="720"></canvas>
   <div class="shade"></div>
   <div class="fg">
-    <div class="word" aria-hidden="true"><span><i>E</i><i>m</i><i>b</i><i>e</i><i>r</i><i>s</i></span></div>
+    <div class="word" aria-hidden="true"><span><i>E</i><i>m</i><i>b</i><i>e</i><i>r</i><i>s</i></span><i class="wd">Discipline</i></div>
     <img class="mounds mound-l" alt="">
     <img class="mounds mound-r" alt="">
   </div>
   <header class="em-nav">
     <a class="em-logo ui" href="#" data-act="enter" aria-label="Embers Discipline home"><svg viewBox="0 0 56 56" fill="none" stroke="#EDE3DA" stroke-width="1.6"><circle cx="28" cy="28" r="26"/><circle cx="28" cy="28" r="21" stroke-width=".8" stroke-dasharray="1.5 3"/><path d="M28 12c2.6 5.2 8.2 8.4 8.2 15.4a8.2 8.2 0 0 1-16.4 0c0-4.2 2.1-6.4 4.2-8.4 0 3.1 1.5 4.6 3.1 5.2-1.1-4.2 0-8.4.9-12.2z" fill="#EDE3DA" stroke="none"/><path d="M17 41h22M20 45h16" stroke-linecap="round"/></svg></a>
-    <ul class="em-links">
-      <li><a data-em="down">Kỷ luật</a></li><li><a data-em="down">Mục tiêu</a></li><li><a data-em="down">Đồng hành</a></li><li><a data-em="down">Lò rèn</a></li><li><a data-act="enter">Bắt đầu</a></li>
-    </ul>
     <button type="button" class="em-menu ui" data-act="enter" aria-label="Menu"><i></i><i></i></button>
   </header>
   <div class="glyphs" aria-hidden="true">
@@ -730,23 +730,11 @@ button:focus-visible{outline:2px solid var(--soft)}
   <section class="h1">
     <h1 class="ui"><span>Rèn kỷ luật từ tro tàn trì hoãn.</span></h1>
     <p class="ui"><span>Dành cho người lười, người hay để mai tính: mỗi ngày một việc nhỏ, đủ nhiệt để thành thói quen.</span></p>
-    <a class="vcard ui" data-em="down" aria-label="Play film"><svg viewBox="0 0 24 24" fill="none" stroke="#EDE3DA" stroke-width="1.4"><path id="emPlay" d="M7 4l12 8-12 8z"/></svg></a>
-    <div class="caps">
-      <div class="cap ui"><div class="mi"><b>01</b><span>Bắt đầu thật nhỏ,<br>giữ nhịp thật đều.</span></div></div>
-      <div class="cap ui"><div class="mi"><b>02</b><span>Có người đồng hành,<br>khó bỏ cuộc.</span></div></div>
-      <div class="cap ui"><div class="mi"><b>03</b><span>Minh chứng mỗi ngày,<br>không tự lừa mình.</span></div></div>
-      <div class="cap ui"><div class="mi"><b>04</b><span>Lửa nhỏ hôm nay,<br>thép bền ngày mai.</span></div></div>
-    </div>
   </section>
   <section class="s2">
     <h2 class="ui">Bước vào<br>lò rèn<br>kỷ luật.</h2>
     <p class="s2p ui">Embers Discipline sinh ra cho người lười và người trì hoãn kéo dài. Mục tiêu nhỏ mỗi ngày, bạn đồng hành nhắc nhở và minh chứng thật sẽ giữ ngọn lửa không tắt, cho tới khi kỷ luật thành bản năng.</p>
-    <button type="button" class="s2go ui" data-act="enter"><svg viewBox="0 0 26 26" fill="none" stroke="#EDE3DA" stroke-width="1.5"><path d="M3 23L23 3M8 3h15v15"/></svg>BẮT ĐẦU KHẢO SÁT</button>
-    <div class="cards">
-      <a class="ecard ui" data-act="enter"><span class="im"></span><small>01</small><b>Khảo sát</b></a>
-      <a class="ecard ui" data-act="enter"><span class="im"></span><small>02</small><b>Mục tiêu</b></a>
-      <a class="ecard ui" data-act="enter"><span class="im"></span><small>03</small><b>Đồng hành</b></a>
-    </div>
+    <button type="button" class="s2go ui" data-act="enter"><svg viewBox="0 0 26 26" fill="none" stroke="#EDE3DA" stroke-width="1.5"><path d="M3 23L23 3M8 3h15v15"/></svg>BẮT ĐẦU</button>
   </section>
   <button type="button" class="ghost mini em-skip ui" data-act="enter">Bỏ qua ›</button>
 </div>
@@ -826,7 +814,7 @@ button:focus-visible{outline:2px solid var(--soft)}
     A(titleIn, [{ transform: "translateY(-100%)" }, { transform: "none" }], { duration: 950, easing: COUT, delay: base + 390 });
     A(bodyIn, [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 900, easing: COUT, delay: base + 450 });
     A(vcard, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "linear", delay: base + 570 });
-    [0, 100, 270, 240, 200, 370].forEach(function (o, i) { A(letters[i], [{ opacity: 0, transform: "translateY(.06em)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: COUT, delay: base + 630 + o }); });
+    [0, 100, 270, 240, 200, 370, 520].forEach(function (o, i) { A(letters[i], [{ opacity: 0, transform: "translateY(.06em)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: COUT, delay: base + 630 + o }); });
     A(play, [{ opacity: 0 }, { opacity: 1 }], { duration: 230, easing: "linear", delay: base + 970 });
     [730, 870, 970, 1000].forEach(function (o, i) { A(caps[i], [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 220, easing: COUT, delay: base + o }); });
   }
@@ -979,7 +967,7 @@ let appFirebase = null, db = null, auth = null, recordsCol = null;
 let currentUser = null, authReady = false, accessStatus = "checking", accessReason = "", profileData = null;
 let accessUnsub = null, profileUnsub = null, sharedPlanUnsub = null;
 let sharedWorkoutPlan = null, adminEditingShared = false;
-let gateError = "", surveyDraft = null, gateBusy = false, surveyStep = 0;
+let oldSurveyPrefill = null, gateError = "", surveyDraft = null, gateBusy = false, surveyStep = 0;
 let adminEditingUid = null, adminEditingProfile = null, adminPlanDraft = null, adminPlanMonths = [], adminMonthIndex = 0, adminDayIndex = 0;
 let basicCompleted = new Set(), basicSelectedKey = null;
 const SURVEY_KEY = "levelup_survey_draft_v1";
@@ -1005,6 +993,7 @@ const profileRef = uid => doc(db, "users", uid);
 const accessRef = uid => doc(db, "access", uid);
 function readSurveyDraft() {
   try { surveyDraft = JSON.parse(localStorage.getItem(SURVEY_KEY) || "null"); } catch (e) { surveyDraft = null; }
+  if (surveyDraft && surveyDraft.schema !== 2) { oldSurveyPrefill = surveyDraft; surveyDraft = null; }
   return surveyDraft;
 }
 function saveSurveyDraftLocal(v) {
@@ -1040,7 +1029,8 @@ async function refreshAccessState() {
     ]);
     profileData = profileSnap.exists() ? profileSnap.data() : null;
     if (profileData?.theme) applyTheme(profileData.theme);
-    if (!profileData?.survey && surveyDraft) await persistSurveyForUser();
+    if ((!profileData?.survey || profileData.survey.schema !== 2) && surveyDraft?.schema === 2) await persistSurveyForUser();
+    if (!isAdmin() && profileData?.survey && profileData.survey.schema !== 2) { oldSurveyPrefill = profileData.survey; accessStatus = "needs_survey"; renderGate(); return; }
     if (profileData?.survey) {
       surveyDraft = null;
       try { localStorage.removeItem(SURVEY_KEY); } catch (e) {}
@@ -1195,7 +1185,7 @@ const SV_DEFAULT = { sex: "", age: 18, heightCm: 165, weightKg: 55, procrastinat
 let svLoaded = false, SV = { ...SV_DEFAULT }, svPeel = 0, svBusy = false, FIG = null, svSaveTm = 0;
 function svLoad() {
   let saved = null; try { saved = JSON.parse(localStorage.getItem(SV_KEY) || "null"); } catch (e) {}
-  SV = { ...SV_DEFAULT, ...(surveyDraft || {}), ...(saved?.sv || {}) }; SV.consent = false;
+  SV = { ...SV_DEFAULT, ...(oldSurveyPrefill || {}), ...(surveyDraft || {}), ...(saved?.sv || {}) }; SV.consent = false;
   if (saved && Number.isInteger(saved.step)) surveyStep = Math.max(0, Math.min(SURVEY_STEPS.length - 1, saved.step));
 }
 function svSaveLocal() { clearTimeout(svSaveTm); svSaveTm = setTimeout(() => { try { localStorage.setItem(SV_KEY, JSON.stringify({ sv: SV, step: surveyStep })); } catch (e) {} }, 200); }
