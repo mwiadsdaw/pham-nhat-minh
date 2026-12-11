@@ -220,6 +220,16 @@ button.avbtn .av{border:0}
 /* modal */
 .modal-bg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:14px;animation:fadeIn .18s}
 .modal{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--pnl);border:1px solid var(--ln);border-radius:20px;padding:18px;animation:pop .2s}
+.cf-bg{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:14px;animation:fadeIn .15s}
+.cf-box{width:min(420px,100%);background:var(--pnl);border:1px solid var(--ln);border-radius:20px;padding:20px;animation:pop .18s;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.cf-ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:10px;background:rgba(197,121,75,.18);color:#eaa77c}
+.cf-box.cf-d .cf-ico{background:rgba(214,69,55,.18);color:#ff7a6b}
+.cf-box h3{margin:0 0 8px;font-size:18px}.cf-box p{margin:0 0 8px;font-size:14px;line-height:1.5;opacity:.92}
+.cf-box .cf-effect{font-size:13px;opacity:.75}
+.cf-act{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.cf-act button{min-height:42px}
+button.cf-danger{background:linear-gradient(135deg,#e5604f,#c0392b 60%,#8e2a1f);color:#fff;font-weight:800;border-color:rgba(255,255,255,.45)}
+.cf-box button:focus-visible{outline:2px solid var(--volt,#eaa77c);outline-offset:2px}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.mh h3{margin:0;font-size:18px}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .toast{z-index:90}
@@ -1022,11 +1032,13 @@ async function persistSurveyForUser() {
 }
 async function refreshAccessState() {
   if (!currentUser || !db) return;
+  const rSeq = authSeq, rUid = currentUser.uid, stale = () => rSeq !== authSeq || currentUser?.uid !== rUid;
   accessStatus = "checking"; accessReason = ""; renderGate();
   try {
     const [profileSnap, accessSnap] = await Promise.all([
-      getDoc(profileRef(currentUser.uid)), getDoc(accessRef(currentUser.uid))
+      getDoc(profileRef(rUid)), getDoc(accessRef(rUid))
     ]);
+    if (stale()) return;
     profileData = profileSnap.exists() ? profileSnap.data() : null;
     if (profileData?.theme) applyTheme(profileData.theme);
     if ((!profileData?.survey || profileData.survey.schema !== 2) && surveyDraft?.schema === 2) await persistSurveyForUser();
@@ -1040,6 +1052,7 @@ async function refreshAccessState() {
     const a = accessSnap.exists() ? accessSnap.data() : {};
     accessStatus = isAdmin() ? "approved" : (a.status === "approved" ? "approved" : (["rejected", "suspended"].includes(a.status) ? a.status : "pending"));
     await loadBasicCompletion();
+    if (stale()) return;
     accessReason = typeof a.reason === "string" ? a.reason : "";
     if (accessStatus === "approved") {
       // Người dùng thường dùng vùng dữ liệu riêng. Tài khoản quản trị giữ nguyên dữ liệu cũ.
@@ -1050,9 +1063,11 @@ async function refreshAccessState() {
       setDb("Đã đăng nhập · " + (currentUser.displayName || currentUser.email || "Embers"));
     }
   } catch (err) {
+    if (stale()) return;
     console.error("Access check error:", err);
     accessStatus = "error"; accessReason = "Không đọc được trạng thái tài khoản. Kiểm tra kết nối và Firestore Rules.";
   }
+  if (stale()) return;
   renderGate();
   if (accessStatus === "approved") {
     startRecordsSync();
@@ -1085,9 +1100,35 @@ async function loginFacebook() {
   }
   gateBusy = false; renderGate();
 }
+let logoutBusy = false, authSeq = 0;
+// Dọn toàn bộ trạng thái phiên cũ và hiện màn hình đăng nhập. Dùng chung cho nút Đăng xuất và onAuthStateChanged(null).
+function finishSignedOut() {
+  authSeq++;                                   // vô hiệu hóa mọi callback bất đồng bộ của phiên cũ
+  confirmCancel(); closeModal(); stopAll(); stopSocial();
+  accessUnsub?.(); accessUnsub = null; profileUnsub?.(); profileUnsub = null; sharedPlanUnsub?.(); sharedPlanUnsub = null; sharedWorkoutPlan = null;
+  recordsUnsub?.(); recordsUnsub = null;
+  currentUser = null; authReady = true; accessStatus = "signed_out"; accessReason = ""; profileData = null; gateError = ""; gateBusy = false; basicCompleted = new Set();
+  allRecords = []; data = { sessions: [], dailyProgress: {}, theme: {} };   // không gọi rebuild(): tránh ghi đè cache cục bộ của tài khoản cũ
+  document.querySelector(".topbar")?.classList.add("hidden");
+  $("#intro")?.classList.add("hide");
+  try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e) {}
+  parseHash(); renderGate();
+}
 async function logoutGoogle() {
-  if (!auth) return;
-  stopAll(); stopSocial(); await signOut(auth); currentUser = null; accessStatus = "checking"; try { history.replaceState(null, "", "#home"); } catch (e) {} parseHash(); renderGate();
+  if (!auth || logoutBusy) return;
+  logoutBusy = true;
+  try {
+    stopAll(); stopSocial();
+    await signOut(auth);
+  } catch (err) {
+    console.error("signOut error:", err);
+    logoutBusy = false;
+    toast("Đăng xuất chưa thành công (" + (err?.code || err?.message || "lỗi không xác định") + "). Bạn vẫn đang đăng nhập.");
+    if (currentUser) render();                // bật lại các kết nối đã dừng
+    return;
+  }
+  logoutBusy = false;
+  finishSignedOut();
 }
 /* =====================================================================
    KHẢO SÁT EMBERS — toàn màn hình, minh họa động theo câu trả lời
@@ -2899,6 +2940,44 @@ function openModal(html, type) {
   document.body.appendChild(d); MODAL = { type }; return d;
 }
 function closeModal() { $("#modalRoot")?.remove(); MODAL = null; }
+/* ---------- hộp thoại xác nhận dùng chung (thay confirm() của trình duyệt) ---------- */
+let CF = null;
+function confirmCancel() { if (CF) CF.done(false); }
+function confirmDialog(opts) {
+  const o = typeof opts === "string" ? { message: opts } : (opts || {});
+  confirmCancel();
+  return new Promise(resolve => {
+    const prev = document.activeElement, n = Date.now();
+    const bg = document.createElement("div"); bg.id = "confirmRoot"; bg.className = "cf-bg";
+    const danger = o.danger !== false;
+    bg.innerHTML = `<div class="cf-box ${danger ? "cf-d" : ""}" role="alertdialog" aria-modal="true" aria-labelledby="cfT${n}" aria-describedby="cfM${n}">
+      <div class="cf-ico" aria-hidden="true">!</div><h3 id="cfT${n}">${esc(o.title || "Xác nhận thao tác")}</h3>
+      <p id="cfM${n}">${esc(o.message || "")}</p>${o.effect ? `<p class="cf-effect">${esc(o.effect)}</p>` : ""}
+      <div class="cf-act"><button type="button" class="ghost" data-cf="no">${esc(o.cancelText || "Hủy")}</button><button type="button" class="${danger ? "cf-danger" : "volt"}" data-cf="yes">${esc(o.confirmText || "Xác nhận")}</button></div></div>`;
+    let finished = false;
+    const onKey = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); done(false); }
+      else if (e.key === "Tab") {
+        const bs = [...bg.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+        e.preventDefault(); bs[(i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
+      }
+    };
+    function done(v) {
+      if (finished) return; finished = true;
+      document.removeEventListener("keydown", onKey, true); bg.remove(); if (CF && CF.bg === bg) CF = null;
+      try { prev?.focus?.(); } catch (e) {}
+      resolve(v);
+    }
+    bg.addEventListener("click", e => {
+      const b = e.target.closest("[data-cf]");
+      if (b) { e.stopPropagation(); done(b.dataset.cf === "yes"); }
+      else if (e.target === bg) done(false);
+    });
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(bg); CF = { bg, done };
+    bg.querySelector('[data-cf="no"]').focus(); // mặc định focus vào lựa chọn an toàn: Hủy
+  });
+}
 
 /* ---------- khởi động / dừng hệ thống xã hội ---------- */
 async function ensureMyPublicProfile() {
@@ -2963,7 +3042,7 @@ function ensureSocial() {
 function stopSocial() {
   goalsReset();
   SOC.unsubs.forEach(u => { try { u(); } catch (e) {} }); SOC.unsubs = [];
-  closeConv(); closeModal();
+  closeConv(); closeModal(); confirmCancel();
   SOC.uid = null; SOC.my = null; SOC.friendships = new Map(); SOC.incoming = []; SOC.outgoing = []; SOC.convs = []; SOC.unread = new Map(); SOC.profiles = new Map(); SOC.first = {};
   chatSearch = ""; chatTab = "all";
   updateTopbarUser();
@@ -3063,7 +3142,7 @@ async function uploadAvatar(file) {
 }
 async function removeAvatar() {
   if (!SOC.my?.photoURL) return toast("Bạn đang dùng ảnh mặc định.");
-  if (!confirm("Xóa ảnh đại diện và quay về ảnh mặc định?")) return;
+  if (!(await confirmDialog({ title: "Xóa ảnh đại diện?", message: "Ảnh đại diện hiện tại sẽ bị xóa và tài khoản quay về ảnh mặc định.", confirmText: "Xóa ảnh" }))) return;
   try { await setProfileFields({ photoURL: "" }); toast("Đã xóa ảnh đại diện."); }
   catch (e) { toast("Không xóa được ảnh: " + errMsg(e)); }
 }
@@ -3152,7 +3231,7 @@ async function acceptRequest(from) {
 async function declineRequest(from) { try { await updateDoc(doc(db, "friendRequests", pairKey(SOC.uid, from)), { status: "declined", updatedAt: serverTimestamp() }); toast("Đã từ chối lời mời."); } catch (e) { toast("Không từ chối được: " + errMsg(e)); } }
 async function cancelRequest(to) { try { await deleteDoc(doc(db, "friendRequests", pairKey(SOC.uid, to))); toast("Đã hủy lời mời."); } catch (e) { toast("Không hủy được: " + errMsg(e)); } }
 async function unfriend(uid) {
-  if (!confirm("Hủy kết bạn với " + nameOfUser(uid) + "? Lịch sử tin nhắn vẫn được giữ lại nhưng hai bạn sẽ không nhắn tin riêng được nữa.")) return;
+  if (!(await confirmDialog({ title: "Hủy kết bạn?", message: "Bạn sắp hủy kết bạn với " + nameOfUser(uid) + ".", effect: "Lịch sử tin nhắn vẫn được giữ lại nhưng hai bạn sẽ không nhắn tin riêng được nữa.", confirmText: "Hủy kết bạn", cancelText: "Giữ lại" }))) return;
   try { await updateDoc(doc(db, "friendships", pairKey(SOC.uid, uid)), { status: "removed", updatedAt: serverTimestamp() }); toast("Đã hủy kết bạn."); }
   catch (e) { toast("Không hủy kết bạn được: " + errMsg(e)); }
 }
@@ -3304,7 +3383,7 @@ function renderMessages(opts = {}) {
 }
 async function deleteMessage(mid) {
   const cid = CH.cid; if (!cid || !mid) return;
-  if (!confirm("Xóa tin nhắn này? Tin nhắn sẽ biến mất với tất cả mọi người trong cuộc trò chuyện.")) return;
+  if (!(await confirmDialog({ title: "Xóa tin nhắn?", message: "Tin nhắn sẽ biến mất với tất cả mọi người trong cuộc trò chuyện.", effect: "Không thể hoàn tác.", confirmText: "Xóa tin nhắn" }))) return;
   try {
     await deleteDoc(doc(db, "conversations", cid, "messages", mid));
     CH.all.delete(mid); if (CH.cid === cid) renderMessages();
@@ -3466,14 +3545,14 @@ async function addGroupMembers() {
   try { await addMembersTo(doc(db, "conversations", c.id), picks); toast("Đã thêm thành viên."); setTimeout(openGroupInfo, 400); } catch (e) { toast("Không thêm được thành viên: " + errMsg(e)); }
 }
 async function removeMember(uid) {
-  const c = curConv(); if (!c || !confirm("Xóa " + nameOfUser(uid) + " khỏi nhóm?")) return;
+  const c = curConv(); if (!c || !(await confirmDialog({ title: "Xóa thành viên khỏi nhóm?", message: "Bạn sắp xóa " + nameOfUser(uid) + " khỏi nhóm.", confirmText: "Xóa khỏi nhóm" }))) return;
   try {
     await updateDoc(doc(db, "conversations", c.id), { members: arrayRemove(uid), updatedAt: serverTimestamp() });
     toast("Đã xóa thành viên."); setTimeout(openGroupInfo, 400);
   } catch (e) { toast("Không xóa được: " + errMsg(e)); }
 }
 async function leaveGroup() {
-  const c = curConv(); if (!c || !confirm("Rời nhóm “" + (c.name || "") + "”?")) return;
+  const c = curConv(); if (!c || !(await confirmDialog({ title: "Rời nhóm?", message: "Bạn sắp rời nhóm “" + (c.name || "") + "”.", effect: "Bạn sẽ không còn xem hay gửi tin nhắn trong nhóm này.", confirmText: "Rời nhóm" }))) return;
   try {
     await updateDoc(doc(db, "conversations", c.id), { members: arrayRemove(SOC.uid), updatedAt: serverTimestamp() });
     deleteDoc(doc(db, "userChats", SOC.uid, "items", c.id)).catch(() => {}); closeModal(); toast("Bạn đã rời nhóm."); go("chat");
@@ -3481,7 +3560,7 @@ async function leaveGroup() {
 }
 async function deleteGroup() {
   const c = curConv(); if (!c || c.ownerId !== SOC.uid) return;
-  if (!confirm("Xóa vĩnh viễn nhóm “" + (c.name || "") + "” cùng toàn bộ tin nhắn?")) return;
+  if (!(await confirmDialog({ title: "Xóa vĩnh viễn nhóm?", message: "Nhóm “" + (c.name || "") + "” và toàn bộ tin nhắn sẽ bị xóa.", effect: "Không thể hoàn tác.", confirmText: "Xóa nhóm" }))) return;
   const cid = c.id, me = SOC.uid, members = (c.members || []).slice();
   closeModal(); closeConv(); renderMainEmpty(); toast("Đang xóa nhóm…");
   try {
@@ -4083,12 +4162,12 @@ async function doExtend() {
   } catch (e) { toast("Không gia hạn được: " + gErr(e)); }
 }
 async function cancelGoal() {
-  const g = GS.items.get(routeParam); if (!g || !confirm("Hủy mục tiêu “" + g.title + "”? Mục tiêu sẽ chuyển sang trạng thái Đã hủy.")) return;
+  const g = GS.items.get(routeParam); if (!g || !(await confirmDialog({ title: "Hủy mục tiêu?", message: "Mục tiêu “" + g.title + "” sẽ chuyển sang trạng thái Đã hủy.", confirmText: "Hủy mục tiêu", cancelText: "Giữ mục tiêu" }))) return;
   try { await updateDoc(doc(db, "dailyGoals", g.id), { status: "cancelled", updatedAt: serverTimestamp() }); toast("Đã hủy mục tiêu."); GS.items.set(g.id, { ...g, status: "cancelled" }); drawGoalDetail(); }
   catch (e) { toast("Không hủy được: " + gErr(e)); }
 }
 async function deleteGoal() {
-  const g = GS.items.get(routeParam); if (!g || !confirm("Xóa vĩnh viễn mục tiêu “" + g.title + "” cùng toàn bộ minh chứng? Không thể hoàn tác.")) return;
+  const g = GS.items.get(routeParam); if (!g || !(await confirmDialog({ title: "Xóa vĩnh viễn mục tiêu?", message: "Mục tiêu “" + g.title + "” cùng toàn bộ minh chứng sẽ bị xóa.", effect: "Không thể hoàn tác.", confirmText: "Xóa mục tiêu" }))) return;
   toast("Đang xóa…");
   try {
     for (;;) { const s = await getDocs(query(collection(db, "dailyGoals", g.id, "submissions"), limit(15))); if (s.empty) break; const b = writeBatch(db); s.forEach(d => b.delete(d.ref)); await b.commit(); }
@@ -4145,7 +4224,7 @@ async function doPartnerAct(k) {
   } catch (e) { toast("Không thực hiện được: " + gErr(e)); if (btn) btn.disabled = false; }
 }
 async function leaveGoal() {
-  const g = GS.items.get(routeParam), me = gMe(); if (!g || !confirm("Rời khỏi mục tiêu “" + g.title + "”? Bạn sẽ không còn xem hay xác nhận được mục tiêu này.")) return;
+  const g = GS.items.get(routeParam), me = gMe(); if (!g || !(await confirmDialog({ title: "Rời khỏi mục tiêu?", message: "Bạn sắp rời mục tiêu “" + g.title + "”.", effect: "Bạn sẽ không còn xem hay xác nhận được mục tiêu này.", confirmText: "Rời mục tiêu" }))) return;
   try {
     await updateDoc(doc(db, "dailyGoals", g.id), { partnerIds: g.partnerIds.filter(u => u !== me), memberIds: g.memberIds.filter(u => u !== me), updatedAt: serverTimestamp() });
     GS.items.delete(g.id); toast("Bạn đã rời mục tiêu."); go("goals");
@@ -4415,7 +4494,7 @@ async function invAction(from, status) {
 async function delInv(other, msg) { try { await deleteDoc(doc(db, "goalInvitations", pairKey(gMe(), other))); toast(msg); await partnersLoad(true); } catch (e) { toast("Không thực hiện được: " + gErr(e)); } }
 async function endPartner(other) {
   const me = gMe();
-  if (!confirm("Hủy kết nối đồng hành với " + nameOfUser(other) + "? Hai bạn sẽ không còn xem hay xác nhận mục tiêu của nhau.")) return;
+  if (!(await confirmDialog({ title: "Hủy kết nối đồng hành?", message: "Bạn sắp hủy kết nối đồng hành với " + nameOfUser(other) + ".", effect: "Hai bạn sẽ không còn xem hay xác nhận mục tiêu của nhau.", confirmText: "Hủy kết nối", cancelText: "Giữ kết nối" }))) return;
   try {
     await updateDoc(doc(db, "goalPartners", pairKey(me, other)), { status: "ended", endedBy: me, updatedAt: serverTimestamp() });
     const b = writeBatch(db); let n = 0;
@@ -4486,7 +4565,7 @@ async function admDecide(rid, a) {
   const r = GS.adminReports.find(x => x.id === rid); if (!r || !isAdmin()) return;
   const note = ($("#admNote")?.value || "").trim().slice(0, 500);
   if (["lock", "ban", "warn"].includes(a) && note.length < 3) return toast("Hãy ghi chú lý do quyết định (ít nhất 3 ký tự).");
-  if (a === "ban" && !confirm("Khóa TÀI KHOẢN của " + nameOfUser(r.reportedId) + "? Họ sẽ không đăng nhập vào ứng dụng được cho tới khi bạn mở lại.")) return;
+  if (a === "ban" && !(await confirmDialog({ title: "Khóa tài khoản?", message: "Bạn sắp khóa TÀI KHOẢN của " + nameOfUser(r.reportedId) + ".", effect: "Họ sẽ không đăng nhập vào ứng dụng được cho tới khi bạn mở lại.", confirmText: "Khóa tài khoản" }))) return;
   const status = { warn: "warned", lock: "locked", ban: "banned", dismiss: "dismissed", resolve: "resolved" }[a], u = r.reportedId, now = serverTimestamp(), b = writeBatch(db);
   try {
     const ppSnap = await getDoc(doc(db, "partnerProfiles", u)), sanSnap = await getDoc(doc(db, "goalSanctions", u)), wasBan = sanSnap.exists() && sanSnap.data().accountLocked === true;
@@ -4535,7 +4614,7 @@ document.addEventListener("click", async e => {
       case "deleteGoal": await deleteGoal(); break;
       case "cardSettings": await openCardSettings(); break;
       case "saveCard": await saveCard(); break;
-      case "delCard": try { await deleteDoc(doc(db, "dailyGoals", routeParam, "cards", "overdue")); PF.img = ""; closeModal(); toast("Đã xóa thẻ thông báo quá hạn."); } catch (x) { toast("Không xóa được: " + gErr(x)); } break;
+      case "delCard": if (!(await confirmDialog({ title: "Xóa thẻ thông báo quá hạn?", message: "Thẻ thông báo quá hạn của mục tiêu này sẽ bị xóa.", effect: "Không thể hoàn tác.", confirmText: "Xóa thẻ" }))) break; try { await deleteDoc(doc(db, "dailyGoals", routeParam, "cards", "overdue")); PF.img = ""; closeModal(); toast("Đã xóa thẻ thông báo quá hạn."); } catch (x) { toast("Không xóa được: " + gErr(x)); } break;
       case "partnerAct": openPartnerAct(t.dataset.k); break;
       case "doPartnerAct": await doPartnerAct(t.dataset.k); break;
       case "reportGoal": openReport(); break;
@@ -4554,7 +4633,7 @@ document.addEventListener("click", async e => {
       case "sendInvite": await sendInvite(u); break;
       case "acceptInv": await acceptInv(u); break;
       case "declineInv": await invAction(u, "declined"); break;
-      case "blockInv": if (confirm("Chặn " + nameOfUser(u) + "? Người này sẽ không gửi được lời mời đồng hành cho bạn nữa.")) await invAction(u, "blocked"); break;
+      case "blockInv": if (await confirmDialog({ title: "Chặn người này?", message: "Bạn sắp chặn " + nameOfUser(u) + ".", effect: "Người này sẽ không gửi được lời mời đồng hành cho bạn nữa.", confirmText: "Chặn" })) await invAction(u, "blocked"); break;
       case "cancelInv": await delInv(u, "Đã hủy lời mời."); break;
       case "unblock": await delInv(u, "Đã bỏ chặn."); break;
       case "endPartner": await endPartner(u); break;
@@ -4661,8 +4740,17 @@ document.addEventListener("click", async e => {
     case "adminSavePlan": await saveAdminPlan(); break;
     case "adminSurveyNote": await saveAdminSurveyNote(t.dataset.uid); break;
     case "adminSurveyCsv": exportAdminSurveyCsv(); break;
-    case "adminStatus": await setUserAccess(t.dataset.uid, t.dataset.status); break;
-    case "logout": await logoutGoogle(); break;
+    case "adminStatus": {
+      const st = t.dataset.status;
+      if (st === "rejected" || st === "suspended") {
+        const rej = st === "rejected";
+        if (!(await confirmDialog({ title: rej ? "Từ chối tài khoản này?" : "Tạm khóa tài khoản này?", message: rej ? "Tài khoản sẽ bị chuyển sang trạng thái Từ chối." : "Tài khoản sẽ bị tạm khóa.", effect: "Người dùng sẽ không vào được ứng dụng cho tới khi bạn duyệt/mở lại.", confirmText: rej ? "Từ chối" : "Tạm khóa" }))) break;
+      }
+      await setUserAccess(t.dataset.uid, st); break;
+    }
+    case "logout":
+      if (!(await confirmDialog({ title: "Đăng xuất khỏi Embers?", message: "Bạn sẽ thoát khỏi tài khoản " + (currentUser?.email || "hiện tại") + " trên thiết bị này.", effect: "Camera sẽ tắt. Dữ liệu đã lưu trên tài khoản không bị xóa.", confirmText: "Đăng xuất", cancelText: "Ở lại", danger: false }))) break;
+      await logoutGoogle(); break;
     case "enter": $("#intro").classList.add("hide"); try { sessionStorage.setItem("lu_intro", "1"); } catch (x) {} break;
     case "pickBg": bgTarget = t.dataset.target || "heroBg"; $("#bgPicker").click(); break;
     case "setStart": {
@@ -4684,7 +4772,9 @@ document.addEventListener("click", async e => {
     case "stopCam": stopCamera(); break;
     case "pause": paused = !paused; if (!paused) { visSince = 0; calibrated = false; } t.textContent = paused ? "Tiếp tục" : "Tạm dừng"; toast(paused ? "Đã tạm dừng đếm." : "Tiếp tục tập — đang căn chỉnh lại."); break;
     case "fs": try { document.fullscreenElement ? await document.exitFullscreen() : await $("#camBox").requestFullscreen(); } catch (x) { toast("Không thể bật toàn màn hình trên thiết bị này."); } break;
-    case "reset": resetSession(); updateCounter(); break;
+    case "reset":
+      if ((S.count > 0 || S.hold > 0) && !(await confirmDialog({ title: "Đặt lại buổi tập?", message: "Số lần/thời gian đang đếm của bài này sẽ về 0.", effect: "Kết quả chưa lưu của lượt này sẽ mất.", confirmText: "Đặt lại", cancelText: "Tiếp tục tập" }))) break;
+      resetSession(); updateCounter(); break;
     case "sound": soundOn = !soundOn; t.textContent = "Âm thanh: " + (soundOn ? "bật" : "tắt"); break;
     case "save": saveSession(); break;
     case "plus": S.count++; persist(); updateCounter(); checkGoal(); break;
@@ -4731,7 +4821,7 @@ $("#bgPicker").onchange = async ev => {
 
 /* ---------- định tuyến theo #hash: F5 và nút Back đều đúng trang ---------- */
 window.addEventListener("hashchange", () => {
-  parseHash(); closeModal();
+  parseHash(); closeModal(); confirmCancel();
   if (!navKeep) { fitView = "map"; exOpen = null; } navKeep = false;
   render(); if (!isChatPage()) window.scrollTo({ top: 0 });
 });
@@ -4756,15 +4846,15 @@ setTimeout(() => { if (currentUser && accessStatus === "approved") $("#intro")?.
 readSurveyDraft();
 if (auth) {
   onAuthStateChanged(auth, async user => {
+    if (!user) { finishSignedOut(); return; }
     accessUnsub?.(); accessUnsub = null;
     profileUnsub?.(); profileUnsub = null;
     sharedPlanUnsub?.(); sharedPlanUnsub = null; sharedWorkoutPlan = null; stopSocial();
-    currentUser = user || null; authReady = true; gateError = ""; basicCompleted = new Set();
-    if (!currentUser) {
-      recordsUnsub?.(); recordsUnsub = null; accessStatus = "signed_out"; profileData = null; document.querySelector(".topbar")?.classList.add("hidden"); renderGate();
-      return;
-    }
+    recordsUnsub?.(); recordsUnsub = null;
+    const mySeq = ++authSeq, myUid = user.uid;
+    currentUser = user; authReady = true; gateError = ""; basicCompleted = new Set();
     await refreshAccessState();
+    if (mySeq !== authSeq || currentUser?.uid !== myUid) return;   // đã đăng xuất / đổi tài khoản trong lúc chờ
     // Lịch chung của Admin: đọc realtime để mọi tài khoản nhận cập nhật ngay.
     sharedPlanUnsub = onSnapshot(doc(db,"system_config","shared_workout_plan"), snap => {
       const next = snap.exists() ? (snap.data().workoutPlan || null) : null;
