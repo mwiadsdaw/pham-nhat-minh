@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23121110'/%3E%3Cg transform='translate(50 50) scale(1.22) translate(-50 -50)'%3E%3Ccircle cx='50' cy='50' r='39' fill='none' stroke='%23ebe2d5' stroke-width='3.8'/%3E%3Ccircle cx='50' cy='50' r='32' fill='none' stroke='%23ebe2d5' stroke-width='2.4' stroke-dasharray='4 4.8'/%3E%3Cpath d='M50 22 C43 32, 36.5 39.5, 36.5 49.5 C36.5 57.5, 42.5 63, 50 63 C57.5 63, 63.5 57.5, 63.5 49.5 C63.5 41.5, 58.5 35.5, 54.5 31.5 C54.5 35, 52.8 38, 50 39 C51.8 33.2, 51 27.5, 50 22 Z' fill='%23ebe2d5'/%3E%3Crect x='31' y='67.5' width='38' height='3.6' rx='1.8' fill='%23ebe2d5'/%3E%3Crect x='36' y='74.5' width='28' height='3.6' rx='1.8' fill='%23ebe2d5'/%3E%3C/g%3E%3C/svg%3E" />
 <style>
 :root{--bg:#121110;--volt:#c5794b;--vd:rgba(197,121,75,.16);--tx:#f7f8fa;--mu:#a0a5b5;--ln:rgba(255,255,255,.12);--gr:#4ade80;--rd:#ff5c77;--cy:#6be2ff}
 *{box-sizing:border-box}
@@ -221,6 +220,9 @@ button.avbtn .av{border:0}
 /* modal */
 .modal-bg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:14px;animation:fadeIn .18s}
 .modal{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--pnl);border:1px solid var(--ln);border-radius:20px;padding:18px;animation:pop .2s}
+.fbcta{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;font-weight:800;font-size:13px;text-decoration:none;color:#121110;background:linear-gradient(135deg,#eaa77c,#c5794b 55%,#9f5a36);border:1px solid rgba(255,255,255,.5)}
+.fbcta.ghost{background:rgba(255,255,255,.07);color:inherit;border-color:rgba(255,255,255,.2)}
+.fbcta:focus-visible{outline:2px solid var(--volt,#eaa77c);outline-offset:2px}
 .cf-bg{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:14px;animation:fadeIn .15s}
 .cf-box{width:min(420px,100%);background:var(--pnl);border:1px solid var(--ln);border-radius:20px;padding:20px;animation:pop .18s;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .cf-ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:10px;background:rgba(197,121,75,.18);color:#eaa77c}
@@ -1000,6 +1002,12 @@ const facebookProvider = new FacebookAuthProvider();
 facebookProvider.addScope("email");
 const isFacebookUser = user => !!user?.providerData?.some(p => p.providerId === "facebook.com");
 const hasFullAccess = () => isAdmin() || (currentUser && accessStatus === "approved");
+/* Quyền "Full" (do Admin duyệt trong access/{uid}.status == "approved"; Admin luôn full). Chat theo mục tiêu + Bạn đồng hành chỉ dành cho Full. */
+const FB_UNLOCK_URL = "https://www.facebook.com/profile.php?id=100095349503723";
+const LOCK_TXT = "Tính năng này cần mở khóa Full. Liên hệ Facebook để được hỗ trợ.";
+const canGoalSocial = () => hasFullAccess();
+const fbCta = (label, cls) => `<a class="fbcta ${cls || ""}" href="${FB_UNLOCK_URL}" target="_blank" rel="noopener noreferrer">${label || "Mở Facebook hỗ trợ"}</a>`;
+const lockedNotice = () => `<div class="notice warn"><b>${LOCK_TXT}</b><div class="row" style="margin-top:8px">${fbCta("Mở Facebook hỗ trợ")}</div></div>`;
 const profileRef = uid => doc(db, "users", uid);
 const accessRef = uid => doc(db, "access", uid);
 function readSurveyDraft() {
@@ -2229,8 +2237,156 @@ function computeToday() {
 }
 
 /* ---------- ENGINE CAMERA AI ---------- */
-const J = { nose: 0, ls: 11, rs: 12, le: 13, re: 14, lw: 15, rw: 16, lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28 };
-const PARTS = { s: "Vai", e: "Khuỷu tay", w: "Khuỷu tay", h: "Hông", k: "Đầu gối", a: "Đầu gối" };
+/* =====================================================================
+   ĐẶC TẢ KỸ THUẬT TỪNG BÀI (EXSPEC) — tách khỏi logic render/đếm.
+   Schema mỗi bài: ai (full | partial | none), setup, camera{view,strict,height,dist,light,see},
+   landmarks, metrics[{id,label,lm,def,th,why}], thresholds (lấy từ AI[k]), phases, validRepRules,
+   feedbackRules[{pr,id,msg}], unobservable, limitations, safetyNotes, self (tự kiểm tra), reason/fallback (nếu ai=none).
+   Ngưỡng là "mốc tham khảo" theo biến thể và thể trạng, KHÔNG phải tiêu chuẩn bắt buộc hay chẩn đoán y tế.
+   ===================================================================== */
+const SAFE_COMMON = ["Đau nhói, tê, chóng mặt hoặc khó thở: dừng ngay, nghỉ hoặc giảm mức; không cố vượt giới hạn.", "Chỉ tập trong biên độ thoải mái; AI không thay thế huấn luyện viên hay bác sĩ."];
+const M_CAD = { id: "cadence", label: "Nhịp rep", lm: "—", def: "Thời gian từ lúc vào pha tập tới khi trở về tư thế nghỉ.", th: "Rep nhanh hơn {min} ms bị loại là “quá nhanh”; hai rep cách nhau < 0,5 s không đếm đôi.", why: "Chống đếm nhầm do rung/giật." };
+const M_EL = { id: "elbow", label: "Góc khuỷu tay", lm: "vai–khuỷu–cổ tay (bên hiện rõ hơn)", def: "Góc 3 điểm, ưu tiên toạ độ 3D của mô hình nên ít phụ thuộc hướng camera.", th: "Nghỉ khi > {rest}°; vào pha khi < {act}°; biên độ tốt khi ≤ {good}° (mốc tham khảo).", why: "Đếm rep và biên độ." };
+const M_LINE = { id: "bodyLine", label: "Đường vai–hông–cổ chân", lm: "vai, hông, cổ chân/gối", def: "Độ lệch của hông so với đường nối vai và cổ chân (hoặc gối), chia cho độ dài đường nối.", th: "Cảnh báo khi lệch > 7% độ dài, kéo dài > 0,5 s; chỉ đánh giá khi thân nằm ngang trong ảnh.", why: "Proxy quan sát được cho việc giữ thân thẳng; KHÔNG đo được việc siết cơ bụng." };
+const M_HEAD = { id: "headNeck", label: "Đầu–cổ trung lập", lm: "tai, vai, hông", def: "Góc lệch giữa trục hông→vai và vai→tai.", th: "Cảnh báo nhẹ khi > 40°, kéo dài > 0,7 s.", why: "Tránh rơi/ngửa đầu quá mức." };
+const M_SYM = { id: "symElbow", label: "Đối xứng khuỷu trái–phải", lm: "hai vai, hai khuỷu, hai cổ tay", def: "Chênh lệch góc khuỷu hai tay.", th: "Cảnh báo khi chênh > 30° giữa rep và cả hai bên đều hiện rõ; chỉ đánh giá khi camera nhìn gần chính diện.", why: "Phát hiện lệch trái/phải." };
+const FAM = {
+  push: { crit: ["view", "bodyLine:a", "headNeck", "symElbow"], lm: ["vai", "khuỷu", "cổ tay", "hông", "cổ chân", "tai"], met: [M_EL, M_LINE, M_HEAD, M_SYM, M_CAD],
+    ph: ["Nghỉ: tay gần duỗi thẳng", "Hạ: góc khuỷu giảm dưới ngưỡng vào pha", "Đáy: ghi nhận góc nhỏ nhất", "Đẩy lên: góc trở lại trên ngưỡng nghỉ → tính 1 rep"],
+    vr: ["Chạm ngưỡng vào pha", "Đủ thời gian tối thiểu", "Trở lại trên ngưỡng nghỉ", "Không bị chặn do thân không nằm ngang/đổi view", "Cách rep trước ≥ 0,5 s"],
+    fb: [[0, "safety", "Đau vai/cổ tay/ngực hoặc chóng mặt → dừng, hạ mức."], [1, "camera", "Quay nghiêng người, thân nằm ngang trong khung."], [3, "bodyLine", "Hông võng/nhô → siết bụng–mông, chỉnh nhẹ hông."], [2, "sym", "Hai tay lệch nhau → giữ hai khuỷu cùng độ."], [1, "head", "Giữ cổ thẳng trục, nhìn xuống sàn trước tay."], [1, "cadence", "Chậm lại, hạ có kiểm soát."]],
+    un: ["Hướng mở khuỷu (ngang hay ~45°) khi quay nghiêng", "Vị trí/hướng bàn tay", "Độ sâu thực so với sàn", "Chuyển động bả vai"] },
+  squat: { crit: ["view", "trunkLean", "kneeValgus", "hipLevel", "heelLift"], lm: ["vai", "hông", "gối", "cổ chân", "gót", "mũi chân"], met: [{ id: "knee", label: "Góc gối", lm: "hông–gối–cổ chân (bên hiện rõ hơn)", def: "Góc 3 điểm (3D nếu có).", th: "Nghỉ > {rest}°; vào pha < {act}°; biên độ tốt ≤ {good}° (mốc tham khảo, tuỳ độ linh hoạt).", why: "Đếm rep và biên độ." },
+    { id: "trunkLean", label: "Độ nghiêng thân", lm: "vai, hông", def: "Góc giữa trục hông→vai và phương thẳng đứng.", th: "Nhắc khi > 62° ở pha hạ.", why: "Phát hiện gập thân quá mức; ngưỡng rộng vì phụ thuộc kiểu squat." },
+    { id: "kneeValgus", label: "Gối so với bàn chân", lm: "hai gối, hai cổ chân", def: "Khoảng cách hai gối / khoảng cách hai cổ chân.", th: "Nhắc khi < 75% ở pha hạ; chỉ đánh giá khi camera nhìn gần chính diện.", why: "Gối đổ vào trong là proxy, không kết luận tổn thương." },
+    { id: "hipLevel", label: "Hai hông cân bằng", lm: "hai vai, hai hông", def: "Chênh độ cao hai hông.", th: "Nhắc khi chênh > 4,5% chiều cao khung, chỉ khi nhìn gần chính diện.", why: "Phát hiện dồn lệch một bên." },
+    { id: "heelLift", label: "Gót chân", lm: "gót, mũi chân", def: "Gót cao hơn mũi chân một khoảng đáng kể.", th: "Nhắc khi gót nhấc > 4% chiều cao khung.", why: "Phát hiện nhấc gót." }, M_CAD],
+    ph: ["Đứng: gối duỗi", "Hạ: góc gối giảm", "Đáy: ghi nhận góc nhỏ nhất", "Đứng lên: góc gối trở lại trên ngưỡng nghỉ → 1 rep"],
+    vr: ["Chạm ngưỡng vào pha", "Đủ thời gian tối thiểu", "Đứng lên đủ", "Cách rep trước ≥ 0,5 s", "Không bị chặn do người ra khỏi khung/nhiều người"],
+    fb: [[0, "safety", "Đau gối/lưng hoặc chóng mặt → dừng, giảm biên độ."], [3, "kneeValgus", "Đẩy gối theo hướng ngón chân."], [2, "trunkLean", "Ngẩng ngực, giữ lưng tự nhiên."], [2, "hipLevel", "Dàn đều trọng lượng hai chân."], [2, "heelLift", "Dồn lực đều cả bàn chân."], [1, "cadence", "Hạ và đứng lên có kiểm soát."]],
+    un: ["Độ cong lưng dưới thực tế", "Độ sâu 'đúng chuẩn' (phụ thuộc cấu trúc xương/linh hoạt)", "Lực phân bố lên bàn chân"] },
+  curl: { crit: ["swing", "elbowClose", "shrug"], lm: ["vai", "khuỷu", "cổ tay", "hông", "tai"], met: [M_EL, { id: "swing", label: "Đung đưa thân", lm: "vai, hông", def: "Độ lệch góc nghiêng thân so với lúc căn chỉnh.", th: "Nhắc khi lệch > 14°.", why: "Phát hiện lấy đà." }, { id: "elbowClose", label: "Khuỷu sát thân", lm: "khuỷu, hông, vai", def: "Khoảng cách ngang khuỷu–hông / độ dài vai–hông.", th: "Nhắc khi > 55%.", why: "Phát hiện khuỷu trôi ra trước." }, { id: "shrug", label: "Nhún vai", lm: "tai, vai", def: "Khoảng cách tai–vai so với lúc căn chỉnh.", th: "Nhắc nhẹ khi giảm > 20%.", why: "Phát hiện nhún vai." }, M_CAD],
+    ph: ["Nghỉ: tay gần duỗi", "Cuốn: góc khuỷu giảm", "Đỉnh: ghi nhận góc nhỏ nhất", "Hạ: góc trở lại → 1 rep"],
+    vr: ["Chạm ngưỡng vào pha", "Đủ thời gian tối thiểu", "Hạ lại đủ", "Cách rep trước ≥ 0,5 s"],
+    fb: [[0, "safety", "Đau khuỷu/cổ tay → giảm tạ hoặc dừng."], [2, "swing", "Siết bụng, giữ thân cố định."], [2, "elbowClose", "Giữ khuỷu sát thân."], [1, "shrug", "Hạ vai xuống."], [1, "cadence", "Làm chậm có kiểm soát."]],
+    un: ["Mức tạ/độ căng dây", "Xoay cổ tay (trung lập hay ngửa)", "Dây có bị trượt hay không"] },
+  row: { crit: ["swing", "shrug"], lm: ["vai", "khuỷu", "cổ tay", "hông", "tai"], met: [M_EL, { id: "swing", label: "Đung đưa thân", lm: "vai, hông", def: "Độ lệch góc nghiêng thân so với lúc căn chỉnh.", th: "Nhắc khi lệch > 14°.", why: "Phát hiện ngả/giật." }, { id: "shrug", label: "Nhún vai", lm: "tai, vai", def: "Khoảng cách tai–vai so với lúc căn chỉnh.", th: "Nhắc nhẹ khi giảm > 20%.", why: "Giữ vai thấp." }, M_CAD],
+    ph: ["Nghỉ: tay duỗi", "Kéo: góc khuỷu giảm", "Đỉnh: ghi nhận góc nhỏ nhất", "Nhả: góc trở lại → 1 rep"],
+    vr: ["Chạm ngưỡng vào pha", "Đủ thời gian tối thiểu", "Nhả lại đủ", "Cách rep trước ≥ 0,5 s"],
+    fb: [[0, "safety", "Đau vai/lưng → giảm lực dây, dừng."], [2, "swing", "Giữ thân cố định, đừng ngả."], [1, "shrug", "Hạ vai, kéo bằng khuỷu."], [1, "cadence", "Nhả chậm."]],
+    un: ["Ép bả vai thực sự hay không", "Độ căng dây", "Điểm cố định dây có chắc không"] },
+  hinge: { crit: ["view"], lm: ["vai", "hông", "gối"], met: [{ id: "hipang", label: "Góc vai–hông–gối", lm: "vai, hông, gối", def: "Góc 3 điểm (3D nếu có); duỗi hông làm góc tăng.", th: "Nghỉ < {rest}°; vào pha khi > {act}°; biên độ tốt ≥ {good}°.", why: "Đếm rep nâng hông." }, M_CAD],
+    ph: ["Nghỉ: hông thấp", "Nâng: góc vai–hông–gối tăng", "Đỉnh: ghi nhận góc lớn nhất", "Hạ: góc giảm lại → 1 rep"],
+    vr: ["Chạm ngưỡng vào pha", "Đủ thời gian tối thiểu", "Hạ lại đủ", "Cách rep trước ≥ 0,5 s"],
+    fb: [[0, "safety", "Đau lưng dưới → dừng, giảm biên độ."], [1, "camera", "Nằm/đứng nghiêng ngang camera."], [1, "cadence", "Nâng và hạ có kiểm soát."]],
+    un: ["Ưỡn lưng dưới quá mức (camera 2D không thấy rõ)", "Gối đổ vào trong khi quay nghiêng", "Mức siết mông"] },
+  hold: { crit: ["view", "bodyLine:a", "headNeck", "elbowUnder", "kneeStraight", "legSpread"], lm: ["tai", "vai", "khuỷu", "cổ tay", "hông", "gối", "cổ chân"], met: [M_LINE, M_HEAD, { id: "elbowUnder", label: "Khuỷu/cổ tay dưới vai", lm: "vai, khuỷu hoặc cổ tay", def: "Độ lệch ngang giữa điểm chống (khuỷu nếu plank cẳng tay, cổ tay nếu tay thẳng) và vai / độ dài thân trên.", th: "Nhắc nhẹ khi lệch > 30%.", why: "Giảm tải khớp vai; tự nhận biết biến thể plank." }, { id: "kneeStraight", label: "Gối duỗi", lm: "hông, gối, cổ chân", def: "Góc gối.", th: "Nhắc nhẹ khi < 150° (không áp dụng cho biến thể quỳ).", why: "Phát hiện gối gập." }, { id: "legSpread", label: "Độ mở hai chân", lm: "hai cổ chân, hai vai", def: "Khoảng cách hai cổ chân / bề rộng vai, chỉ khi camera nhìn gần chính diện.", th: "Nhắc nhẹ khi > 1,6 lần vai; không coi là đúng/sai tuyệt đối vì phụ thuộc biến thể.", why: "Gợi ý khi chân mở quá rộng." }, { id: "hold", label: "Thời gian giữ hợp lệ", lm: "—", def: "Chỉ cộng giờ khi không có lỗi mức ≥ 2 hoặc lỗi chặn.", th: "Đồng hồ tạm dừng khi form lệch rõ hoặc mất tracking.", why: "Tính thời gian giữ trung thực." }],
+    ph: ["Chưa vào tư thế: chờ thân nằm ngang", "Giữ: thân thẳng, đồng hồ chạy", "Lệch form: đồng hồ dừng", "Kết thúc: tắt camera hoặc lưu"],
+    vr: ["Thân nằm ngang và đủ landmark", "Không có lỗi mức ≥ 2", "Không mất tracking/nhảy landmark"],
+    fb: [[0, "safety", "Đau cổ tay/vai/lưng dưới → hạ gối hoặc nghỉ."], [1, "camera", "Đặt camera ngang sàn, quay nghiêng người."], [3, "bodyLine", "Hông võng/nhô → chỉnh nhẹ hông."], [1, "headNeck", "Cổ thẳng trục, nhìn xuống sàn."], [1, "elbowUnder", "Đặt khuỷu/tay dưới vai."], [1, "kneeStraight", "Duỗi gối (hoặc chọn biến thể quỳ)."], [1, "legSpread", "Khép chân vừa phải."]],
+    un: ["Siết cơ bụng trực tiếp", "Cong lưng dưới nhẹ", "Vị trí bàn tay", "Mức thoải mái/đau của bạn"] }
+};
+const LIGHT = "Ánh sáng đủ và đều, tránh ngược sáng; nền sau gọn; mặc đồ tương phản với nền.";
+const cv = (v, st, h, d, see, extra) => ({ v, st: !!st, h, d, l: LIGHT, see, ...(extra || {}) });
+const NO_AI_FALLBACK = (u) => u === "sec" ? "Dùng nút bấm giờ; bật camera chỉ để tự xem lại tư thế." : "Dùng nút +1/−1 để đếm tay; bật camera chỉ để tự xem lại tư thế.";
+const SPEC_DATA = {
+  /* ---------- ĐẨY NGỰC / VAI ---------- */
+  pushup: { fam: "push", ai: "full", s: ["Hai tay chống rộng hơn vai một chút, đầu ngón tay hướng trước.", "Thân thành một đường từ đầu đến gót; hai chân khép hoặc mở bằng hông.", "Hạ ngực có kiểm soát, khuỷu chếch khoảng 45° so với thân (mốc tham khảo).", "Đẩy lên đến khi tay gần duỗi thẳng; thở vào khi hạ, thở ra khi đẩy (hướng dẫn phổ thông)."], cam: cv("side", 1, "ngang sàn, cao khoảng 20–40 cm", "2–2,5 m, thấy từ bàn tay đến bàn chân", ["vai", "khuỷu", "cổ tay", "hông", "cổ chân"]) },
+  knee_pushup: { fam: "push", ai: "full", crit: ["view", "bodyLine:k", "headNeck", "symElbow"], s: ["Quỳ trên thảm, tay chống rộng hơn vai.", "Giữ đường thẳng từ đầu qua hông tới gối, không chổng mông.", "Hạ ngực có kiểm soát rồi đẩy lên hoàn chỉnh."], cam: cv("side", 1, "ngang sàn, cao khoảng 20–40 cm", "2 m, thấy từ bàn tay đến đầu gối", ["vai", "khuỷu", "cổ tay", "hông", "gối"]), lim: ["Đường thân tính tới gối, không tính cổ chân."] },
+  incline_pushup: { fam: "push", ai: "partial", crit: ["view", "bodyLine:a", "headNeck"], s: ["Hai tay chống lên bục/tường chắc chắn, rộng hơn vai.", "Thân thẳng từ đầu đến gót, bước chân lùi vừa phải.", "Hạ ngực về phía bục rồi đẩy lên."], cam: cv("side", 1, "ngang tầm hông", "2–2,5 m, thấy bục và cả thân", ["vai", "khuỷu", "cổ tay", "hông", "cổ chân"]), lim: ["Độ cao bục và độ vững của bục không đo được.", "Biên độ khuỷu phụ thuộc độ cao bục nên mốc góc chỉ tham khảo."] },
+  wide_pushup: { fam: "push", ai: "partial", s: ["Đặt tay rộng hơn vai khoảng 1,5 lần (không quá rộng gây căng vai).", "Thân thẳng từ đầu đến gót.", "Hạ có kiểm soát rồi đẩy lên đều."], cam: cv("side", 1, "ngang sàn", "2–2,5 m, thấy cả thân", ["vai", "khuỷu", "cổ tay", "hông", "cổ chân"]), lim: ["Độ rộng tay không đo được ở góc nghiêng; AI chỉ đo góc khuỷu và đường thân."] },
+  pike_pushup: { fam: "push", ai: "partial", crit: ["view", "pikeHip"], only: ["elbow", "cadence"], add: [{ id: "pikeHip", label: "Hông đủ cao", lm: "vai, hông", def: "Hông phải cao hơn vai ở pha hạ.", th: "Nhắc khi hông thấp hơn vai 2% chiều cao khung ở pha hạ.", why: "Giữ đúng biến thể pike (chữ V ngược)." }], s: ["Hông cao tạo hình chữ V ngược, tay rộng bằng vai.", "Hạ đỉnh đầu về phía sàn giữa hai tay, khuỷu chếch về sau.", "Đẩy lên về chữ V."], cam: cv("side", 1, "ngang sàn", "2–2,5 m, thấy cả thân", ["vai", "khuỷu", "cổ tay", "hông"]), lim: ["Không thấy được đỉnh đầu chạm sàn hay lực lên cổ tay."] },
+  /* ---------- KÉO ---------- */
+  pull_up: { ai: "none", reason: "Cần thấy xà, bàn tay và lực kéo; camera 2D khó phân biệt kéo thật với đung đưa, và xà che nhiều landmark.", s: ["Nắm xà rộng hơn vai, hạ bả vai xuống.", "Kéo ngực về phía xà rồi hạ xuống chậm."], cam: cv("side", 0, "ngang tầm ngực", "2,5–3 m, thấy cả xà", ["đầu", "vai", "tay"]), self: ["Thân không đung đưa lấy đà.", "Vai không nhún sát tai ở điểm thấp nhất.", "Hạ chậm, kiểm soát được."] },
+  dead_hang: { ai: "none", reason: "Tư thế treo tĩnh: không có tiêu chí hình học đáng tin ngoài thời gian; độ chặt bàn tay không quan sát được.", s: ["Nắm xà, thả lỏng thân, bả vai hơi kéo xuống.", "Thở đều trong suốt thời gian giữ."], cam: cv("side", 0, "ngang tầm ngực", "2,5–3 m", ["vai", "tay"]), self: ["Không nhún vai sát tai.", "Nắm vừa đủ, không gồng quá mức.", "Dừng khi tay tê hoặc đau vai."] },
+  band_row: { fam: "row", ai: "partial", s: ["Ngồi hoặc đứng thẳng, cố định dây ngang ngực.", "Kéo khuỷu ra sau, ép hai bả vai lại.", "Nhả dây từ từ trong khoảng 2 giây."], cam: cv("side", 0, "ngang tầm ngực", "2 m, thấy tay và thân", ["vai", "khuỷu", "cổ tay", "hông"]), lim: ["Độ căng dây và việc ép bả vai không quan sát được."] },
+  one_arm_row: { ai: "none", reason: "Bài một tay có xoay thân, dụng cụ và tay che nhau; không có tiêu chí 2D đáng tin cho lưng phẳng.", s: ["Một tay chống ghế, lưng phẳng.", "Kéo tạ về phía hông, khuỷu sát thân."], cam: cv("side", 0, "ngang tầm hông", "2 m", ["thân", "tay"]), self: ["Vai song song sàn, không xoay thân lấy đà.", "Lưng giữ phẳng.", "Kéo bằng khuỷu, không kéo bằng cổ tay."] },
+  band_pulldown: { fam: "row", ai: "partial", crit: ["swing", "shrug"], s: ["Móc dây phía trên đầu, nắm rộng hơn vai.", "Kéo dây xuống ngang ngực, ép bả vai.", "Nhả lên chậm."], cam: cv("side", 0, "ngang tầm ngực", "2 m", ["vai", "khuỷu", "cổ tay", "hông"]), lim: ["Điểm móc dây và độ căng không quan sát được."] },
+  rear_delt_fly: { ai: "none", reason: "Gập hông và dang tay cần thấy lưng và bả vai; từ một camera tay/thân che nhau và lưng phẳng không đo được.", s: ["Gập hông, lưng phẳng, tay buông thẳng.", "Dang hai tay ra ngang, ép bả vai."], cam: cv("front", 0, "ngang tầm ngực", "2 m", ["thân", "hai tay"]), self: ["Lưng giữ phẳng.", "Không nhún vai.", "Giảm tạ nếu phải dùng lưng dưới."] },
+  band_face_pull: { fam: "row", ai: "partial", crit: ["shrug"], only: ["elbow", "shrug", "cadence"], s: ["Cố định dây ngang mặt, nắm hai đầu.", "Kéo về phía trán, khuỷu mở cao.", "Nhả chậm."], cam: cv("side", 0, "ngang tầm ngực", "2 m", ["vai", "khuỷu", "cổ tay", "tai"]), lim: ["Độ mở khuỷu và xoay ngoài vai không đo chắc được ở 2D."] },
+  band_pull_apart: { fam: "row", ai: "partial", crit: ["view"], only: ["cadence"], add: [{ id: "spread", label: "Độ giãn hai cổ tay", lm: "hai cổ tay, hai vai", def: "Khoảng cách hai cổ tay / bề rộng vai.", th: "Nghỉ < {rest}; vào pha khi > {act} (tỉ lệ).", why: "Đếm rep kéo dây sang hai bên." }], s: ["Giữ dây ngang ngực, tay duỗi thẳng.", "Kéo dây ra hai bên đến ngang ngực rồi thu về chậm."], cam: cv("front", 0, "ngang tầm ngực", "2 m, thấy hai tay và hai vai", ["hai vai", "hai cổ tay"]), lim: ["Chỉ đếm độ dang tay; không biết tay có gập khuỷu hay ưỡn lưng."] },
+  /* ---------- TAY ---------- */
+  band_biceps_curl: { fam: "curl", ai: "partial", s: ["Đứng lên dây, khuỷu sát sườn.", "Cuốn tay lên gần vai rồi hạ từ từ."], cam: cv("side", 0, "ngang tầm ngực", "2 m, thấy vai đến cổ tay và hông", ["vai", "khuỷu", "cổ tay", "hông"]), lim: ["Độ căng dây và xoay cổ tay không quan sát được."] },
+  hammer_curl: { fam: "curl", ai: "partial", s: ["Lòng bàn tay hướng vào nhau (cổ tay trung lập).", "Cuốn lên không xoay cổ tay, hạ chậm."], cam: cv("side", 0, "ngang tầm ngực", "2 m", ["vai", "khuỷu", "cổ tay", "hông"]), lim: ["Hướng lòng bàn tay (cổ tay trung lập) không quan sát được."] },
+  tri_ext: { fam: "row", ai: "partial", crit: ["swing"], only: ["elbow", "swing", "cadence"], s: ["Giữ khuỷu cố định cạnh đầu.", "Duỗi cẳng tay lên rồi hạ chậm."], cam: cv("side", 0, "ngang tầm đầu–vai", "2 m, thấy khuỷu và cổ tay", ["vai", "khuỷu", "cổ tay"]), lim: ["Khuỷu cố định hay mở ra chỉ đánh giá thô; mức tạ không biết."] },
+  wrist_curl: { ai: "none", reason: "Chuyển động cổ tay rất nhỏ, cẳng tay tựa đùi; nhỏ hơn nhiễu landmark.", s: ["Tựa cẳng tay lên đùi, lòng bàn tay hướng lên.", "Cuốn cổ tay lên rồi hạ chậm."], cam: cv("side", 0, "ngang tầm đùi", "1,5 m", ["cẳng tay"]), self: ["Cẳng tay không nhấc khỏi đùi.", "Tạ nhẹ, không giật.", "Dừng khi đau cổ tay."] },
+  rev_wrist_curl: { ai: "none", reason: "Chuyển động cổ tay rất nhỏ; nhỏ hơn nhiễu landmark.", s: ["Tựa cẳng tay, lòng bàn tay hướng xuống.", "Nâng mu bàn tay lên rồi hạ chậm."], cam: cv("side", 0, "ngang tầm đùi", "1,5 m", ["cẳng tay"]), self: ["Cẳng tay cố định.", "Tạ nhẹ.", "Dừng khi đau cổ tay."] },
+  lateral_raise: { fam: "curl", ai: "partial", crit: ["swing", "shrug", "raiseHeight", "armSym"], only: ["swing", "shrug", "cadence"], add: [{ id: "lat", label: "Độ cao cổ tay so với vai", lm: "vai, cổ tay, hông", def: "(y vai − y cổ tay) / độ dài vai–hông.", th: "Nghỉ khi < {rest}; vào pha khi > {act}; nhắc khi vượt 0,25 (trên vai).", why: "Đếm rep và nhắc dừng quanh ngang vai." }, { id: "armSym", label: "Hai tay cân bằng", lm: "hai cổ tay", def: "Chênh độ cao hai cổ tay / độ dài thân.", th: "Nhắc khi > 25%, chỉ khi nhìn gần chính diện.", why: "Phát hiện lệch trái/phải." }], s: ["Đứng thẳng, khuỷu hơi gập.", "Nâng hai tay sang ngang đến khoảng ngang vai rồi hạ chậm."], cam: cv("front", 0, "ngang tầm ngực", "2–2,5 m, thấy hai tay và thân", ["hai vai", "hai khuỷu", "hai cổ tay", "hông"]), lim: ["Mức tạ và xoay vai không quan sát được."] },
+  /* ---------- CHÂN ---------- */
+  squat: { fam: "squat", ai: "full", s: ["Đứng rộng bằng vai, mũi chân hơi mở.", "Đẩy hông ra sau và hạ xuống, gối theo hướng ngón chân.", "Đẩy cả bàn chân để đứng lên.", "Hít vào khi hạ, thở ra khi đứng (hướng dẫn phổ thông)."], cam: cv("45", 0, "ngang tầm hông", "2–2,5 m, thấy từ đầu đến chân", ["vai", "hông", "gối", "cổ chân", "gót"]) },
+  split_squat: { fam: "squat", ai: "partial", crit: ["view", "trunkUpright"], only: ["cadence"], add: [{ id: "kneeMin", label: "Góc gối nhỏ nhất của hai chân", lm: "hông–gối–cổ chân của cả hai chân", def: "Lấy góc nhỏ hơn trong hai gối.", th: "Nghỉ > {rest}°; vào pha < {act}°; tốt ≤ {good}° (tham khảo).", why: "Đếm rep không phân biệt chân." }, { id: "trunkUpright", label: "Thân thẳng", lm: "vai, hông", def: "Góc nghiêng thân.", th: "Nhắc khi > 35°.", why: "Giữ thân thẳng đứng." }], s: ["Một chân trước, một chân sau, khoảng cách đủ vững.", "Hạ thẳng người xuống, gối trước theo hướng ngón chân."], cam: cv("side", 0, "ngang tầm hông", "2–2,5 m, thấy cả hai chân", ["vai", "hông", "hai gối", "hai cổ chân"]), lim: ["AI ước lượng chân sau theo gối thấp hơn; không phân biệt chắc trái/phải.", "Hãy tự chia đều hai chân."] },
+  lunge: { fam: "squat", ai: "full", crit: ["view", "trunkUpright"], only: ["cadence"], add: [{ id: "kneeMin", label: "Góc gối nhỏ nhất của hai chân", lm: "hông–gối–cổ chân của cả hai chân", def: "Lấy góc nhỏ hơn trong hai gối.", th: "Nghỉ > {rest}°; vào pha < {act}°; tốt ≤ {good}° (tham khảo).", why: "Đếm rep không phân biệt chân." }, { id: "trunkUpright", label: "Thân thẳng", lm: "vai, hông", def: "Góc nghiêng thân.", th: "Nhắc khi > 35°.", why: "Giữ thân thẳng đứng." }], s: ["Bước một chân lùi ra sau, thân thẳng.", "Hạ gối sau gần sàn, gối trước khoảng 90° (mốc tham khảo).", "Đẩy chân trước để trở về; đổi chân đều."], cam: cv("side", 0, "ngang tầm hông", "2–2,5 m, thấy cả hai chân", ["vai", "hông", "hai gối", "hai cổ chân"]), lim: ["AI ước lượng chân sau theo gối thấp hơn; không phân biệt chắc trái/phải."] },
+  step_up: { ai: "none", reason: "Bục che chân, đổi chân liên tục và chiều cao bục không đo được; đếm rep không đáng tin.", s: ["Đặt cả bàn chân lên bục chắc.", "Đẩy bằng chân trên để đứng thẳng rồi hạ chậm."], cam: cv("side", 0, "ngang tầm hông", "2–2,5 m", ["hông", "gối", "bàn chân"]), self: ["Đẩy bằng chân trên, không nảy từ chân dưới.", "Gối theo hướng ngón chân.", "Bục không trượt."] },
+  glute_bridge: { fam: "hinge", ai: "partial", s: ["Nằm ngửa, co gối, gót gần mông.", "Đẩy hông lên tạo đường thẳng vai–hông–gối, siết mông 1 giây rồi hạ."], cam: cv("side", 0, "ngang sàn", "1,5–2 m, thấy từ vai đến gối", ["vai", "hông", "gối"]), lim: ["Ưỡn lưng dưới quá mức và mức siết mông không đo được."] },
+  hip_thrust: { fam: "hinge", ai: "partial", s: ["Tựa bả vai lên ghế, hai chân đặt sàn.", "Đẩy hông lên đến khi thân song song sàn."], cam: cv("side", 0, "ngang tầm hông", "2 m, thấy ghế và thân", ["vai", "hông", "gối"]), lim: ["Ưỡn lưng dưới và vị trí cằm không đo được."] },
+  rdl: { ai: "none", reason: "Lưng phẳng (không cong) và tải tạ không quan sát được từ camera 2D; đếm theo góc hông dễ khuyến khích cúi cong lưng.", s: ["Gối hơi chùng, lưng phẳng.", "Đẩy hông ra sau, hạ tạ sát chân đến khi căng đùi sau."], cam: cv("side", 0, "ngang tầm hông", "2 m", ["vai", "hông", "gối"]), self: ["Lưng giữ phẳng, không cong.", "Tạ sát đùi.", "Dừng ngay khi đau lưng dưới."] },
+  band_leg_curl: { ai: "none", reason: "Tư thế nằm sấp/đứng với dây; che khuất bởi sàn và dây; không có tiêu chí 2D đáng tin.", s: ["Cố định dây, nằm sấp hoặc đứng.", "Gập gối kéo gót về mông rồi nhả chậm."], cam: cv("side", 0, "ngang sàn", "1,5–2 m", ["hông", "gối"]), self: ["Hông không nhấc.", "Nhả chậm trong 2 giây.", "Dây chắc chắn."] },
+  calf_raise: { ai: "none", reason: "Biên độ nhón gót nhỏ hơn nhiễu landmark; đếm sai nhiều.", s: ["Đứng thẳng, có thể vịn tường.", "Nhón gót lên cao nhất, dừng 1 giây rồi hạ chậm."], cam: cv("side", 0, "ngang tầm bắp chân", "2 m", ["cổ chân", "bàn chân"]), self: ["Dồn lực qua ngón chân cái.", "Không nảy người.", "Hạ chậm."] },
+  toe_raise: { ai: "none", reason: "Biên độ nâng mũi chân nhỏ hơn nhiễu landmark.", s: ["Tựa lưng vào tường, chân cách tường một bước.", "Nâng mũi chân lên, gót chạm sàn rồi hạ chậm."], cam: cv("side", 0, "ngang tầm bắp chân", "2 m", ["cổ chân", "bàn chân"]), self: ["Chân thẳng, không gập gối.", "Làm chậm.", "Lưng tựa tường."] },
+  /* ---------- CORE ---------- */
+  plank: { fam: "hold", ai: "full", s: ["Chống cẳng tay (hoặc tay thẳng), khuỷu/cổ tay ở dưới vai.", "Đầu–cổ ở trung lập, nhìn xuống sàn trước tay.", "Thân thành một đường từ vai qua hông tới gót; hai chân khép hoặc mở vừa phải.", "Thở đều, không nín thở; dừng khi form lệch rõ."], cam: cv("side", 1, "ngang sàn, cao khoảng 20–40 cm", "2–2,5 m, thấy từ đầu đến bàn chân", ["tai", "vai", "khuỷu/cổ tay", "hông", "gối", "cổ chân"]), lim: ["Mức siết bụng/mông không quan sát được, chỉ có proxy từ đường thân.", "Độ mở hai chân chỉ đánh giá khi camera nhìn gần chính diện (khác biến thể nên chỉ nhắc nhẹ)."] },
+  side_plank: { fam: "hold", ai: "partial", crit: ["view", "bodyLine:a"], only: ["bodyLine", "hold"], s: ["Nằm nghiêng, chống khuỷu tay dưới vai.", "Nâng hông thành đường thẳng và giữ.", "Giữ ngực hướng ra trước."], cam: cv("front", 1, "ngang sàn", "2–2,5 m, thân hướng về camera", ["vai", "hông", "cổ chân"]), lim: ["Xoay ngực và khuỷu dưới vai chỉ đoán thô từ mặt phẳng trước."] },
+  dead_bug: { ai: "none", reason: "Tư thế nằm ngửa, tay chân che nhau và che bởi sàn; lưng dưới áp sàn không quan sát được.", s: ["Nằm ngửa, tay thẳng lên trần, gối 90°.", "Hạ tay và chân đối diện chậm, lưng dưới áp sàn."], cam: cv("side", 0, "ngang sàn", "2 m", ["thân", "tay chân"]), self: ["Lưng dưới áp sàn suốt chuyển động.", "Chậm, có kiểm soát.", "Dừng khi lưng cong rời sàn."] },
+  bird_dog: { ai: "none", reason: "Xoay hông và duỗi tay chân đối diện khó đo ở 2D; nhiều bộ phận bị che.", s: ["Bò bốn điểm, tay dưới vai, gối dưới hông.", "Duỗi tay và chân đối diện, giữ hông cân bằng."], cam: cv("side", 0, "ngang sàn", "2 m", ["thân", "tay chân"]), self: ["Hông không xoay.", "Chân nâng ngang hông, không quá cao.", "Giữ cổ trung lập."] },
+  mountain_climber: { ai: "none", reason: "Nhịp nhanh làm landmark nhảy; đếm rep không đáng tin.", s: ["Tư thế plank tay thẳng.", "Đưa gối luân phiên về ngực với nhịp đều."], cam: cv("side", 0, "ngang sàn", "2–2,5 m", ["thân", "chân"]), self: ["Hông ngang vai, không nhô.", "Nhịp giảm khi form xấu.", "Dừng khi cổ tay đau."] },
+  reverse_crunch: { ai: "none", reason: "Động tác cuộn hông nhỏ khi nằm; không có tiêu chí 2D đáng tin.", s: ["Nằm ngửa, gối gập 90°.", "Cuộn hông khỏi sàn, đưa gối về ngực rồi hạ chậm."], cam: cv("side", 0, "ngang sàn", "2 m", ["thân", "chân"]), self: ["Không dùng đà.", "Cổ thả lỏng.", "Hạ chậm."] },
+  /* ---------- TƯ THẾ / GIÃN ---------- */
+  chin_tuck_r: { ai: "none", reason: "Thu cằm là chuyển động nhỏ theo phương ngang; dùng mục Tư thế AI → CHIN TUCK để theo dõi lệch đầu.", s: ["Ngồi hoặc đứng thẳng, mắt nhìn ngang.", "Kéo cằm lùi ra sau (không cúi), giữ 2–3 giây rồi thả."], cam: cv("side", 0, "ngang tầm đầu", "1–1,5 m", ["đầu", "vai"]), self: ["Không cúi đầu.", "Vai thả lỏng.", "Dừng khi chóng mặt hoặc đau cổ."] },
+  wall_angel_r: { ai: "none", reason: "Tường che và tay sát tường; dùng mục Tư thế AI → WALL ANGEL.", s: ["Đứng áp lưng, đầu và mông gần tường.", "Trượt hai tay thành chữ W lên chữ Y và xuống."], cam: cv("front", 0, "ngang tầm ngực", "2 m", ["hai vai", "hai tay"]), self: ["Không ưỡn thắt lưng.", "Tay trượt chậm, không giật.", "Dừng khi tê tay hoặc đau vai."] },
+  doorway_stretch: { ai: "none", reason: "Bài giãn tĩnh theo thời gian; mức căng là cảm giác của bạn, camera không đo được.", s: ["Đặt cẳng tay lên khung cửa, khuỷu 90°.", "Bước nhẹ về trước đến khi căng ngực, giữ 20 giây."], cam: cv("side", 0, "ngang tầm ngực", "2 m", ["thân", "tay"]), self: ["Căng nhẹ, không đau.", "Không ưỡn lưng.", "Thở đều."] },
+  jumping_jack: { fam: "squat", ai: "partial", crit: ["view"], only: ["cadence"], add: [{ id: "jj", label: "Tay cao qua vai + chân mở", lm: "hai vai, hai cổ tay, hai hông, hai cổ chân", def: "Tay qua đầu và hai chân mở rộng hơn hông.", th: "Vào pha khi tay lên cao và chân mở; nghỉ khi chụm lại.", why: "Đếm rep." }], s: ["Bật tách chân, giơ tay qua đầu.", "Bật về chụm chân, hạ tay xuống hông.", "Tiếp đất nhẹ bằng mũi chân."], cam: cv("front", 0, "ngang tầm ngực", "2,5–3 m, thấy toàn thân và hai tay", ["hai vai", "hai tay", "hai hông", "hai chân"]), lim: ["Tiếp đất và lực lên khớp không đo được."] },
+  cardio_session: { ai: "none", reason: "Bài theo thời gian dài, không có rep; camera không cần thiết.", s: ["Khởi động nhẹ, giữ nhịp thở đều.", "Hạ nhiệt cuối buổi."], cam: cv("any", 0, "—", "—", ["—"]), self: ["Nói chuyện được ở nhịp vừa phải.", "Giảm tốc khi chóng mặt.", "Nghỉ khi đau ngực hoặc khó thở."] },
+  light_walk: { ai: "none", reason: "Bài đi bộ nhẹ theo thời gian; không có tiêu chí hình học cần camera.", s: ["Đi với tốc độ thoải mái.", "Thả lỏng vai và hít thở sâu."], cam: cv("any", 0, "—", "—", ["—"]), self: ["Nhịp thoải mái.", "Vai thả lỏng.", "Dừng khi mệt/đau."] },
+  /* ---------- BÀI TƯ THẾ (POSTURES) ---------- */
+  chin_tuck: { fam: "posture", ai: "partial", s: ["Ngồi hoặc đứng thẳng lưng, mắt nhìn ngang.", "Thu cằm nhẹ ra sau (không cúi đầu) và giữ ổn định."], cam: cv("front", 0, "ngang tầm mắt", "1,2–1,5 m, thấy đầu và hai vai", ["mũi", "hai tai", "hai vai"]) },
+  wall_angel: { fam: "posture", ai: "partial", s: ["Đứng áp lưng, đầu và mông gần tường.", "Hai tay tạo chữ W/Y, trượt lên xuống có kiểm soát."], cam: cv("front", 0, "ngang tầm ngực", "2 m, thấy đầu và hai vai", ["mũi", "hai vai"]), lim: ["Chỉ đo lệch đầu–vai; tay trượt trên tường không được đo."] },
+  back_stretch: { fam: "posture", ai: "partial", crit: ["view", "headShift", "shoulderLevel", "earShoulderHip"], s: ["Giữ tai, vai và hông thẳng hàng một trục.", "Thả lỏng vai, mở nhẹ ngực."], cam: cv("any", 0, "ngang tầm ngực", "2 m, thấy từ đầu đến hông", ["tai", "vai", "hông"]), lim: ["Căn chỉnh tai–vai–hông cần camera quay nghiêng; ở chính diện AI chỉ đo lệch đầu và độ cao hai vai."] }
+};
+FAM.posture = { crit: ["view", "headShift", "shoulderLevel"], lm: ["mũi", "vai", "tai"], met: [{ id: "headShift", label: "Đầu lệch khỏi trục hai vai", lm: "mũi, hai vai", def: "Độ lệch ngang của mũi so với trung điểm hai vai / bề rộng vai.", th: "Nhắc khi > 45% bề rộng vai.", why: "Gợi ý đưa đầu về giữa." }, { id: "shoulderLevel", label: "Hai vai cân bằng", lm: "hai vai", def: "Chênh độ cao hai vai / bề rộng vai.", th: "Nhắc khi > 18%.", why: "Gợi ý hạ vai bên cao." }, { id: "earShoulderHip", label: "Tai–vai–hông thẳng hàng", lm: "tai, vai, hông", def: "Độ lệch ngang của tai so với trục hông→vai / độ dài thân (chỉ khi nhìn nghiêng).", th: "Nhắc khi > 25%.", why: "Gợi ý kéo đỉnh đầu lên, không thò cổ." }, { id: "hold", label: "Thời gian giữ hợp lệ", lm: "—", def: "Cộng giờ khi không có lỗi.", th: "Dừng đồng hồ khi form lệch hoặc mất tracking.", why: "Tính trung thực." }],
+  ph: ["Chưa vào tư thế", "Giữ: đồng hồ chạy", "Lệch: đồng hồ dừng", "Kết thúc"], vr: ["Đủ landmark", "Không có lỗi mức ≥ 2"], fb: [[0, "safety", "Đau cổ/vai kéo dài → ngừng và gặp chuyên viên y tế."], [1, "camera", "Đứng/ngồi đúng hướng camera."], [2, "headShift", "Đưa đầu về giữa hai vai."], [2, "shoulderLevel", "Hạ vai bên cao xuống."], [2, "earShoulderHip", "Kéo đỉnh đầu lên, tai thẳng trên vai."]], un: ["Chẩn đoán gù/vẹo (không làm)", "Độ cong cột sống", "Cơ nào đang gồng"] };
+FAM.none = { ph: ["Không có pha tự động: bạn tự đếm hoặc bấm giờ."], vr: ["Số liệu do bạn nhập; AI không xác nhận rep."], fb: [[0, "safety", "Đau hoặc chóng mặt → dừng và nghỉ."]], un: ["Toàn bộ tiêu chí kỹ thuật (xem lý do ở trên)"], lm: [], met: [] };
+const SPEC_OVR = {
+  jumping_jack: { ph: ["Nghỉ: chụm chân, tay xuống", "Mở: tay qua đầu, chân mở rộng", "Về: chụm chân, hạ tay → 1 rep"], vr: ["Tay lên cao và chân mở", "Về tư thế nghỉ", "Cách rep trước ≥ 0,5 s"], fb: [[0, "safety", "Đau gối/cổ chân → chuyển sang bước nhẹ không nhảy."], [1, "camera", "Đứng chính diện, thấy toàn thân."], [1, "cadence", "Giảm nhịp để tiếp đất nhẹ."]], un: ["Lực tiếp đất", "Mức mỏi của bạn"], lm: ["hai vai", "hai cổ tay", "hai hông", "hai cổ chân"] },
+  band_pull_apart: { ph: ["Nghỉ: hai tay gần nhau", "Kéo ra: hai cổ tay giãn rộng", "Thu về chậm → 1 rep"], vr: ["Độ giãn vượt ngưỡng vào pha", "Thu về dưới ngưỡng nghỉ", "Cách rep trước ≥ 0,25 s"], fb: [[0, "safety", "Đau vai → giảm lực dây."], [1, "camera", "Đứng chính diện, thấy hai tay."], [1, "cadence", "Thu về chậm."]], un: ["Gập khuỷu", "Ưỡn lưng", "Độ căng dây"], lm: ["hai vai", "hai cổ tay"] },
+  lateral_raise: { ph: ["Nghỉ: tay buông", "Nâng: cổ tay lên tới quanh ngang vai", "Hạ chậm → 1 rep"], vr: ["Vượt ngưỡng vào pha", "Hạ lại dưới ngưỡng nghỉ", "Cách rep trước ≥ 0,25 s"], fb: [[0, "safety", "Đau vai → hạ mức hoặc dừng."], [1, "raiseHeight", "Dừng quanh ngang vai."], [2, "swing", "Siết bụng, không đung đưa."], [1, "shrug", "Hạ vai xuống."], [1, "armSym", "Hai tay cùng độ cao."]], lm: ["hai vai", "hai cổ tay", "hai hông"] },
+  band_face_pull: { ph: ["Nghỉ: tay duỗi", "Kéo: khuỷu gập về phía mặt", "Nhả chậm → 1 rep"], fb: [[0, "safety", "Đau vai → giảm lực dây."], [1, "shrug", "Hạ vai xuống."], [1, "cadence", "Nhả chậm."]] },
+  tri_ext: { ph: ["Nghỉ: khuỷu gập", "Duỗi: góc khuỷu tăng", "Hạ chậm → 1 rep"], fb: [[0, "safety", "Đau khuỷu → giảm tạ."], [2, "swing", "Giữ thân cố định."], [1, "cadence", "Hạ chậm."]] },
+  split_squat: { lm: ["vai", "hông", "hai gối", "hai cổ chân"], fb: [[0, "safety", "Đau gối → giảm biên độ."], [2, "trunkUpright", "Giữ thân thẳng đứng."], [1, "cadence", "Hạ có kiểm soát."]] },
+  lunge: { lm: ["vai", "hông", "hai gối", "hai cổ chân"], fb: [[0, "safety", "Đau gối → giảm biên độ."], [2, "trunkUpright", "Giữ thân thẳng đứng."], [1, "cadence", "Hạ có kiểm soát."]] },
+  side_plank: { fb: [[0, "safety", "Đau vai/hông → hạ gối hoặc nghỉ."], [1, "camera", "Thân hướng về camera, thấy vai–hông–cổ chân."], [3, "bodyLine", "Hông tụt hoặc nhô → chỉnh nhẹ hông."]] },
+  pike_pushup: { fb: [[0, "safety", "Đau vai/cổ tay/đầu → dừng."], [1, "camera", "Quay nghiêng người."], [2, "pikeHip", "Đẩy hông cao hơn, tiến chân gần tay."], [1, "cadence", "Hạ có kiểm soát."]] },
+  band_row: {}, band_pulldown: {}, band_biceps_curl: {}, hammer_curl: {}
+};
+function buildSpec(k, d) {
+  const f = FAM[d.fam] || FAM.none, o = SPEC_OVR[k] || {}, it = EX[k] || POSTURES[k] || {};
+  const met = d.metrics || (f.met || []).filter(m => !d.only || d.only.includes(m.id)).concat(d.add || []);
+  return { key: k, name: it.n || k, ai: d.ai, setup: d.s, camera: d.cam, landmarks: d.lm || o.lm || f.lm || [], metrics: met,
+    phases: o.ph || d.ph || f.ph, validRepRules: o.vr || d.vr || f.vr, feedbackRules: (o.fb || d.fb || f.fb).map(([pr, id, msg]) => ({ pr, id, msg })),
+    unobservable: o.un || d.un || f.un || [], limitations: [...(d.lim || []), ...(f.lim || [])], safetyNotes: [...(d.safe || []), ...SAFE_COMMON],
+    self: d.self || [], reason: d.reason || "", fallback: d.ai === "none" ? NO_AI_FALLBACK(it.u) : "", crit: d.crit || f.crit || [] };
+}
+const EXSPEC = Object.fromEntries(Object.entries(SPEC_DATA).map(([k, d]) => [k, buildSpec(k, d)]));
+// Kiểm tra độ phủ: mỗi bài trong EX và POSTURES phải có spec đầy đủ; bài AI phải có cấu hình AI/PC.
+function specCoverage() {
+  const miss = [], bad = [], keys = [...Object.keys(EX), ...Object.keys(POSTURES)];
+  keys.forEach(k => {
+    const s = EXSPEC[k]; if (!s) { miss.push(k); return; }
+    const need = ["setup", "camera", "phases", "validRepRules", "feedbackRules", "safetyNotes"];
+    need.forEach(f => { if (!s[f] || (Array.isArray(s[f]) && !s[f].length)) bad.push(k + ":" + f); });
+    if (s.ai === "none") { if (!s.reason || !s.fallback || !s.self.length) bad.push(k + ":none-info"); }
+    else { if (!s.metrics.length) bad.push(k + ":metrics"); if (!s.crit) bad.push(k + ":crit"); if (!(AI[k] || PC[k])) bad.push(k + ":cfg"); }
+    if (s.ai !== "none" && !(AI[k] || PC[k])) bad.push(k + ":no-engine-cfg");
+    if (s.ai === "none" && (AI[k] || PC[k])) bad.push(k + ":cfg-but-none");
+  });
+  Object.keys(EXSPEC).forEach(k => { if (!keys.includes(k)) bad.push(k + ":orphan"); });
+  return { total: keys.length, missing: miss, problems: bad };
+}
+const specFill = (t, k) => { const c = AI[k] || {}; return String(t).replace(/\{(act|rest|good|min)\}/g, (_, x) => c[x] != null ? c[x] : "—"); };
+const CRIT_LABEL = { view: "Góc camera", bodyLine: "Đường thân", headNeck: "Đầu–cổ", symElbow: "Đối xứng hai tay", trunkLean: "Độ nghiêng thân", kneeValgus: "Gối so với bàn chân", hipLevel: "Hai hông cân bằng", heelLift: "Gót chân", trunkUpright: "Thân thẳng", swing: "Giữ thân cố định", elbowClose: "Khuỷu sát thân", shrug: "Vai thấp", pikeHip: "Hông đủ cao", raiseHeight: "Độ cao tay", armSym: "Hai tay cân bằng", elbowUnder: "Khuỷu/tay dưới vai", kneeStraight: "Gối duỗi", legSpread: "Độ mở hai chân", headShift: "Đầu giữa hai vai", shoulderLevel: "Hai vai cân bằng", earShoulderHip: "Tai–vai–hông" };
+const critName = id => String(id).split(":")[0];
+
+const J = { nose: 0, ls: 11, rs: 12, le: 13, re: 14, lw: 15, rw: 16, lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28, lx: 7, rx: 8, lc: 29, rc: 30, lf: 31, rf: 32 }; // lx/rx = tai, lc/rc = gót, lf/rf = mũi chân
+const PARTS = { s: "Vai", e: "Khuỷu tay", w: "Cổ tay", h: "Hông", k: "Đầu gối", a: "Cổ chân", x: "Đầu/cổ", c: "Bàn chân", f: "Bàn chân" };
 const partOf = n => n === "nose" ? "Đầu" : PARTS[n.slice(-1)];
 // Mỗi bài có ngưỡng riêng: dir "low" = vào pha tập khi giá trị < act; "high" = khi > act. min = thời gian tối thiểu (ms) của một rep.
 const AI = {
@@ -2309,40 +2465,128 @@ function metricVal(c) {
   }
   return 0;
 }
-// Mỗi hàm kiểm tra trả về danh sách lỗi {p: bộ phận, t: hướng dẫn sửa, pr: mức ưu tiên, block: chặn đếm}
-const CHK = {
-  none: () => [],
-  squat(v) {
-    const o = [];
-    if (v < 150 && vis(side + "s") && leanDeg() > 62) o.push({ p: "Thân người", t: "Ngực đang gập quá nhiều, hãy ngẩng ngực và giữ lưng tự nhiên.", pr: 2 });
-    if (v < 140 && ["lk", "rk", "la", "ra"].every(vis)) { const kd = dist(P("lk"), P("rk")), ad = dist(P("la"), P("ra")); if (ad > .08 && kd < ad * .75) o.push({ p: "Đầu gối", t: "Đầu gối đang đổ vào trong, hãy đẩy gối theo hướng ngón chân.", pr: 3 }); }
-    if (v < 150 && ["ls", "rs", "lh", "rh"].every(vis) && dist(P("ls"), P("rs")) > .1 && Math.abs(P("lh").y - P("rh").y) > .045) o.push({ p: "Hông", t: "Trọng lượng đang dồn lệch một bên, hãy dàn đều hai chân.", pr: 2 });
-    return o;
+/* ---------- tiêu chí kiểm tra (mỗi tiêu chí tự quyết "đánh giá được hay không") ---------- */
+let yawE = null, jumpAt = 0, peak = 0, taint = false, lastV = 0, lastMoveAt = 0, rearSide = "";
+const DB = {};
+const dbn = (k, cond, now, ms) => { if (!cond) { DB[k] = 0; return false; } if (!DB[k]) DB[k] = now; return now - DB[k] >= ms; };
+const torsoLen = () => Math.max(.05, dist(Sd("s"), Sd("h")));
+function viewYaw() { // ước lượng góc xoay thân so với camera: 0° = chính diện, 90° = nhìn nghiêng (từ tỉ lệ bề rộng vai / chiều dài thân)
+  if (!["ls", "rs", "lh", "rh"].every(vis)) return yawE;
+  const ls = P("ls"), rs = P("rs"), lh = P("lh"), rh = P("rh"), tm = { x: (ls.x + rs.x) / 2, y: (ls.y + rs.y) / 2 }, hm = { x: (lh.x + rh.x) / 2, y: (lh.y + rh.y) / 2 };
+  const t = dist(tm, hm); if (t < .05) return yawE;
+  const y = Math.acos(Math.min(1, dist(ls, rs) / (.8 * t))) * 180 / Math.PI;
+  yawE = yawE == null ? y : yawE + (y - yawE) * .15; return yawE;
+}
+const CR = {
+  view(c) {
+    const need = c.view, y = viewYaw(); if (!need || need === "any" || y == null) return { st: "na" };
+    const ok = need === "side" ? y >= 35 : need === "front" ? y <= 55 : (y >= 20 && y <= 75);
+    if (ok) return { st: "ok" };
+    return { st: "bad", p: "Camera", pr: c.strict ? 3 : 1, block: c.strict ? 1 : 0, t: need === "side" ? "Hãy xoay người để camera nhìn từ bên hông." : need === "front" ? "Hãy xoay người đối diện camera." : "Hãy đứng chéo khoảng 45° so với camera." };
   },
-  lunge(v) { return v < 150 && vis(side + "s") && vis(side + "h") && leanDeg() > 35 ? [{ p: "Thân người", t: "Giữ thân người thẳng đứng hơn khi hạ xuống.", pr: 2 }] : []; },
-  line(v, c) {
-    const end = c.chk.split(":")[1], o = [], s = Sd("s"), e = Sd(end), h = Sd("h");
-    const dx = Math.abs(e.x - s.x) * AR, dy = Math.abs(e.y - s.y);
-    if (dx < dy * 1.6) return [{ p: "Thân người", t: "Hãy quay nghiêng người so với camera và vào tư thế chống để AI nhìn rõ.", pr: 1, block: 1 }];
+  bodyLine(c, v, now, end) {
+    if (!["s", "h", end].every(x => vis(side + x))) return { st: "na" };
+    const s = Sd("s"), e = Sd(end), h = Sd("h"), dx = Math.abs(e.x - s.x) * AR, dy = Math.abs(e.y - s.y);
+    if (dx < dy * 1.6) return { st: "bad", p: "Thân người", t: "Hãy quay nghiêng người so với camera và vào tư thế chống để AI nhìn rõ.", pr: 1, block: 1 };
     const L = Math.hypot(dx, dy), lineY = s.y + (e.y - s.y) * ((h.x - s.x) / ((e.x - s.x) || 1)), off = (h.y - lineY) / L;
-    if (off > .07) o.push({ p: "Hông", t: "Hông đang võng, hãy siết bụng và nâng hông lên.", pr: 3 });
-    else if (off < -.07) o.push({ p: "Hông", t: "Hông đang nhô cao, hạ hông nhẹ xuống để thân thẳng hơn.", pr: 3 });
-    return o;
+    if (dbn("ln+", off > .07, now, 500)) return { st: "bad", p: "Hông", t: "Hông đang võng, hãy siết bụng và nâng hông lên.", pr: 3 };
+    if (dbn("ln-", off < -.07, now, 500)) return { st: "bad", p: "Hông", t: "Hông đang nhô cao, hạ hông nhẹ xuống để thân thẳng hơn.", pr: 3 };
+    return { st: "ok" };
   },
-  swing() { return base.lean != null && Math.abs(leanDeg() - base.lean) > 14 ? [{ p: "Thân người", t: "Đừng đung đưa thân người, hãy siết bụng và giữ thân cố định.", pr: 2 }] : []; },
-  curl(v, c) {
-    const o = CHK.swing(v, c), el = Sd("e"), h = Sd("h");
-    if (Math.abs(el.x - h.x) * AR > .55 * dist(Sd("s"), h)) o.push({ p: "Khuỷu tay", t: "Giữ khuỷu tay sát thân người.", pr: 2 });
-    return o;
+  headNeck(c, v, now) {
+    const x = side + "x"; if (!vis(side + "s") || !vis(side + "h") || !vis(x)) return { st: "na" };
+    const h = Sd("h"), s = Sd("s"), ear = P(x), a1 = Math.atan2(s.y - h.y, (s.x - h.x) * AR), a2 = Math.atan2(ear.y - s.y, (ear.x - s.x) * AR);
+    let d = Math.abs(a2 - a1) * 180 / Math.PI; if (d > 180) d = 360 - d;
+    return dbn("hd", d > 40, now, 700) ? { st: "bad", p: "Đầu/cổ", t: "Giữ đầu–cổ thẳng trục thân, nhìn xuống sàn trước tay.", pr: 1 } : { st: "ok" };
   },
-  posture() {
-    const sx = (P("ls").x + P("rs").x) / 2, sw = Math.max(.05, Math.abs(P("ls").x - P("rs").x)), o = [];
-    if (Math.abs(P("nose").x - sx) > sw * .45) o.push({ p: "Đầu", t: "Đầu đang lệch khỏi trục hai vai, hãy đưa đầu về giữa.", pr: 2 });
-    if (Math.abs(P("ls").y - P("rs").y) > sw * .18) o.push({ p: "Vai", t: "Hai vai đang lệch độ cao, hãy hạ vai bên cao xuống.", pr: 2 });
-    return o;
+  symElbow(c, v, now) {
+    const y = viewYaw(); if (!["ls", "rs", "le", "re", "lw", "rw"].every(vis) || y == null || y > 40 || v >= 140) return { st: "na" };
+    const d = Math.abs(ang(P("ls"), P("le"), P("lw")) - ang(P("rs"), P("re"), P("rw")));
+    return dbn("sy", d > 30, now, 400) ? { st: "bad", p: "Khuỷu tay", t: "Hai tay đang lệch nhau, hãy hạ hai khuỷu cùng một mức.", pr: 2 } : { st: "ok" };
+  },
+  trunkLean(c, v, now) {
+    if (v >= 150 || !vis(side + "s") || !vis(side + "h")) return { st: "na" };
+    return dbn("tl", leanDeg() > 62, now, 400) ? { st: "bad", p: "Thân người", t: "Ngực đang gập quá nhiều, hãy ngẩng ngực và giữ lưng tự nhiên.", pr: 2 } : { st: "ok" };
+  },
+  kneeValgus(c, v, now) {
+    const y = viewYaw(); if (v >= 140 || !["lk", "rk", "la", "ra"].every(vis) || (y != null && y > 55)) return { st: "na" };
+    const kd = dist(P("lk"), P("rk")), ad = dist(P("la"), P("ra")); if (ad <= .08) return { st: "na" };
+    return dbn("kv", kd < ad * .75, now, 250) ? { st: "bad", p: "Đầu gối", t: "Đầu gối đang đổ vào trong, hãy đẩy gối theo hướng ngón chân.", pr: 3 } : { st: "ok" };
+  },
+  hipLevel(c, v, now) {
+    const y = viewYaw(); if (v >= 150 || !["ls", "rs", "lh", "rh"].every(vis) || dist(P("ls"), P("rs")) <= .1 || (y != null && y > 55)) return { st: "na" };
+    return dbn("hl", Math.abs(P("lh").y - P("rh").y) > .045, now, 400) ? { st: "bad", p: "Hông", t: "Trọng lượng đang dồn lệch một bên, hãy dàn đều hai chân.", pr: 2 } : { st: "ok" };
+  },
+  heelLift(c, v, now) {
+    const hc = P(side + "c"), hf = P(side + "f"); if (v >= 150 || !hc || !hf || hc.v < .55 || hf.v < .55) return { st: "na" };
+    return dbn("hf", hc.y < hf.y - .04, now, 400) ? { st: "bad", p: "Bàn chân", t: "Gót chân đang nhấc lên, hãy dồn lực đều cả bàn chân.", pr: 2 } : { st: "ok" };
+  },
+  trunkUpright(c, v, now) {
+    if (v >= 150 || !vis(side + "s") || !vis(side + "h")) return { st: "na" };
+    return dbn("tu", leanDeg() > 35, now, 400) ? { st: "bad", p: "Thân người", t: "Giữ thân người thẳng đứng hơn khi hạ xuống.", pr: 2 } : { st: "ok" };
+  },
+  swing(c, v, now) {
+    if (base.lean == null || !vis(side + "s") || !vis(side + "h")) return { st: "na" };
+    return dbn("sw", Math.abs(leanDeg() - base.lean) > 14, now, 250) ? { st: "bad", p: "Thân người", t: "Đừng đung đưa thân người, hãy siết bụng và giữ thân cố định.", pr: 2 } : { st: "ok" };
+  },
+  elbowClose(c, v, now) {
+    if (!["s", "e", "h"].every(x => vis(side + x))) return { st: "na" };
+    return dbn("ec", Math.abs(Sd("e").x - Sd("h").x) * AR > .55 * dist(Sd("s"), Sd("h")), now, 300) ? { st: "bad", p: "Khuỷu tay", t: "Giữ khuỷu tay sát thân người.", pr: 2 } : { st: "ok" };
+  },
+  shrug(c, v, now) {
+    if (base.es == null || !vis(side + "x") || !vis(side + "s")) return { st: "na" };
+    return dbn("sh", dist(P(side + "x"), Sd("s")) < base.es * .8, now, 600) ? { st: "bad", p: "Vai", t: "Hạ vai xuống, tránh nhún vai.", pr: 1 } : { st: "ok" };
+  },
+  pikeHip(c, v, now) {
+    if (v >= 155 || !vis(side + "h") || !vis(side + "s")) return { st: "na" };
+    return dbn("pk", Sd("h").y > Sd("s").y + .02, now, 400) ? { st: "bad", p: "Hông", t: "Hông chưa đủ cao, hãy tiến chân gần tay hơn để tạo chữ V ngược.", pr: 2 } : { st: "ok" };
+  },
+  raiseHeight(c, v) { return c.m !== "lat" ? { st: "na" } : v > .25 ? { st: "bad", p: "Vai", t: "Dừng nâng quanh ngang vai, không cần cao hơn.", pr: 1 } : { st: "ok" }; },
+  armSym(c, v, now) {
+    const y = viewYaw(); if (!["lw", "rw", "ls", "rs"].every(vis) || y == null || y > 50 || v < -.3) return { st: "na" };
+    return dbn("as", Math.abs(P("lw").y - P("rw").y) / torsoLen() > .25, now, 300) ? { st: "bad", p: "Khuỷu tay", t: "Hai tay đang lệch độ cao, hãy nâng đều hai bên.", pr: 1 } : { st: "ok" };
+  },
+  elbowUnder(c, v, now) {
+    if (!["s", "e", "w"].every(x => vis(side + x))) return { st: "na" };
+    const arm = ang(Sd("s"), Sd("e"), Sd("w")) > 150 ? Sd("w") : Sd("e");
+    return dbn("eu", Math.abs(arm.x - Sd("s").x) * AR / Math.max(.05, dist(Sd("s"), Sd("h"))) > .3, now, 800) ? { st: "bad", p: "Khuỷu tay", t: "Đặt khuỷu (hoặc cổ tay) ngay dưới vai.", pr: 1 } : { st: "ok" };
+  },
+  kneeStraight(c, v, now) {
+    if (!["h", "k", "a"].every(x => vis(side + x))) return { st: "na" };
+    return dbn("ks", ang(Sd("h"), Sd("k"), Sd("a")) < 150, now, 800) ? { st: "bad", p: "Đầu gối", t: "Gối đang gập, hãy duỗi gối (hoặc chọn biến thể quỳ).", pr: 1 } : { st: "ok" };
+  },
+  legSpread(c, v, now) {
+    const y = viewYaw(); if (y == null || y > 35 || !["la", "ra", "ls", "rs"].every(vis)) return { st: "na" };
+    return dbn("lsp", dist(P("la"), P("ra")) / Math.max(.05, dist(P("ls"), P("rs"))) > 1.6, now, 800) ? { st: "bad", p: "Bàn chân", t: "Hai chân đang mở khá rộng, khép vừa phải nếu bạn thấy ổn.", pr: 1 } : { st: "ok" };
+  },
+  headShift(c, v, now) {
+    const y = viewYaw(); if (y != null && y >= 45) return { st: "na" };
+    const sx = (P("ls").x + P("rs").x) / 2, sw = Math.max(.05, Math.abs(P("ls").x - P("rs").x));
+    return dbn("hs", Math.abs(P("nose").x - sx) > sw * .45, now, 500) ? { st: "bad", p: "Đầu", t: "Đầu đang lệch khỏi trục hai vai, hãy đưa đầu về giữa.", pr: 2 } : { st: "ok" };
+  },
+  shoulderLevel(c, v, now) {
+    const y = viewYaw(); if (y != null && y >= 45) return { st: "na" };
+    const sw = Math.max(.05, Math.abs(P("ls").x - P("rs").x));
+    return dbn("sl", Math.abs(P("ls").y - P("rs").y) > sw * .18, now, 500) ? { st: "bad", p: "Vai", t: "Hai vai đang lệch độ cao, hãy hạ vai bên cao xuống.", pr: 2 } : { st: "ok" };
+  },
+  earShoulderHip(c, v, now) {
+    const y = viewYaw(); if (y == null || y < 45 || !vis(side + "x") || !vis(side + "s") || !vis(side + "h")) return { st: "na" };
+    return dbn("esh", Math.abs(P(side + "x").x - Sd("s").x) * AR / torsoLen() > .25, now, 700) ? { st: "bad", p: "Đầu", t: "Kéo đỉnh đầu lên, để tai nằm thẳng trên vai, đừng thò cổ ra trước.", pr: 2 } : { st: "ok" };
   }
 };
-const runChk = (v, c) => { const f = CHK[c.chk.split(":")[0]]; return f ? f(v, c) : []; };
+function critRun(c, v, now) {
+  const out = [];
+  for (const raw of c.crit || []) {
+    const i = raw.indexOf(":"), f = CR[i < 0 ? raw : raw.slice(0, i)]; if (!f) continue;
+    let r; try { r = f(c, v, now, i < 0 ? undefined : raw.slice(i + 1)) || { st: "na" }; } catch (e) { r = { st: "na" }; }
+    out.push({ ...r, id: raw });
+  }
+  return out;
+}
+/* Cấu hình AI lấy tiêu chí + góc camera từ EXSPEC (một nguồn duy nhất) */
+Object.keys(AI).forEach(k => { const sp = EXSPEC[k]; if (sp) { AI[k].crit = sp.crit; AI[k].view = sp.camera.v; AI[k].strict = sp.camera.st; } });
+Object.keys(PC).forEach(k => { const sp = EXSPEC[k]; if (sp) { PC[k].crit = sp.crit; PC[k].view = sp.camera.v; PC[k].strict = sp.camera.st; } });
+AI.incline_pushup.n = ["s", "e", "w", "h", "a"];
 
 function say(m, pr = 1) {
   const n = performance.now();
@@ -2371,66 +2615,136 @@ function updateCounter() {
   if (s) s.textContent = "Đã lưu hôm nay: " + saved + (sec ? "s" : " reps") + (todayGoal[cur.key] ? " / mục tiêu " + todayGoal[cur.key].goal : "");
   if (f) f.textContent = feedbackText;
 }
-function renderForm(issues, c) {
+let R = { key: "", frames: 0, conf: 0, crit: {}, reps: [], partial: 0, fast: 0, shallow: 0, lost: 0 };
+const newR = () => ({ key: cur?.key || "", frames: 0, conf: 0, crit: {}, reps: [], partial: 0, fast: 0, shallow: 0, lost: 0 });
+function hudSet(t) { const e = $("#hud"); if (e) e.textContent = t; }
+function jumpCheck(raw, now) {
+  const c = cfgOf(); if (!c || !SM.length) return;
+  const thr = c.m === "jj" ? .4 : .22, need = c.both ? c.n : c.n.map(x => side + x);
+  for (const n of need) { const p = raw[J[n]], s = SM[J[n]]; if (p && s && (p.visibility ?? 1) > .6 && (s.v ?? 1) > .6 && Math.hypot((p.x - s.x) * AR, p.y - s.y) > thr) { jumpAt = now; break; } }
+}
+function renderForm(res, c) {
   const el = $("#formBox"); if (!el) return;
   const n = performance.now(); if (n - lastFormAt < 250) return; lastFormAt = n;
-  if (!issues || !c) { el.innerHTML = '<p class="muted" style="font-size:13px">Chưa nhận diện đủ cơ thể để phân tích form.</p>'; return; }
+  if (!res || !c) { el.innerHTML = '<p class="muted" style="font-size:13px">Chưa nhận diện đủ cơ thể để phân tích form.</p>'; return; }
   const need = c.both ? c.n : c.n.map(x => side + x), groups = {};
   need.forEach(x => { const p = partOf(x); (groups[p] = groups[p] || []).push(x); });
-  if (/^(squat|lunge|line|swing|curl)/.test(c.chk) && !groups["Thân người"]) groups["Thân người"] = [side + "s", side + "h"];
-  el.innerHTML = '<table class="ft">' + Object.entries(groups).map(([p, ns]) => {
-    const ok = ns.every(vis), bad = issues.some(i => i.p === p);
-    return `<tr><td>${p}</td><td class="${!ok ? "s-na" : bad ? "s-warn" : "s-ok"}">${!ok ? "Không đủ dữ liệu" : bad ? "Cần điều chỉnh" : "Tốt"}</td></tr>`;
-  }).join("") + "</table>";
+  const rows = Object.entries(groups).map(([p, ns]) => { const ok = ns.every(vis); return `<tr><td>Thấy rõ: ${esc(p)}</td><td class="${ok ? "s-ok" : "s-na"}">${ok ? "Có" : "Không đủ dữ liệu"}</td></tr>`; });
+  res.forEach(r => { const nm = critName(r.id); rows.push(`<tr><td>${esc(CRIT_LABEL[nm] || nm)}</td><td class="${r.st === "bad" ? "s-warn" : r.st === "ok" ? "s-ok" : "s-na"}">${r.st === "bad" ? "Cần điều chỉnh" : r.st === "ok" ? "Tốt" : "Không đánh giá"}</td></tr>`); });
+  el.innerHTML = '<table class="ft">' + rows.join("") + "</table>";
 }
-function resetPhase() { phase = "rest"; best = 0; }
+function resetPhase() { phase = "rest"; best = 0; peak = 0; taint = false; }
 function resetSession() {
-  S = { count: 0, hold: 0, goalDone: false }; resetPhase(); calibrated = false; visSince = 0; lastPersisted = 0; paused = false;
+  S = { count: 0, hold: 0, goalDone: false, legs: { l: 0, r: 0 } }; resetPhase(); calibrated = false; visSince = 0; lastPersisted = 0; paused = false; R = newR();
   clearInterval(manualTimer); manualTimer = null;
   feedbackText = "Đã đặt lại bộ đếm phiên về 0 (dữ liệu đã lưu trong ngày vẫn giữ nguyên)."; fb = { m: "", p: 0, t: 0 };
+  const rb = $("#reportBox"); if (rb) rb.innerHTML = "";
 }
 function checkGoal() {
   const g = todayGoal[cur.key]; if (!g || S.goalDone || Math.max(progVal(todayStr(), cur.key), liveVal()) < g.goal) return;
   S.goalDone = true; setStatus("COMPLETED"); beep(990, .3); say("Hoàn thành mục tiêu hôm nay cho bài này!", 3);
 }
 function step(v, c, now) {
-  const act = c.dir === "low" ? v < c.act : v > c.act, rest = c.dir === "low" ? v > c.rest : v < c.rest;
-  if (phase === "rest") { if (act) { phase = "act"; actAt = now; best = v; } return; }
-  best = c.dir === "low" ? Math.min(best, v) : Math.max(best, v);
+  const low = c.dir === "low", act = low ? v < c.act : v > c.act, rest = low ? v > c.rest : v < c.rest;
+  const frac = Math.max(0, Math.min(1, low ? (c.rest - v) / (c.rest - c.act) : (v - c.rest) / (c.act - c.rest)));
+  if (phase === "rest") {
+    peak = Math.max(peak, frac);
+    if (act) { phase = "act"; actAt = now; best = v; peak = 1; taint = false; rearSide = ""; return; }
+    if (rest) { if (peak >= .4) { R.partial++; say("Rep chưa đủ biên độ nên không được tính. Hãy đi sâu hơn một chút nếu bạn thấy thoải mái.", 1); } peak = 0; }
+    return;
+  }
+  const improved = low ? v < best : v > best; best = low ? Math.min(best, v) : Math.max(best, v);
+  if (improved && c.m === "kneeMin" && ["lk", "rk"].every(vis)) rearSide = P("lk").y > P("rk").y ? "l" : "r";
   if (!rest) return;
-  if (now - actAt >= c.min && now - lastCount >= 500) {
+  if (taint) { R.lost++; say("Rep này bị loại vì AI mất dấu cơ thể giữa chừng.", 1); }
+  else if (now - actAt >= c.min && now - lastCount >= 500) {
     S.count++; lastCount = now; beep(); persist();
-    const shallow = c.gm && (c.dir === "low" ? best > c.good : best < c.good);
+    const shallow = !!(c.gm && (low ? best > c.good : best < c.good));
+    if (shallow) R.shallow++; R.reps.push({ n: S.count, best: Math.round(best), dur: Math.round(now - actAt) });
+    if (rearSide && S.legs) S.legs[rearSide]++;
     say(shallow ? c.gm : "Hoàn thành rep " + S.count + ". Tốt lắm!", 2); checkGoal();
-  } else say("Động tác quá nhanh, hãy kiểm soát chuyển động.", 1);
-  phase = "rest";
+  } else { R.fast++; say("Động tác quá nhanh, hãy kiểm soát chuyển động.", 1); }
+  phase = "rest"; peak = 0;
 }
-function analyze(raw, now, world) {
+function analyze(raw, now, world, people) {
+  if (SM.length) jumpCheck(raw, now);
   smoothFrame(raw, world); pickSide();
   const c = cfgOf(), dt = Math.min(.25, (now - (lastT || now)) / 1000); lastT = now;
-  if (!c) { setStatus("MANUAL"); say("Bài này chưa hỗ trợ nhận diện AI — hãy dùng nút đếm tay hoặc bấm giờ. Camera chỉ giúp bạn xem lại tư thế.", 1); renderForm(null); return; }
+  if (!c) { const sp = EXSPEC[cur.key]; setStatus("MANUAL"); hudSet(""); say("AI không đánh giá bài này" + (sp?.reason ? " (" + sp.reason + ")" : "") + ". " + (sp?.fallback || "Hãy dùng nút đếm tay hoặc bấm giờ.") + " Xem checklist tự kiểm tra ở phần hướng dẫn.", 1); renderForm(null); return; }
+  if (people > 1) { visSince = 0; resetPhase(); setStatus("WAITING"); hudSet("Phát hiện " + people + " người trong khung"); say("Có nhiều người trong khung hình. Hãy để chỉ một mình bạn trong khung để AI không nhầm người.", 2); renderForm(null); return; }
   const need = c.both ? c.n : c.n.map(x => side + x), miss = need.filter(n => !vis(n));
   if (miss.length) {
-    visSince = 0; resetPhase(); setStatus("WAITING");
-    say("Camera chưa nhìn rõ: " + [...new Set(miss.map(n => partOf(n).toLowerCase()))].join(", ") + ". Hãy lùi ra hoặc đổi góc để thấy rõ.", 1); renderForm(null); return;
+    visSince = 0; resetPhase(); setStatus("WAITING"); hudSet("Chưa thấy đủ cơ thể");
+    const many = miss.length >= Math.ceil(need.length * .6);
+    say(many ? "Có thể bạn đang ra ngoài khung hình hoặc bị che khuất. Hãy lùi ra để thấy trọn người." : "Camera chưa nhìn rõ: " + [...new Set(miss.map(n => partOf(n).toLowerCase()))].join(", ") + ". Hãy lùi ra hoặc đổi góc để thấy rõ.", 1); renderForm(null); return;
   }
+  const conf = need.reduce((t, n) => t + P(n).v, 0) / need.length, y = viewYaw();
+  hudSet("Tin cậy " + Math.round(conf * 100) + "% · 1 người" + (y != null ? " · góc xoay ~" + Math.round(y) + "°" : ""));
   if (!visSince) visSince = now;
   if (now - visSince < 1200) { setStatus("CALIBRATING"); say("Giữ nguyên vị trí, đang căn chỉnh…", 1); renderForm([], c); return; }
-  if (!calibrated) { calibrated = true; base.lean = vis(side + "s") && vis(side + "h") ? leanDeg() : null; beep(660); say("Đã sẵn sàng! Bắt đầu tập.", 1); }
+  if (!calibrated) { calibrated = true; base.lean = vis(side + "s") && vis(side + "h") ? leanDeg() : null; base.es = vis(side + "x") && vis(side + "s") ? dist(P(side + "x"), Sd("s")) : null; lastMoveAt = now; beep(660); say("Đã sẵn sàng! Bắt đầu tập.", 1); }
   if (paused) { setStatus("PAUSED"); return; }
-  const hold = c.m === "hold", v = hold ? 0 : metricVal(c), issues = runChk(v, c);
+  const edge = need.filter(n => { const p = P(n); return p.x < .015 || p.x > .985 || p.y < .015 || p.y > .985; });
+  let gate = "";
+  if (edge.length) gate = "Một phần cơ thể sát mép khung hình (" + [...new Set(edge.map(n => partOf(n).toLowerCase()))].join(", ") + "). Hãy lùi ra để thấy trọn người.";
+  else if (conf < .7) gate = "Độ tin cậy nhận diện thấp (" + Math.round(conf * 100) + "%). Hãy tăng ánh sáng, mặc đồ tương phản với nền hoặc đổi góc camera. Tạm thời chưa đếm.";
+  else if (now - jumpAt < 500) gate = "Vị trí khớp đang nhảy/rung (camera rung hoặc bị che). Tạm thời chưa đếm.";
+  const hold = c.m === "hold", v = hold ? 0 : metricVal(c), res = critRun(c, v, now), issues = res.filter(r => r.st === "bad");
+  if (gate) { if (phase === "act") taint = true; setStatus("WARN"); say(gate, 2); renderForm(res, c); updateCounter(); return; }
+  R.frames++; R.conf += conf; R.key = cur.key;
+  res.forEach(r => { const o = R.crit[r.id] = R.crit[r.id] || { ok: 0, bad: 0, na: 0 }; o[r.st === "bad" ? "bad" : r.st === "ok" ? "ok" : "na"]++; });
   if (hold) { if (!issues.some(i => i.pr >= 2 || i.block)) { S.hold += dt; persist(); checkGoal(); } }
-  else if (!issues.some(i => i.block)) step(v, c, now);
+  else {
+    if (Math.abs(v - lastV) > 1.5 * (c.m === "lat" || c.m === "spread" || c.m === "jj" ? .02 : 1)) lastMoveAt = now; lastV = v;
+    if (!issues.some(i => i.block)) step(v, c, now);
+  }
   if (issues.length) { const top = issues.reduce((a, b) => b.pr > a.pr ? b : a); say(top.t, top.pr + 1); setStatus("WARN"); }
+  else if (!hold && phase === "act" && now - actAt > 12000) { say("Rep đang kéo dài quá lâu. Hãy hoàn tất động tác hoặc nghỉ nếu bạn mệt.", 1); setStatus("EXERCISING"); }
+  else if (!hold && phase === "rest" && now - lastMoveAt > 8000) { say("Bạn đang đứng yên. Hãy bắt đầu động tác khi sẵn sàng.", 0); setStatus(S.count > 0 ? "EXERCISING" : "READY"); }
   else {
     setStatus(S.goalDone ? "COMPLETED" : (phase === "act" || S.count > 0 || S.hold > 0) ? "EXERCISING" : "READY");
     if (hold && S.hold > 0) say("Tư thế tốt! Đã giữ " + Math.floor(S.hold) + "s.", 0);
   }
-  renderForm(issues, c); updateCounter();
+  renderForm(res, c); updateCounter();
 }
 function noBody() {
-  SM = []; visSince = 0; resetPhase(); setStatus("WAITING");
+  SM = []; visSince = 0; resetPhase(); setStatus("WAITING"); hudSet("Không thấy người trong khung");
   say("Chưa thấy cơ thể trong khung hình. Hãy lùi ra xa để thấy rõ cơ thể.", 1); renderForm(null);
+}
+/* ---------- báo cáo cuối buổi + hướng dẫn chi tiết ---------- */
+function reportHTML() {
+  const sp = EXSPEC[cur.key]; if (!sp) return "";
+  if (sp.ai === "none") return `<div class="sb"><b>Báo cáo form</b><p class="muted">AI không đánh giá bài này nên không có báo cáo tự động. Hãy tự kiểm tra:</p><ul>${sp.self.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  if (R.frames < 15 || R.key !== cur.key) return `<div class="sb"><b>Báo cáo form</b><p class="muted">Chưa đủ dữ liệu: AI cần vài giây nhìn rõ cơ thể trong lúc bạn tập. Hãy bật camera, tập một lúc rồi mở lại báo cáo.</p></div>`;
+  const c = cfgOf(), rows = [], tips = [];
+  (c?.crit || []).forEach(id => {
+    const o = R.crit[id] || { ok: 0, bad: 0, na: 0 }, n = o.ok + o.bad, nm = critName(id), pct = n ? o.bad / n : 0;
+    let st, cl;
+    if (n < 15) { st = "Không đánh giá được"; cl = "s-na"; } else if (pct <= .1) { st = "Đạt"; cl = "s-ok"; } else { st = (pct <= .3 ? "Cần chú ý" : "Chưa đạt") + " (" + Math.round(pct * 100) + "% thời gian)"; cl = "s-warn"; const r = sp.feedbackRules.find(f => f.id === nm); if (r) tips.push(r.msg); }
+    rows.push(`<tr><td>${esc(CRIT_LABEL[nm] || nm)}</td><td class="${cl}">${st}</td></tr>`);
+  });
+  const nrep = R.reps.length;
+  if (c?.m !== "hold") {
+    rows.push(`<tr><td>Biên độ đạt mốc tham khảo</td><td class="${nrep ? (R.shallow / nrep <= .3 ? "s-ok" : "s-warn") : "s-na"}">${nrep ? (nrep - R.shallow) + "/" + nrep + " rep" : "Chưa có rep"}</td></tr>`);
+    rows.push(`<tr><td>Rep bị loại</td><td class="${R.fast + R.partial + R.lost ? "s-warn" : "s-ok"}">quá nhanh ${R.fast} · chưa đủ biên độ ${R.partial} · mất dấu ${R.lost}</td></tr>`);
+  } else rows.push(`<tr><td>Thời gian giữ hợp lệ</td><td class="s-ok">${Math.floor(S.hold)} giây</td></tr>`);
+  const legs = S.legs && (S.legs.l + S.legs.r) ? `<p class="muted small">Chân sau (ước lượng theo gối thấp hơn): trái ${S.legs.l} · phải ${S.legs.r}. AI không phân biệt chắc trái/phải, hãy tự chia đều hai chân.</p>` : "";
+  return `<div class="sb"><b>Báo cáo form buổi này</b><p class="muted small">${nrep ? nrep + " rep hợp lệ · " : ""}theo dõi ${R.frames} khung hình · tin cậy trung bình ${Math.round(R.conf / R.frames * 100)}%</p><table class="ft">${rows.join("")}</table>${legs}${tips.length ? "<p><b>Gợi ý:</b></p><ul>" + [...new Set(tips)].slice(0, 3).map(t => `<li>${esc(t)}</li>`).join("") + "</ul>" : ""}<p class="muted small"><b>AI không đánh giá được:</b> ${esc((sp.unobservable || []).join("; ") || "—")}.</p><p class="muted small">Đây là phân tích tham khảo từ camera 2D, không phải chẩn đoán y tế.</p></div>`;
+}
+function refreshReport() { const b = $("#reportBox"); if (b) b.innerHTML = reportHTML(); }
+const VIEW_TXT = { side: "Nhìn nghiêng (camera ở bên hông, thân quay ngang khung)", front: "Nhìn chính diện (đối diện camera)", "45": "Đứng chéo khoảng 45° so với camera", any: "Góc nào cũng được" };
+function guideHTML(k) {
+  const sp = EXSPEC[k]; if (!sp) return "";
+  const lv = { full: "AI hỗ trợ đầy đủ: đếm rep + gợi ý sửa form", partial: "AI hỗ trợ một phần: đếm/giữ giờ + một vài gợi ý, nhiều tiêu chí không đo được", none: "AI không đánh giá bài này" }[sp.ai], cm = sp.camera, ul = a => "<ul>" + a.map(x => `<li>${esc(specFill(x, k))}</li>`).join("") + "</ul>";
+  const chk = ["Camera đặt đúng góc và độ cao như hướng dẫn", "Thấy đủ: " + cm.see.join(", "), "Ánh sáng đủ, không ngược sáng", "Chỉ có một mình bạn trong khung hình", "Khu vực tập an toàn, sàn không trơn", "Bạn không đang đau hay chóng mặt"].map((t, i) => `<label class="gate-check" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><input type="checkbox" id="pc${i}"><span>${esc(t)}</span></label>`).join("");
+  if (sp.ai === "none") return `<details class="sb" open><summary><b>Hướng dẫn & checklist</b> · ${esc(lv)}</summary><p>${esc(sp.reason)}</p><p>${esc(sp.fallback)}</p><p><b>Cách làm:</b></p>${ul(sp.setup)}<p><b>Tự kiểm tra:</b></p>${ul(sp.self)}<p><b>An toàn:</b></p>${ul(sp.safetyNotes)}</details>`;
+  return `<details class="sb" open><summary><b>Hướng dẫn & checklist trước khi tập</b> · ${esc(lv)}</summary><p><b>Cách làm:</b></p>${ul(sp.setup)}
+<p><b>Đặt camera:</b></p><ul><li>Góc: ${esc(VIEW_TXT[cm.v] || cm.v)}${cm.st ? " (bắt buộc để AI đánh giá đúng)" : ""}</li><li>Độ cao: ${esc(cm.h)}</li><li>Khoảng cách: ${esc(cm.d)}</li><li>${esc(cm.l)}</li></ul>
+<p><b>Checklist:</b></p>${chk}
+<details><summary>AI đo những gì?</summary><ul>${sp.metrics.map(m => `<li><b>${esc(m.label)}</b>: ${esc(specFill(m.def, k))} <i>${esc(specFill(m.th, k))}</i></li>`).join("")}</ul></details>
+<details><summary>Cách tính rep / giữ giờ</summary><p><b>Các pha:</b></p>${ul(sp.phases)}<p><b>Rep hợp lệ khi:</b></p>${ul(sp.validRepRules)}</details>
+<details><summary>AI KHÔNG đánh giá được</summary>${ul([...sp.unobservable, ...sp.limitations])}</details>
+<details><summary>Lưu ý an toàn</summary>${ul(sp.safetyNotes)}</details></details>`;
 }
 function drawSkeleton(ctx, w, h) {
   const conn = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -2452,8 +2766,10 @@ function loop() {
     if (poseLandmarker && v.currentTime !== lastVideoTime) {
       lastVideoTime = v.currentTime;
       let res = null; try { res = poseLandmarker.detectForVideo(v, performance.now()); } catch (e) {}
-      const lm = res?.landmarks?.[0];
-      if (lm?.length) { analyze(lm, performance.now(), res?.worldLandmarks?.[0]); drawSkeleton(ctx, cv.width, cv.height); } else noBody();
+      const lms = res?.landmarks || [], lm = lms[0];
+      let people = lm?.length ? 1 : 0;
+      if (lm?.length && lms.length > 1) { const sz = l => Math.hypot((l[11].x - l[23].x) * AR, l[11].y - l[23].y), a0 = sz(lm); people += lms.slice(1).filter(l => l?.length && sz(l) > .3 * a0 && ((l[11].visibility ?? 1) + (l[12].visibility ?? 1)) / 2 > .5).length; }
+      if (lm?.length) { analyze(lm, performance.now(), res?.worldLandmarks?.[0], people); drawSkeleton(ctx, cv.width, cv.height); } else noBody();
     }
   }
   animId = requestAnimationFrame(loop);
@@ -2465,7 +2781,7 @@ async function ensurePose() {
   try {
     let vision; try { vision = await import(base1 + "/vision_bundle.mjs"); } catch (e) { vision = await import(base1); }
     const fileset = await vision.FilesetResolver.forVisionTasks(base1 + "/wasm");
-    const mk = delegate => vision.PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task", delegate }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: .6, minPosePresenceConfidence: .6, minTrackingConfidence: .6 });
+    const mk = delegate => vision.PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task", delegate }, runningMode: "VIDEO", numPoses: 2, minPoseDetectionConfidence: .6, minPosePresenceConfidence: .6, minTrackingConfidence: .6 });
     try { poseLandmarker = await mk("GPU"); } catch (e) { poseLandmarker = await mk("CPU"); }
     feedbackText = "Sẵn sàng nhận diện! Đứng vào khung hình để căn chỉnh."; updateCounter();
   } catch (err) { feedbackText = "Không tải được mô hình AI (kiểm tra mạng hoặc trình duyệt)."; updateCounter(); }
@@ -2479,6 +2795,7 @@ async function startCamera() {
   const v = $("#camVideo"); if (!v) { stopStream(); return; }
   cameraStream.getVideoTracks()[0].onended = () => { stopCamera(); toast("Camera đã bị ngắt hoặc mất quyền truy cập."); };
   v.srcObject = cameraStream; await v.play().catch(() => {});
+  if (R.key !== cur.key) R = newR();
   isDetecting = true; SM = []; visSince = 0; calibrated = false; lastT = performance.now(); setStatus("WAITING");
   await ensurePose(); if (isDetecting) animId = requestAnimationFrame(loop);
 }
@@ -2584,7 +2901,7 @@ function exDetail(k) {
   <div class="chips">${e.p.map(id => `<button type="button" class="chip" data-act="selM" data-id="${id}">${MI[id].n}</button>`).join("") || '<span class="muted">Toàn thân</span>'}</div>
   <div class="sb"><b>Cách thực hiện</b><ol>${e.g.split("|").map(x => `<li>${x}</li>`).join("")}</ol></div>
   <div class="sb"><b>Lỗi thường gặp &amp; cách sửa</b><ul>${e.m.split("|").map(x => { const [a, b] = x.split("~"); return `<li><b>${a}.</b> ${b}.</li>`; }).join("")}</ul></div>
-  <div class="sb"><b>Camera AI</b><p>${c ? `Hỗ trợ ${e.u === "sec" ? "tính thời gian giữ hợp lệ" : "đếm reps"} và sửa form theo thời gian thực. ${c.cam}` : `Bài này chưa hỗ trợ nhận diện AI vì khó xác định chính xác từ camera 2D. Bạn vẫn bật camera để xem lại tư thế và dùng ${e.u === "sec" ? "bấm giờ" : "nút đếm tay"}.`}</p></div>
+  <div class="sb"><b>Camera AI</b><p class="muted small"><b>${{ full: "AI hỗ trợ đầy đủ", partial: "AI hỗ trợ một phần", none: "AI không đánh giá bài này" }[EXSPEC[k]?.ai] || ""}</b>${EXSPEC[k]?.ai === "none" ? " — " + esc(EXSPEC[k].reason) : ""}</p><p>${c ? `Hỗ trợ ${e.u === "sec" ? "tính thời gian giữ hợp lệ" : "đếm reps"} và sửa form theo thời gian thực. ${c.cam}` : `Bài này chưa hỗ trợ nhận diện AI vì khó xác định chính xác từ camera 2D. Bạn vẫn bật camera để xem lại tư thế và dùng ${e.u === "sec" ? "bấm giờ" : "nút đếm tay"}.`}</p></div>
   <button type="button" class="volt" data-act="goCam" data-k="${k}">Tập với camera</button>`;
 }
 function refreshMap() {
@@ -2621,12 +2938,14 @@ function renderFitnessMap() {
 }
 function stageHTML() {
   const it = itemOf(), c = cfgOf(), sec = it.u === "sec";
-  return `<div class="card stage"><div class="row" style="margin-bottom:12px;gap:8px"><button type="button" class="volt" data-act="startCam">Bật camera</button><button type="button" class="ghost" data-act="pause">Tạm dừng</button><button type="button" class="ghost" data-act="stopCam">Tắt</button><button type="button" class="ghost" data-act="fs">Toàn màn hình</button><button type="button" class="ghost" data-act="reset">Đặt lại</button><button type="button" class="ghost" data-act="sound">Âm thanh: ${soundOn ? "bật" : "tắt"}</button><button type="button" data-act="save">Lưu phiên &amp; gửi Gmail</button></div>
+  return `<div class="card stage"><div class="row" style="margin-bottom:12px;gap:8px"><button type="button" class="volt" data-act="startCam">Bật camera</button><button type="button" class="ghost" data-act="pause">Tạm dừng</button><button type="button" class="ghost" data-act="stopCam">Tắt</button><button type="button" class="ghost" data-act="report">Báo cáo form</button><button type="button" class="ghost" data-act="fs">Toàn màn hình</button><button type="button" class="ghost" data-act="reset">Đặt lại</button><button type="button" class="ghost" data-act="sound">Âm thanh: ${soundOn ? "bật" : "tắt"}</button><button type="button" data-act="save">Lưu phiên &amp; gửi Gmail</button></div>
   ${c ? "" : `<div class="row" style="margin-bottom:12px">${sec ? '<button type="button" class="volt" data-act="timer">Bắt đầu / dừng bấm giờ</button>' : '<button type="button" class="volt" data-act="plus">+1 rep</button><button type="button" class="ghost" data-act="minus">−1</button>'}<small>Bài này chưa hỗ trợ đếm AI — ghi nhận thủ công.</small></div>`}
+  ${guideHTML(cur.key)}
   <div class="camwrap" id="camBox"><video id="camVideo" playsinline muted></video><canvas id="camCanvas"></canvas>
   <div class="ov"><div class="cb"><i id="camDot"></i><span id="camStatus">${STATUS[statusKey]}</span></div><div class="cb">${esc(it.n)}</div></div>
   <div class="cnt"><b id="cNum">0</b><span id="cLbl"></span><small id="cSub"></small></div></div>
   <div class="fb" id="fb">${esc(feedbackText)}</div>
+  <div id="hud" class="muted small" style="margin:4px 2px"></div><div id="reportBox"></div>
   <div class="tips"><div class="sb"><b>Phân tích form hiện tại</b><div id="formBox"><p class="muted" style="font-size:13px">Bật camera để bắt đầu phân tích.</p></div></div>
   <div class="sb"><b>Hướng dẫn kỹ thuật</b><ol>${it.g.split("|").map(x => `<li>${x}</li>`).join("")}</ol></div>
   <div class="sb"><b>Lỗi thường gặp &amp; cách sửa</b><ul>${it.m.split("|").map(x => { const [a, b] = x.split("~"); return `<li><b>${a}.</b> ${b}.</li>`; }).join("")}</ul></div></div>
@@ -3733,8 +4052,9 @@ async function fitImage(src, maxChars = GLIM.imgChars) {
 /* ---------- tải dữ liệu (getDocs có cache, không dùng listener cho danh sách) ---------- */
 async function goalsInit() {
   const me = gMe(); if (!me || !db || GS.uid === me) return;
-  Object.assign(GS, { uid: me, items: new Map(), loadedAt: 0, cursor: null, hasMore: false, notifs: [], notifAt: 0, partners: [], invs: [], plAt: 0, pp: null, ppLoaded: false, sanction: null, rec: [], recRan: false });
-  try { const s = await getDoc(doc(db, "partnerProfiles", me)); if (GS.uid === me) { GS.pp = s.exists() ? s.data() : null; GS.ppLoaded = true; gaRefreshAccount(); } } catch (e) { console.warn("pp:", e); }
+  Object.assign(GS, { uid: me, full: canGoalSocial(), items: new Map(), loadedAt: 0, cursor: null, hasMore: false, notifs: [], notifAt: 0, partners: [], invs: [], plAt: 0, pp: null, ppLoaded: false, sanction: null, rec: [], recRan: false });
+  if (canGoalSocial()) { try { const s = await getDoc(doc(db, "partnerProfiles", me)); if (GS.uid === me) { GS.pp = s.exists() ? s.data() : null; GS.ppLoaded = true; gaRefreshAccount(); } } catch (e) { console.warn("pp:", e); } }
+  else { GS.pp = null; GS.ppLoaded = true; }
   try { const s = await getDoc(doc(db, "goalSanctions", me)); if (GS.uid === me) GS.sanction = s.exists() ? s.data() : null; } catch (e) {}
   await Promise.all([notifsLoad(true), goalsLoad(false, true)]);
   if (!GS.tick) GS.tick = setInterval(goalsTick, 30000);
@@ -3778,6 +4098,7 @@ async function notifsLoad(force = false) {
   gaBadge();
 }
 async function partnersLoad(force = false) {
+  if (!canGoalSocial()) { GS.partners = []; GS.invs = []; return; }
   const me = gMe(); if (!me || !db) return;
   if (!force && GS.plAt && Date.now() - GS.plAt < 60000) return;
   GS.plErr = "";
@@ -3892,6 +4213,7 @@ async function statsSync() {
   try { await ppSave({ ...pp, statsDone: want.d, statsTotal: want.t }); } catch (e) { console.warn("stats:", e?.code); }
 }
 async function ppSave(p) {
+  if (!canGoalSocial()) throw new Error(LOCK_TXT);
   const me = gMe(), tags = [...new Set([...(p.subjects || []), ...(p.fields || []), ...(p.skills || [])].map(normTag).filter(Boolean))].slice(0, 10);
   const d = {
     uid: me, enabled: !!p.enabled, available: !!p.enabled && !!p.available && !p.locked, locked: p.locked === true,
@@ -3905,7 +4227,7 @@ async function ppSave(p) {
 }
 
 /* ---------- điều hướng nội bộ & làm mới giao diện ---------- */
-function goalsEnsure() { if (currentUser && db) goalsInit(); }
+function goalsEnsure() { if (currentUser && db) { if (GS.uid === gMe() && GS.full !== canGoalSocial()) goalsReset(); goalsInit(); } }
 function goalsRoute() {
   goalsEnsure();
   if (page === "goals") { renderGoalsPage(); goalsLoad(); notifsLoad(); }
@@ -3955,7 +4277,7 @@ function renderGoalsPage() {
   else body = list.map(goalCardHTML).join("");
   root.innerHTML = `<div class="main goalsp">${pageHead("MỤC TIÊU", "Mục tiêu hằng ngày", all.length ? all.length + " mục tiêu" : "")}
     ${gaOffline()}${gaSanction()}${GS.err && all.length ? `<div class="gate-error">${esc(GS.err)}</div>` : ""}
-    <div class="row" style="margin-bottom:12px"><button type="button" class="volt" data-ga="newGoal">+ Tạo mục tiêu</button><button type="button" class="ghost" data-ga="goPartners">🤝 Bạn đồng hành${GS.invs.some(i => i.to === gMe() && i.status === "pending") ? " •" : ""}</button><button type="button" class="ghost" data-ga="openNotifs">🔔 Thông báo${unread ? " (" + unread + ")" : ""}</button><button type="button" class="ghost mini" data-ga="reloadGoals" ${GS.loading ? "disabled" : ""}>${GS.loading ? "Đang tải…" : "Làm mới"}</button></div>
+    <div class="row" style="margin-bottom:12px"><button type="button" class="volt" data-ga="newGoal">+ Tạo mục tiêu</button>${canGoalSocial() ? `<button type="button" class="ghost" data-ga="goPartners">🤝 Bạn đồng hành${GS.invs.some(i => i.to === gMe() && i.status === "pending") ? " •" : ""}</button>` : fbCta("🤝 Bạn đồng hành · cần mở khóa Full", "ghost")}<button type="button" class="ghost" data-ga="openNotifs">🔔 Thông báo${unread ? " (" + unread + ")" : ""}</button><button type="button" class="ghost mini" data-ga="reloadGoals" ${GS.loading ? "disabled" : ""}>${GS.loading ? "Đang tải…" : "Làm mới"}</button></div>
     <div class="gfilters">${filters.map(([k, l]) => `<button type="button" class="${f === k ? "on" : "ghost"} mini" data-ga="gfilter" data-f="${k}">${l}</button>`).join("")}</div>
     ${body}
     ${GS.hasMore ? `<div style="text-align:center"><button type="button" class="ghost mini" data-ga="moreGoals" ${GS.loading ? "disabled" : ""}>Tải thêm mục tiêu cũ hơn</button></div>` : ""}
@@ -3966,8 +4288,9 @@ function renderGoalsPage() {
 async function openGoalForm(id) {
   const me = gMe(), g = id ? GS.items.get(id) : null;
   if (id && (!g || g.ownerId !== me || !["active", "overdue"].includes(g.status))) return toast("Chỉ chủ mục tiêu mới sửa được, và chỉ khi mục tiêu chưa chờ xác nhận / hoàn thành.");
-  if (!GS.plAt) await partnersLoad();
-  const act = activePartnerUids(), cur = new Set(g?.partnerIds || []);
+  const FULL = canGoalSocial();
+  if (FULL && !GS.plAt) await partnersLoad();
+  const act = FULL ? activePartnerUids() : [], cur = new Set(g?.partnerIds || []);
   const now = Date.now(), start = g?.startAt || now, due = g?.dueAt || (now + 3600000 * 3);
   const sel = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("");
   const pickers = act.length ? act.map(u => `<label class="prow"><input type="checkbox" name="gf_pp" value="${esc(u)}" ${cur.has(u) ? "checked" : ""}>${avatarHTML(prof(u) || { displayName: "?" }, 30)}<span><b>${esc(nameOfUser(u))}</b></span></label>`).join("") : `<p class="muted small">Bạn chưa có người đồng hành. Vào “Bạn đồng hành” để gửi lời mời; mục tiêu vẫn tạo được và bạn tự xác nhận.</p>`;
@@ -3981,10 +4304,12 @@ async function openGoalForm(id) {
     <div class="grid2"><label class="fld">Thời gian bắt đầu<input class="inp" type="datetime-local" name="start" required value="${toLocalInput(start)}"></label>
     <label class="fld">Hạn hoàn thành (giờ hết hạn chính xác)<input class="inp" type="datetime-local" name="due" required value="${toLocalInput(due)}"></label></div>
     <div class="fld">Lặp lại (để trống nếu chỉ làm một lần)<div class="days">${DOWL.map((l, i) => `<label><input type="checkbox" name="gf_day" value="${i}" ${g?.repeatDays?.includes(i) ? "checked" : ""}>${l}</label>`).join("")}</div></div>
-    <label class="fld">Phương thức xác nhận<select class="inp" name="proof">${sel(GPROOF, g?.proof || "text")}</select></label>
+    <label class="fld">Phương thức xác nhận<select class="inp" name="proof">${sel(FULL || g?.proof === "partner" ? GPROOF : Object.fromEntries(Object.entries(GPROOF).filter(([k]) => k !== "partner")), g?.proof || "text")}</select></label>
+    ${FULL ? `
     <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="needPartner" ${g?.needPartner ? "checked" : ""}><span>Cần người đồng hành kiểm tra và xác nhận (bắt buộc chọn ít nhất 1 người bên dưới)</span></label>
     <div class="fld">Người đồng hành ${g ? "(mỗi lần lưu chỉ thêm được 1 người, tối đa " + GLIM.maxPartners + ")" : "(khi tạo chọn tối đa 1 người, có thể thêm sau)"}<div class="stack scrolly" style="max-height:170px">${pickers}</div></div>
     <label class="gate-check" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="overdueNotify" ${g?.overdueNotify ? "checked" : ""}><span>Khi quá hạn, thông báo cho người đồng hành (trên website và trong cuộc trò chuyện đã liên kết)</span></label>
+    ` : lockedNotice()}
     <div class="row" style="margin-top:10px"><button class="volt" type="submit" id="goalSubmit">${g ? "Lưu thay đổi" : "Tạo mục tiêu"}</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>
   </form>`, "goalform").firstElementChild.classList.add("wide");
 }
@@ -3993,21 +4318,26 @@ async function goalFormSubmit(form) {
   const title = String(f.get("title") || "").trim().replace(/\s+/g, " "), description = String(f.get("description") || "").trim();
   const startAt = new Date(f.get("start")).getTime(), dueAt = new Date(f.get("due")).getTime();
   const proof = String(f.get("proof")), repeatDays = f.getAll("gf_day").map(Number).filter(n => n >= 0 && n <= 6);
-  const picks = f.getAll("gf_pp"), needPartner = !!f.get("needPartner") || proof === "partner";
+  const FULL = canGoalSocial();
+  let picks = f.getAll("gf_pp"), needPartner = !!f.get("needPartner") || proof === "partner";
+  if (!FULL) {                                   // chưa Full: không thêm/đổi người đồng hành, không liên kết chat
+    if (proof === "partner" && g?.proof !== "partner") return toast(LOCK_TXT);
+    picks = [...(g?.partnerIds || [])]; needPartner = g ? !!g.needPartner : false;
+  }
   if (title.length < 2 || title.length > 80) return toast("Tên mục tiêu cần từ 2 đến 80 ký tự.");
   if (!isFinite(startAt) || !isFinite(dueAt)) return toast("Hãy chọn thời gian bắt đầu và hạn hoàn thành.");
   if (dueAt < startAt) return toast("Hạn hoàn thành phải sau thời gian bắt đầu.");
   if (!g && dueAt <= Date.now()) return toast("Hạn hoàn thành phải ở tương lai.");
-  if (picks.length > (g ? GLIM.maxPartners : GLIM.createPartners)) return toast(g ? "Tối đa " + GLIM.maxPartners + " người đồng hành." : "Khi tạo mới chỉ chọn tối đa 1 người; thêm người khác sau.");
-  if (needPartner && !picks.length) return toast("Mục tiêu cần người đồng hành xác nhận: hãy chọn ít nhất 1 người (hoặc bỏ yêu cầu này).");
-  const act = new Set(activePartnerUids()); if (picks.some(u => !act.has(u))) return toast("Chỉ chọn được người đồng hành đang hoạt động.");
+  if (FULL && picks.length > (g ? GLIM.maxPartners : GLIM.createPartners)) return toast(g ? "Tối đa " + GLIM.maxPartners + " người đồng hành." : "Khi tạo mới chỉ chọn tối đa 1 người; thêm người khác sau.");
+  if (FULL && needPartner && !picks.length) return toast("Mục tiêu cần người đồng hành xác nhận: hãy chọn ít nhất 1 người (hoặc bỏ yêu cầu này).");
+  const act = new Set(activePartnerUids()); if (FULL && picks.some(u => !act.has(u))) return toast("Chỉ chọn được người đồng hành đang hoạt động.");
   const added = g ? picks.filter(u => !g.partnerIds.includes(u)) : picks;
   if (g && added.length > 1) return toast("Mỗi lần lưu chỉ thêm được 1 người đồng hành mới.");
   const btn = $("#goalSubmit"); if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
   try {
-    const convIds = [...(g?.convIds || []).filter(c => picks.some(u => c === pairKey(me, u)))];
-    for (const u of picks) { const c = pairKey(me, u); if (!convIds.includes(c) && SOC.friendships.get(c)?.status === "active") { try { await ensureDm(u); convIds.push(c); } catch (e) {} } }
-    const base = { title, description: description.slice(0, 1000), category: String(f.get("category")), startAt, dueAt, repeatDays, priority: String(f.get("priority")), proof, needPartner, overdueNotify: !!f.get("overdueNotify"), partnerIds: picks, memberIds: [me, ...picks], convIds };
+    const convIds = !FULL ? [...(g?.convIds || [])] : [...(g?.convIds || []).filter(c => picks.some(u => c === pairKey(me, u)))];
+    if (FULL) for (const u of picks) { const c = pairKey(me, u); if (!convIds.includes(c) && SOC.friendships.get(c)?.status === "active") { try { await ensureDm(u); convIds.push(c); } catch (e) {} } }
+    const base = { title, description: description.slice(0, 1000), category: String(f.get("category")), startAt, dueAt, repeatDays, priority: String(f.get("priority")), proof, needPartner, overdueNotify: FULL ? !!f.get("overdueNotify") : !!g?.overdueNotify, partnerIds: picks, memberIds: [me, ...picks], convIds };
     if (g) {
       const upd = { ...base, updatedAt: serverTimestamp() };
       if (g.status === "overdue" && dueAt > Date.now()) upd.status = "active";
@@ -4069,10 +4399,10 @@ function drawGoalDetail() {
     const fr = SOC.friendships.get(pairKey(g.ownerId, u))?.status === "active";
     const cid = pairKey(g.ownerId, u), linked = (g.convIds || []).includes(cid);
     return `<div class="prow" style="cursor:default">${avatarHTML(prof(u) || { displayName: "?" }, 34)}<span style="flex:1"><b>${esc(nameOfUser(u))}</b><br><small class="muted">${prof(u)?.username ? "@" + esc(prof(u).username) : ""}</small></span></div>`;
-  }).join("") : `<p class="muted small">Chưa có người đồng hành${g.needPartner ? " — mục tiêu cần người đồng hành, hãy chỉnh sửa để thêm." : "."}</p>`;
+  }).join("") : !canGoalSocial() ? lockedNotice() : `<p class="muted small">Chưa có người đồng hành${g.needPartner ? " — mục tiêu cần người đồng hành, hãy chỉnh sửa để thêm." : "."}</p>`;
   const otherUid = mine ? (g.partnerIds || [])[0] : g.ownerId, cidMain = otherUid ? pairKey(me, otherUid) : "";
   const isFr = otherUid && SOC.friendships.get(cidMain)?.status === "active";
-  const chatBtns = otherUid ? (isFr ? `<button type="button" class="ghost mini" data-ga="openChat" data-u="${esc(otherUid)}">💬 Mở trò chuyện</button>${mine && (g.partnerIds || []).some(u => !(g.convIds || []).includes(pairKey(me, u)) && SOC.friendships.get(pairKey(me, u))?.status === "active") ? `<button type="button" class="ghost mini" data-ga="linkChat">🔗 Liên kết với chat</button>` : ""}` : `<button type="button" class="ghost mini" data-sa="addFriend" data-u="${esc(otherUid)}">Kết bạn để trò chuyện</button>`) : "";
+  const chatBtns = !canGoalSocial() ? "" : otherUid ? (isFr ? `<button type="button" class="ghost mini" data-ga="openChat" data-u="${esc(otherUid)}">💬 Mở trò chuyện</button>${mine && (g.partnerIds || []).some(u => !(g.convIds || []).includes(pairKey(me, u)) && SOC.friendships.get(pairKey(me, u))?.status === "active") ? `<button type="button" class="ghost mini" data-ga="linkChat">🔗 Liên kết với chat</button>` : ""}` : `<button type="button" class="ghost mini" data-sa="addFriend" data-u="${esc(otherUid)}">Kết bạn để trò chuyện</button>`) : "";
   const cardBlock = st === "overdue" ? `<div class="notice warn"><b>Chưa hoàn thành mục tiêu đúng hạn.</b>${d.card ? `<p style="margin-top:6px">${esc(d.card.text)}</p>${d.card.img && d.card.consent ? `<img class="pimg" src="${esc(d.card.img)}" alt="Ảnh do chủ mục tiêu tự chọn">` : ""}` : ""}</div>` : "";
   const reviewNote = g.reviewNote && g.status === "active" ? `<div class="notice warn"><b>Người đồng hành yêu cầu bổ sung:</b> ${esc(g.reviewNote)}</div>` : "";
   root.innerHTML = `<div class="main goalsp"><div class="row" style="margin-bottom:8px"><button type="button" class="ghost mini" data-ga="goGoals">← Danh sách mục tiêu</button></div>
@@ -4089,9 +4419,9 @@ function drawGoalDetail() {
       ${canEdit ? `<button type="button" class="ghost" data-ga="extend">⏳ Gia hạn</button><button type="button" class="ghost" data-ga="editGoal">✏️ Chỉnh sửa</button><button type="button" class="ghost" data-ga="cardSettings">🪧 Thẻ thông báo quá hạn</button>` : ""}
       ${mine && ["active", "pending", "overdue"].includes(g.status) ? `<button type="button" class="ghost" data-ga="cancelGoal" style="color:var(--rd)">Hủy mục tiêu</button>` : ""}
       ${mine && !g.reportOpen ? `<button type="button" class="ghost" data-ga="deleteGoal" style="color:var(--rd)">🗑 Xóa</button>` : ""}
-      ${isP && g.status === "pending" ? `<button type="button" class="volt" data-ga="partnerAct" data-k="confirm">✅ Xác nhận hợp lệ</button><button type="button" class="ghost" data-ga="partnerAct" data-k="more">↩ Yêu cầu bổ sung</button>` : ""}
-      ${isP ? `<button type="button" class="ghost" data-ga="partnerAct" data-k="comment">💬 Gửi nhận xét</button>` : ""}
-      ${(isP || (mine && (g.partnerIds || []).length)) ? `<button type="button" class="ghost" data-ga="reportGoal">🚩 Báo cáo</button>` : ""}
+      ${isP && canGoalSocial() && g.status === "pending" ? `<button type="button" class="volt" data-ga="partnerAct" data-k="confirm">✅ Xác nhận hợp lệ</button><button type="button" class="ghost" data-ga="partnerAct" data-k="more">↩ Yêu cầu bổ sung</button>` : ""}
+      ${isP && canGoalSocial() ? `<button type="button" class="ghost" data-ga="partnerAct" data-k="comment">💬 Gửi nhận xét</button>` : ""}
+      ${canGoalSocial() && (isP || (mine && (g.partnerIds || []).length)) ? `<button type="button" class="ghost" data-ga="reportGoal">🚩 Báo cáo</button>` : ""}
       ${isP ? `<button type="button" class="ghost" data-ga="leaveGoal" style="color:var(--rd)">Rời mục tiêu</button>` : ""}
     </div></div>
   <div class="card"><div class="eyebrow">NGƯỜI ĐỒNG HÀNH</div><div class="stack" style="margin-top:8px">${mine ? partnersHTML : `<div class="prow" style="cursor:default">${avatarHTML(prof(g.ownerId) || { displayName: "?" }, 34)}<span><b>${esc(nameOfUser(g.ownerId))}</b> <small class="muted">· chủ mục tiêu</small></span></div>`}</div><div class="row" style="margin-top:10px">${chatBtns}</div></div>
@@ -4267,6 +4597,7 @@ function openNotifs() {
 /* ---------- liên kết mục tiêu với chat có sẵn ---------- */
 function chatGoalsFor(cid) { return [...GS.items.values()].filter(g => (g.convIds || []).includes(cid) && g.status !== "cancelled"); }
 function renderChatGoalCard() {
+  if (!canGoalSocial()) { const b = $("#goalCardBox"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } return; }
   const box = $("#goalCardBox"); if (!box) return;
   const c = curConv(); if (!c || c.type !== "dm") { box.innerHTML = ""; box.classList.add("hidden"); return; }
   const list = chatGoalsFor(c.id).sort((a, b) => b.dueAt - a.dueAt).slice(0, 3), other = otherOf(c);
@@ -4282,6 +4613,7 @@ function renderChatGoalCard() {
     + (canLink ? `<div class="row" style="margin:4px 0"><button type="button" class="ghost mini" data-ga="chatLinkGoal" data-u="${esc(other)}">🔗 Liên kết mục tiêu của tôi</button></div>` : "");
 }
 function openChatLink(other) {
+  if (!canGoalSocial()) return toast(LOCK_TXT);
   const me = gMe(), cid = pairKey(me, other);
   const opts = [...GS.items.values()].filter(g => g.ownerId === me && ["active", "overdue"].includes(g.status) && !(g.convIds || []).includes(cid) && ((g.partnerIds || []).includes(other) || (g.partnerIds || []).length < GLIM.maxPartners) && (g.convIds || []).length < GLIM.maxPartners);
   openModal(`<div class="mh"><h3>Liên kết mục tiêu với cuộc trò chuyện này</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
@@ -4289,6 +4621,7 @@ function openChatLink(other) {
   ${opts.length ? opts.map(g => `<div class="ci" data-ga="doChatLink" data-id="${esc(g.id)}" data-u="${esc(other)}"><div class="cim"><b>${esc(g.title)}</b><div class="muted small">Hạn ${esc(fmtDT(g.dueAt))}</div></div></div>`).join("") : `<p class="muted">Bạn chưa có mục tiêu đang mở nào phù hợp. Hãy tạo mục tiêu mới ở mục “Mục tiêu”.</p>`}`, "chatlink");
 }
 async function doChatLink(id, other) {
+  if (!canGoalSocial()) return toast(LOCK_TXT);
   const me = gMe(), g = GS.items.get(id), cid = pairKey(me, other); if (!g) return;
   try {
     await ensureDm(other);
@@ -4308,6 +4641,7 @@ async function linkAllChats() {
 
 /* ---------- Thiết lập bạn đồng hành (trong trang Tài khoản) ---------- */
 function ppBoxHTML() {
+  if (!canGoalSocial()) return lockedNotice();
   const p = GS.pp, locked = isGoalLocked();
   if (!GS.ppLoaded) return `<div class="eyebrow">THIẾT LẬP BẠN ĐỒNG HÀNH</div><p class="muted small">Đang tải…</p>`;
   const on = !!p?.enabled, chk = (arr, v) => (arr || []).includes(v) ? "checked" : "";
@@ -4332,6 +4666,7 @@ function ppBoxHTML() {
 }
 function gaRefreshAccount() { if (page !== "account") return; const e = $("#ppBox"); if (e && !e.contains(document.activeElement)) e.innerHTML = ppBoxHTML(); }
 async function ppFormSubmit(form) {
+  if (!canGoalSocial()) return toast(LOCK_TXT);
   const f = new FormData(form), enabled = !!f.get("enabled"), btn = $("#ppSave");
   if (isGoalLocked() && enabled) return toast("Tính năng đồng hành đang bị tạm khóa.");
   const p = {
@@ -4357,6 +4692,7 @@ function ppScore(me, o) {
   return s;
 }
 async function discoverLoad(more = false) {
+  if (!canGoalSocial()) return;
   const me = gMe(), pp = GS.pp; if (!pp?.enabled || !pp.tags?.length || GS.recLoading) return;
   GS.recLoading = true; GS.recErr = ""; renderPartnersPage();
   try {
@@ -4387,6 +4723,7 @@ function personRow(u, extra) {
   return `<div class="mcard">${avatarHTML(p, 46)}<div class="cim"><b>${esc(p.displayName)}</b><div class="muted small">${p.username ? "@" + esc(p.username) : ""}</div></div><div class="row" style="gap:6px">${extra}</div></div>`;
 }
 function renderPartnersPage() {
+  if (!canGoalSocial()) { const r = $("#app"); if (r && page === "partners") r.innerHTML = `<div class="main goalsp">${pageHead("MỤC TIÊU", "Bạn đồng hành")}<div class="card">${lockedNotice()}<div class="row" style="margin-top:10px"><button type="button" class="ghost" data-ga="goGoals">← Quay lại mục tiêu</button></div></div></div>`; return; }
   if (page !== "partners") return; const root = $("#app"); if (!root) return;
   const me = gMe(), t = GS.ptab, pp = GS.pp;
   const inc = GS.invs.filter(i => i.to === me && i.status === "pending"), out = GS.invs.filter(i => i.from === me && ["pending", "declined"].includes(i.status));
@@ -4440,6 +4777,7 @@ async function sendAppeal(id) {
 
 /* ---------- lời mời / kết nối ---------- */
 function openInvite(u) {
+  if (!canGoalSocial()) return toast(LOCK_TXT);
   if (isGoalLocked()) return toast("Tính năng đồng hành đang bị tạm khóa.");
   if (!GS.pp?.enabled) return toast("Hãy bật tính năng bạn đồng hành trong Thông tin tài khoản trước.");
   openModal(`<div class="mh"><h3>Mời ${esc(nameOfUser(u))} làm người đồng hành</h3><button type="button" class="ghost mini" data-sa="closeModal">Đóng</button></div>
@@ -4447,6 +4785,7 @@ function openInvite(u) {
   <div class="row"><button type="button" class="volt" data-ga="sendInvite" data-u="${esc(u)}">Gửi lời mời</button><button type="button" class="ghost" data-sa="closeModal">Hủy</button></div>`, "invite");
 }
 async function sendInvite(to) {
+  if (!canGoalSocial()) return toast(LOCK_TXT);
   const me = gMe(), id = pairKey(me, to), ref = doc(db, "goalInvitations", id), msg = ($("#ivMsg")?.value || "").trim().slice(0, 200);
   await partnersLoad(true);
   if (activePartnerUids().length >= GLIM.partners) return toast("Bạn đã đạt tối đa " + GLIM.partners + " người đồng hành.");
@@ -4590,9 +4929,11 @@ async function admDecide(rid, a) {
 }
 
 /* ---------- sự kiện ---------- */
+const GA_FULL_ONLY = new Set(["goPartners", "partnerAct", "doPartnerAct", "reportGoal", "sendReport", "linkChat", "openChat", "chatLinkGoal", "doChatLink", "ptab", "reloadPartners", "invite", "sendInvite", "acceptInv", "declineInv", "blockInv", "cancelInv", "unblock", "endPartner", "moreRec", "refreshRec", "appeal", "sendAppeal"]);
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-ga]"); if (!t) return;
   const a = t.dataset.ga, u = t.dataset.u, id = t.dataset.id, me = gMe();
+  if (!canGoalSocial() && GA_FULL_ONLY.has(a)) { toast(LOCK_TXT); return; }   // chặn cả ở handler, không chỉ ẩn nút
   try {
     switch (a) {
       case "newGoal": await openGoalForm(); break;
@@ -4770,14 +5111,15 @@ document.addEventListener("click", async e => {
     case "month": monthIdx = Number(t.dataset.i) || 0; render(); break;
     case "postSel": cur = { mode: "posture", key: k }; resetSession(); render(); break;
     case "startCam": startCamera(); break;
-    case "stopCam": stopCamera(); break;
-    case "pause": paused = !paused; if (!paused) { visSince = 0; calibrated = false; } t.textContent = paused ? "Tiếp tục" : "Tạm dừng"; toast(paused ? "Đã tạm dừng đếm." : "Tiếp tục tập — đang căn chỉnh lại."); break;
+    case "stopCam": stopCamera(); refreshReport(); break;
+    case "report": refreshReport(); break;
+    case "pause": paused = !paused; if (!paused) { visSince = 0; calibrated = false; } if (paused) refreshReport(); t.textContent = paused ? "Tiếp tục" : "Tạm dừng"; toast(paused ? "Đã tạm dừng đếm." : "Tiếp tục tập — đang căn chỉnh lại."); break;
     case "fs": try { document.fullscreenElement ? await document.exitFullscreen() : await $("#camBox").requestFullscreen(); } catch (x) { toast("Không thể bật toàn màn hình trên thiết bị này."); } break;
     case "reset":
       if ((S.count > 0 || S.hold > 0) && !(await confirmDialog({ title: "Đặt lại buổi tập?", message: "Số lần/thời gian đang đếm của bài này sẽ về 0.", effect: "Kết quả chưa lưu của lượt này sẽ mất.", confirmText: "Đặt lại", cancelText: "Tiếp tục tập" }))) break;
       resetSession(); updateCounter(); break;
     case "sound": soundOn = !soundOn; t.textContent = "Âm thanh: " + (soundOn ? "bật" : "tắt"); break;
-    case "save": saveSession(); break;
+    case "save": await saveSession(); refreshReport(); break;
     case "plus": S.count++; persist(); updateCounter(); checkGoal(); break;
     case "minus": S.count = Math.max(0, S.count - 1); updateCounter(); break;
     case "timer":
